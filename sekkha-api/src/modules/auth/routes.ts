@@ -1,4 +1,5 @@
 import { Router } from "express"
+import { requireAuth } from "../../middleware/auth"
 import {
   handleRegisterRequest,
   handleRegisterVerifyOtp,
@@ -12,6 +13,12 @@ import {
   handleResetPassword,
   handleLogout,
   handleRefreshSession,
+  handleListPasskeys,
+  handlePasskeyRegistrationOptions,
+  handlePasskeyRegistrationVerify,
+  handlePasskeyLoginOptions,
+  handlePasskeyLoginVerify,
+  handleDeletePasskey,
 } from "./controllers"
 
 export const authRouter: Router = Router()
@@ -33,3 +40,12 @@ authRouter.post("/refresh", handleRefreshSession)
 authRouter.post("/logout", handleLogout)
 authRouter.post("/forgot-password", handleForgotPassword)
 authRouter.get("/verify", handleVerify)
+
+
+// Passkey credential management requires an authenticated member session.
+authRouter.get("/passkey", requireAuth, handleListPasskeys)
+authRouter.post("/passkey/register/options", requireAuth, handlePasskeyRegistrationOptions)
+authRouter.post("/passkey/register/verify", requireAuth, handlePasskeyRegistrationVerify)
+authRouter.delete("/passkey/:id", requireAuth, handleDeletePasskey)
+authRouter.post("/passkey/login/options", handlePasskeyLoginOptions)
+authRouter.post("/passkey/login/verify", handlePasskeyLoginVerify)

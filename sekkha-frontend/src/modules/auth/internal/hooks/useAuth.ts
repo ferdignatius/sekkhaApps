@@ -4,6 +4,7 @@
 
 import { useAuthContext } from "../context/AuthContext"
 import type { AuthState, UserRole } from "../context/authReducer"
+import type { PasskeySummary } from "../api/authService"
 
 // ─── Return Interface ─────────────────────────────────────────────────────────
 
@@ -21,6 +22,10 @@ export interface UseAuthReturn {
     identifier: string,
     password: string
   ) => Promise<{ onboardingCompleted?: boolean } | void>
+  loginWithPasskey: (useBrowserAutofill?: boolean) => Promise<{ onboardingCompleted?: boolean }>
+  listPasskeys: () => Promise<PasskeySummary[]>
+  registerPasskey: (label?: string) => Promise<PasskeySummary>
+  deletePasskey: (id: string) => Promise<unknown>
   register: (email: string, password: string) => Promise<void>
   requestRegisterOtp: (
     email: string,
@@ -67,6 +72,10 @@ export function useAuth(): UseAuthReturn {
   const {
     authState,
     login,
+    loginWithPasskey,
+    listPasskeys,
+    registerPasskey,
+    deletePasskey,
     register,
     requestRegisterOtp,
     verifyRegisterOtp,
@@ -79,6 +88,10 @@ export function useAuth(): UseAuthReturn {
   return {
     authState,
     login,
+    loginWithPasskey,
+    listPasskeys,
+    registerPasskey,
+    deletePasskey,
     register,
     requestRegisterOtp,
     verifyRegisterOtp,

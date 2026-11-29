@@ -7,6 +7,8 @@ export interface AuditLogEntry {
   action:
     | "AUTH_LOGIN_SUCCESS"
     | "AUTH_LOGIN_FAILED"
+    | "AUTH_PASSKEY_REGISTERED"
+    | "AUTH_PASSKEY_DELETED"
     | "AUTH_LOGOUT"
     | "AUTH_REFRESH_REUSE_DETECTED"
     | "AUTH_PASSWORD_RESET"

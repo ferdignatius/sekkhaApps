@@ -8,11 +8,17 @@ import { createAuthService, STORAGE_KEY } from "../api/authService"
 import { AuthError } from "../context/authReducer"
 import type { AuthAction } from "../context/authReducer"
 
+vi.mock("@simplewebauthn/browser", () => ({
+  browserSupportsWebAuthn: () => true,
+  startAuthentication: vi.fn().mockResolvedValue({ id: "credential-id", response: {} }),
+}))
+
 // ─── Property 5: Token Round-Trip ke localStorage ─────────────────────────────
 // Feature: auth-flow, Property 5: Token Round-Trip ke localStorage
 // Validates: Requirements 4.1, 4.2
 
 import * as fc from "fast-check"
+import { startAuthentication } from "@simplewebauthn/browser"
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -445,5 +451,19 @@ describe("Property 5 — Token Round-Trip ke localStorage", () => {
       }),
       { numRuns: 100 }
     )
+  })
+})
+
+
+describe("authService.loginWithPasskey", () => {
+  it("verifies a discoverable credential and updates auth state", async () => {
+    vi.stubGlobal("fetch", vi.fn()
+      .mockResolvedValueOnce(makeFetchResponse(200, { status: "success", code: 200, message: "ok", data: { challengeId: "challenge-1", options: { challenge: "challenge" } } }))
+      .mockResolvedValueOnce(makeFetchResponse(200, { status: "success", code: 200, message: "ok", data: { accessToken: "passkey-token", user: { id: "usr-1", email: "member@gmail.com", name: "Member", role: "member", onboarding_completed: true } } })))
+
+    await expect(service.loginWithPasskey()).resolves.toEqual({ onboardingCompleted: true })
+    expect(startAuthentication).toHaveBeenCalledWith({ optionsJSON: { challenge: "challenge" } })
+    expect(localStorage.getItem(STORAGE_KEY)).toBe("passkey-token")
+    expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "AUTH_SUCCESS" }))
   })
 })

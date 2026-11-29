@@ -77,3 +77,15 @@ export type ResendOtpInput = z.infer<typeof ResendOtpSchema>
 export type ForgotPasswordRequestInput = z.infer<typeof ForgotPasswordRequestSchema>
 export type ForgotPasswordVerifyOtpInput = z.infer<typeof ForgotPasswordVerifyOtpSchema>
 export type ResetPasswordInput = z.infer<typeof ResetPasswordSchema>
+
+
+export const PasskeyChallengeIdSchema = z.string().uuid()
+export const PasskeyRegistrationVerifySchema = z.object({
+  response: z.object({ id: z.string().min(1).max(2048) }).passthrough(),
+  label: z.string().trim().max(80).optional(),
+})
+export const PasskeyLoginVerifySchema = z.object({
+  challengeId: PasskeyChallengeIdSchema,
+  response: z.object({ id: z.string().min(1).max(2048) }).passthrough(),
+})
+export const PasskeyIdSchema = z.string().min(1).max(100)

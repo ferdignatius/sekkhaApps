@@ -346,6 +346,8 @@ export function createApp(): Application {
     handler: rateLimitHandler("Too many authentication attempts from this network. Please try again after 15 minutes."),
   })
   const authRateLimitPaths = [
+    "/api/auth/passkey/login/options",
+    "/api/auth/passkey/login/verify",
     "/api/auth/login",
     "/api/auth/register",
     "/api/users/me/delete-account",

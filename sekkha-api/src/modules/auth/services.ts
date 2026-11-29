@@ -424,6 +424,24 @@ export async function registerUser(input: RegisterInput): Promise<AuthResult> {
   return buildAuthResult(user, token, refreshToken)
 }
 
+export async function issueAuthSessionForUser(user: {
+  id: string
+  role: string
+  name: string
+  email: string | null
+  username: string | null
+  userNumber: bigint | null
+  onboardingCompleted: boolean
+  isClaimed: boolean
+  passwordChangedAt: Date | null
+}): Promise<AuthResult> {
+  const accessToken = generateToken(user.id, user.role, user.name, user.passwordChangedAt)
+  const refreshToken = randomBytes(32).toString("hex")
+  await saveRefreshToken(user.id, refreshToken, getRefreshTokenTtlSeconds())
+  repo.touchLastActiveAt(user.id).catch(() => {})
+  return buildAuthResult(user, accessToken, refreshToken)
+}
+
 /**
  * Login an existing user with email or username.
  */

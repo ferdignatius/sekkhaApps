@@ -262,6 +262,47 @@ export const authModels = {
     })
   },
 
+  async getPasskeyUser(userId: string) {
+    const user = await prisma.user.findFirst({
+      where: { id: userId, anonymizedAt: null },
+      select: { id: true, role: true, isClaimed: true, passwordChangedAt: true, onboardingCompleted: true, email: true, username: true, userNumber: true, profile: { select: { name: true } } },
+    })
+    if (!user) return null
+    return { ...user, name: user.profile?.name ?? "", email: safeDecrypt(user.email) }
+  },
+
+  async listPasskeys(userId: string) {
+    return prisma.passkeyCredential.findMany({
+      where: { userId },
+      select: { id: true, label: true, deviceType: true, backedUp: true, createdAt: true, lastUsedAt: true },
+      orderBy: { createdAt: "desc" },
+    })
+  },
+
+  async getPasskeyCredentials(userId: string) {
+    return prisma.passkeyCredential.findMany({ where: { userId }, select: { credentialId: true, transports: true } })
+  },
+
+  async countPasskeys(userId: string) {
+    return prisma.passkeyCredential.count({ where: { userId } })
+  },
+
+  async createPasskey(data: { userId: string; credentialId: string; publicKey: Uint8Array; counter: number; deviceType: string; backedUp: boolean; transports: string[]; label?: string }) {
+    return prisma.passkeyCredential.create({ data })
+  },
+
+  async findPasskeyByCredentialId(credentialId: string) {
+    return prisma.passkeyCredential.findUnique({ where: { credentialId }, include: { user: true } })
+  },
+
+  async updatePasskeyUsage(id: string, counter: number) {
+    return prisma.passkeyCredential.update({ where: { id }, data: { counter, lastUsedAt: new Date() } })
+  },
+
+  async deletePasskey(userId: string, id: string) {
+    return prisma.passkeyCredential.deleteMany({ where: { id, userId } })
+  },
+
   async touchLastActiveAt(userId: string, at: Date = new Date()) {
     return prisma.user.updateMany({
       where: { id: userId, anonymizedAt: null },
@@ -280,3 +321,12 @@ export const createUser = (...args: Parameters<typeof authModels.createUser>) =>
 export const updateUserPassword = (...args: Parameters<typeof authModels.updateUserPassword>) => authModels.updateUserPassword(...args)
 export const upgradePasswordHash = (...args: Parameters<typeof authModels.upgradePasswordHash>) => authModels.upgradePasswordHash(...args)
 export const touchLastActiveAt = (...args: Parameters<typeof authModels.touchLastActiveAt>) => authModels.touchLastActiveAt(...args)
+
+export const getPasskeyUser = (...args: Parameters<typeof authModels.getPasskeyUser>) => authModels.getPasskeyUser(...args)
+export const listPasskeys = (...args: Parameters<typeof authModels.listPasskeys>) => authModels.listPasskeys(...args)
+export const getPasskeyCredentials = (...args: Parameters<typeof authModels.getPasskeyCredentials>) => authModels.getPasskeyCredentials(...args)
+export const countPasskeys = (...args: Parameters<typeof authModels.countPasskeys>) => authModels.countPasskeys(...args)
+export const createPasskey = (...args: Parameters<typeof authModels.createPasskey>) => authModels.createPasskey(...args)
+export const findPasskeyByCredentialId = (...args: Parameters<typeof authModels.findPasskeyByCredentialId>) => authModels.findPasskeyByCredentialId(...args)
+export const updatePasskeyUsage = (...args: Parameters<typeof authModels.updatePasskeyUsage>) => authModels.updatePasskeyUsage(...args)
+export const deletePasskey = (...args: Parameters<typeof authModels.deletePasskey>) => authModels.deletePasskey(...args)

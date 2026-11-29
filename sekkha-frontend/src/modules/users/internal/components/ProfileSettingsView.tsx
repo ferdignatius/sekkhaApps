@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router"
 import {
   ChevronRightIcon,
   EyeOffIcon,
+  FingerprintIcon,
   HelpCircleIcon,
   InfoIcon,
   LogOutIcon,
@@ -22,6 +23,7 @@ import {
 import { InstallAppGuideDialog } from "@/components/common/InstallAppPrompt"
 import { usePwaInstall } from "@/hooks/usePwaInstall"
 import { DeleteAccountDialog } from "./DeleteAccountDialog"
+import { PasskeyManagementDialog } from "./PasskeyManagementDialog"
 
 export interface ProfileSettingsViewProps {
   currentEmail?: string | null
@@ -45,6 +47,7 @@ export function ProfileSettingsView({
   const [helpOpen, setHelpOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+  const [passkeyDialogOpen, setPasskeyDialogOpen] = useState(false)
 
   async function handleInstallClick() {
     if (isInstalled) {
@@ -95,6 +98,20 @@ export function ProfileSettingsView({
           />
         </button>
 
+        <button
+          type="button"
+          onClick={() => setPasskeyDialogOpen(true)}
+          className="flex min-h-[54px] w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-soft/70"
+        >
+          <div className="flex min-w-0 items-center gap-3">
+            <FingerprintIcon className="size-4.5 shrink-0 text-text-muted" aria-hidden="true" />
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-ink">Biometric Sign-In (Passkeys)</p>
+              <p className="truncate text-xs text-text-muted">Manage device passkeys</p>
+            </div>
+          </div>
+          <ChevronRightIcon className="size-4 shrink-0 text-text-muted" aria-hidden="true" />
+        </button>
         <button
           type="button"
           onClick={() => void handleInstallClick()}
@@ -282,6 +299,7 @@ export function ProfileSettingsView({
         </DialogContent>
       </Dialog>
 
+      <PasskeyManagementDialog open={passkeyDialogOpen} onOpenChange={setPasskeyDialogOpen} onToast={onToast} />
       <DeleteAccountDialog
         open={deleteDialogOpen}
         onOpenChange={setDeleteDialogOpen}

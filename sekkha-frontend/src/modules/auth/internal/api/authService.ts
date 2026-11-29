@@ -5,15 +5,19 @@
 import type { Dispatch } from "react"
 import { AuthError } from "../context/authReducer"
 import type { AuthAction, UserRole } from "../context/authReducer"
-import { API_BASE_URL, clearApiCache } from "@/lib/api"
+import { API_BASE_URL, api, clearApiCache } from "@/lib/api"
 import { safeStorage } from "@/lib/storage"
 import { broadcastLogout, coordinatedRefreshSession } from "@/lib/authRefresh"
+import { startAuthentication, browserSupportsWebAuthn } from "@simplewebauthn/browser"
+import type { PublicKeyCredentialRequestOptionsJSON, PublicKeyCredentialCreationOptionsJSON } from "@simplewebauthn/browser"
 
 // ─── Constants ─────────────────────────────────────────────────────────────────
 
 export const STORAGE_KEY = "sekkha_access_token" as const
 
 // ─── Backend Response Types ────────────────────────────────────────────────────
+
+export interface PasskeySummary { id: string; label: string | null; deviceType: string; backedUp: boolean; createdAt: string; lastUsedAt: string | null }
 
 export interface VerifyUserResponse {
   id?: string
@@ -105,6 +109,53 @@ export async function fetchWithTimeout(
  * ```
  */
 export function createAuthService(dispatch: Dispatch<AuthAction>) {
+  function applyAuthResult(data: AuthSuccessResponse) {
+    const onboardingCompleted = data.user?.onboarding_completed
+    clearApiCache()
+    safeStorage.setItem(STORAGE_KEY, data.accessToken)
+    dispatch({
+      type: "AUTH_SUCCESS",
+      payload: {
+        accessToken: data.accessToken,
+        userId: data.user?.id ?? (data as any).userId ?? "user-1",
+        role: (data.user?.role as UserRole) ?? ((data as any).role as UserRole) ?? "member",
+        name: data.user?.name ?? null,
+        email: data.user?.email ?? null,
+        ...(data.user?.username !== undefined && { username: data.user.username }),
+        ...(onboardingCompleted !== undefined && { onboardingCompleted }),
+      },
+    })
+    return { onboardingCompleted }
+  }
+
+  async function loginWithPasskey(useBrowserAutofill = false) {
+    if (!browserSupportsWebAuthn()) throw new Error("Passkeys are not supported by this browser.")
+    const optionsResponse = await fetchWithTimeout(`${API_BASE_URL}/auth/passkey/login/options`, { method: "POST", headers: { "Content-Type": "application/json" } }, 10_000)
+    if (!optionsResponse.ok) throw new Error("Could not start passkey sign-in. Please try again.")
+    const optionsData = unwrap(await optionsResponse.json() as ApiEnvelope<{ challengeId: string; options: PublicKeyCredentialRequestOptionsJSON }>)
+    const response = await startAuthentication({ optionsJSON: optionsData.options, useBrowserAutofill })
+    const verifyResponse = await fetchWithTimeout(`${API_BASE_URL}/auth/passkey/login/verify`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ challengeId: optionsData.challengeId, response }),
+    }, 10_000)
+    if (!verifyResponse.ok) throw new Error("Passkey sign-in failed. Use your password or try again.")
+    return applyAuthResult(unwrap(await verifyResponse.json() as ApiEnvelope<AuthSuccessResponse>))
+  }
+
+  async function listPasskeys() {
+    return api.get<PasskeySummary[]>("/auth/passkey", { noCache: true })
+  }
+
+  async function registerPasskey(label?: string) {
+    const options = await api.post<PublicKeyCredentialCreationOptionsJSON>("/auth/passkey/register/options")
+    const response = await (await import("@simplewebauthn/browser")).startRegistration({ optionsJSON: options })
+    return api.post<PasskeySummary>("/auth/passkey/register/verify", { response, label })
+  }
+
+  async function deletePasskey(id: string) {
+    return api.delete(`/auth/passkey/${encodeURIComponent(id)}`)
+  }
   // ── login ──────────────────────────────────────────────────────────────────
   /**
    * POST /auth/login with a 10 000 ms timeout.
@@ -143,29 +194,9 @@ export function createAuthService(dispatch: Dispatch<AuthAction>) {
       const data = unwrap(
         (await response.json()) as ApiEnvelope<AuthSuccessResponse>
       )
-      const onboardingCompleted = data.user?.onboarding_completed
-      clearApiCache()
-      safeStorage.setItem(STORAGE_KEY, data.accessToken)
-      dispatch({
-        type: "AUTH_SUCCESS",
-        payload: {
-          accessToken: data.accessToken,
-          userId: data.user?.id ?? (data as any).userId ?? "user-1",
-          role:
-            (data.user?.role as UserRole) ??
-            ((data as any).role as UserRole) ??
-            "member",
-          name: data.user?.name ?? null,
-          email: data.user?.email ?? null,
-          ...(data.user?.username !== undefined && {
-            username: data.user.username,
-          }),
-          ...(onboardingCompleted !== undefined && {
-            onboardingCompleted,
-          }),
-        },
-      })
-      return { onboardingCompleted }
+      const result = applyAuthResult(data)
+      safeStorage.setItem("sekkha:passkey-prompt-pending", "true")
+      return result
     }
 
     if (response.status === 401) {
@@ -511,6 +542,10 @@ export function createAuthService(dispatch: Dispatch<AuthAction>) {
 
   return {
     login,
+    loginWithPasskey,
+    listPasskeys,
+    registerPasskey,
+    deletePasskey,
     register,
     requestRegisterOtp,
     verifyRegisterOtp,

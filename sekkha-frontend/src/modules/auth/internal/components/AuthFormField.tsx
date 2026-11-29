@@ -10,6 +10,7 @@ interface AuthFormFieldProps {
   value: string
   placeholder?: string
   helperText?: string
+  autoComplete?: string
   onChange: (value: string) => void
   onBlur?: () => void
   error?: string | null
@@ -23,6 +24,7 @@ export function AuthFormField({
   value,
   placeholder,
   helperText,
+  autoComplete,
   onChange,
   onBlur,
   error,
@@ -75,7 +77,7 @@ export function AuthFormField({
             ? "••••••••"
             : "")
       }
-      autoComplete={
+      autoComplete={autoComplete || (
         type === "email"
           ? "email"
           : type === "password"
@@ -83,7 +85,7 @@ export function AuthFormField({
               ? "new-password"
               : "current-password"
             : "off"
-      }
+      )}
       startIcon={startIcon}
       endIcon={endIcon}
       error={error}

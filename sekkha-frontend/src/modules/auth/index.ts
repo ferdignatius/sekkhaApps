@@ -9,6 +9,7 @@ export { AuthProvider } from "./internal/context/AuthContext"
 export { useAuth } from "./internal/hooks/useAuth"
 export { SignUpPage } from "./internal/components/SignUpPage"
 export { LoginPage } from "./internal/components/LoginPage"
+export { PasskeyEnrollDialog } from "./internal/components/PasskeyEnrollDialog"
 export { OnboardingPage } from "./internal/components/OnboardingPage"
 export { ForgotPasswordPage } from "./internal/components/ForgotPasswordPage"
 export {
@@ -32,3 +33,5 @@ export const authModule: ModuleDefinition = {
   name: "auth",
   navItems: [],
 }
+
+export type { PasskeySummary } from "./internal/api/authService"

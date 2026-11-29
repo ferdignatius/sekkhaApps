@@ -11,6 +11,7 @@ import React, {
 } from "react"
 import { AuthError, authReducer, initialAuthState } from "./authReducer"
 import type { AuthState, UserRole } from "./authReducer"
+import type { PasskeySummary } from "../api/authService"
 import { createAuthService, STORAGE_KEY } from "../api/authService"
 import { api } from "@/lib/api"
 import { isJwtExpired } from "@/lib/jwt"
@@ -34,6 +35,10 @@ export interface AuthContextValue {
     identifier: string,
     password: string
   ) => Promise<{ onboardingCompleted?: boolean } | void>
+  loginWithPasskey: (useBrowserAutofill?: boolean) => Promise<{ onboardingCompleted?: boolean }>
+  listPasskeys: () => Promise<PasskeySummary[]>
+  registerPasskey: (label?: string) => Promise<PasskeySummary>
+  deletePasskey: (id: string) => Promise<unknown>
   /** Creates a new account with email + password + optional name. */
   register: (email: string, password: string, name?: string) => Promise<void>
   /** Requests a 6-digit OTP code sent to user email for registration. */
@@ -287,6 +292,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
     [authService]
   )
 
+  const loginWithPasskey = useCallback(async (useBrowserAutofill = false) => authService.loginWithPasskey(useBrowserAutofill), [authService])
+  const listPasskeys = useCallback(async () => authService.listPasskeys(), [authService])
+  const registerPasskey = useCallback(async (label?: string) => authService.registerPasskey(label), [authService])
+  const deletePasskey = useCallback(async (id: string) => authService.deletePasskey(id), [authService])
+
   const register = useCallback(
     async (email: string, password: string, name?: string): Promise<void> => {
       await authService.register(email, password, name)
@@ -376,6 +386,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
     () => ({
       authState,
       login,
+      loginWithPasskey,
+      listPasskeys,
+      registerPasskey,
+      deletePasskey,
       register,
       requestRegisterOtp,
       verifyRegisterOtp,
@@ -387,6 +401,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
     [
       authState,
       login,
+      loginWithPasskey,
+      listPasskeys,
+      registerPasskey,
+      deletePasskey,
       register,
       requestRegisterOtp,
       verifyRegisterOtp,

@@ -2,7 +2,8 @@
 // LoginPage — /login route component.
 // Requirements: 2.1, 2.8–2.13
 
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
+import { browserSupportsWebAuthn, browserSupportsWebAuthnAutofill, WebAuthnAbortService } from "@simplewebauthn/browser"
 import { useNavigate, useSearch } from "@tanstack/react-router"
 import { useAuth } from "../hooks/useAuth"
 import { useLoginForm } from "../hooks/useLoginForm"
@@ -19,7 +20,9 @@ import { AuthForm } from "./AuthForm"
  * - Delegates form state to useLoginForm (req 2.11–2.13)
  */
 export function LoginPage() {
-  const { authState } = useAuth()
+  const { authState, loginWithPasskey } = useAuth()
+  const [passkeyLoading, setPasskeyLoading] = useState(false)
+  const [passkeyError, setPasskeyError] = useState<string | null>(null)
   const navigate = useNavigate()
   const search = useSearch({ from: "/login" })
 
@@ -45,6 +48,29 @@ export function LoginPage() {
     }
   }, [authState.status, authState.onboardingCompleted, navigate, search.redirectTo])
 
+  useEffect(() => {
+    if (authState.status === "authenticated") return
+    let active = true
+    let ceremonyStarted = false
+    void browserSupportsWebAuthnAutofill().then((supported) => {
+      if (!supported || !active) return
+      ceremonyStarted = true
+      void loginWithPasskey(true).catch((error: unknown) => {
+        if (!active || (error instanceof Error && ["AbortError", "NotAllowedError"].includes(error.name))) return
+        setPasskeyError(error instanceof Error ? error.message : "Passkey sign-in failed. Please try again.")
+      })
+    }).catch(() => {})
+    return () => {
+      active = false
+      if (ceremonyStarted) WebAuthnAbortService.cancelCeremony()
+    }
+  }, [authState.status, loginWithPasskey])
+
+  async function handlePasswordSubmit() {
+    WebAuthnAbortService.cancelCeremony()
+    await handleSubmit()
+  }
+
   if (authState.status === "authenticated") {
     return null
   }
@@ -54,10 +80,21 @@ export function LoginPage() {
       <AuthLayout>
         <AuthForm
           mode="login"
-          onSubmit={handleSubmit}
+          onSubmit={handlePasswordSubmit}
           isLoading={isLoading}
-          apiError={apiError}
-          onInputChange={dismissApiError}
+          apiError={passkeyError || apiError}
+          onInputChange={() => { setPasskeyError(null); dismissApiError() }}
+          {...(browserSupportsWebAuthn() ? {
+            onPasskeySignIn: () => {
+              WebAuthnAbortService.cancelCeremony()
+              setPasskeyLoading(true)
+              setPasskeyError(null)
+              void loginWithPasskey(false).catch((error: unknown) => {
+                setPasskeyError(error instanceof Error ? error.message : "Passkey sign-in failed. Please try again.")
+              }).finally(() => setPasskeyLoading(false))
+            },
+            passkeyLoading,
+          } : {})}
           fields={fields}
           errors={errors}
           onFieldChange={handleChange}

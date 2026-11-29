@@ -12,6 +12,9 @@ import {
 import * as service from "./services"
 import { apiSuccess, apiFailure } from "../../lib/apiResponse"
 import { AppError } from "../../lib/AppError"
+import { PasskeyLoginVerifySchema, PasskeyRegistrationVerifySchema, PasskeyIdSchema } from "./internal/validation"
+import * as passkeys from "./internal/passkeyService"
+import type { AuthenticationResponseJSON, RegistrationResponseJSON } from "@simplewebauthn/server"
 
 function publicAuthResult(result: service.AuthResult) {
   const { refreshToken: _refreshToken, ...publicResult } = result
@@ -231,4 +234,47 @@ export async function handleLogout(req: Request, res: Response, next: NextFuncti
   } catch (err) {
     next(err)
   }
+}
+
+
+export async function handleListPasskeys(req: Request, res: Response, next: NextFunction) {
+  try {
+    apiSuccess(res, 200, "Passkeys retrieved", await passkeys.listUserPasskeys(req.user!.userId))
+  } catch (error) { next(error) }
+}
+
+export async function handlePasskeyRegistrationOptions(req: Request, res: Response, next: NextFunction) {
+  try {
+    apiSuccess(res, 200, "Passkey registration options generated", await passkeys.generatePasskeyRegistrationOptions(req.user!.userId))
+  } catch (error) { next(error) }
+}
+
+export async function handlePasskeyRegistrationVerify(req: Request, res: Response, next: NextFunction) {
+  try {
+    const body = PasskeyRegistrationVerifySchema.parse(req.body)
+    apiSuccess(res, 201, "Passkey registered", await passkeys.verifyPasskeyRegistration(req.user!.userId, body.response as unknown as RegistrationResponseJSON, body.label))
+  } catch (error) { next(error) }
+}
+
+export async function handlePasskeyLoginOptions(_req: Request, res: Response, next: NextFunction) {
+  try {
+    apiSuccess(res, 200, "Passkey sign-in options generated", await passkeys.generatePasskeyLoginOptions())
+  } catch (error) { next(error) }
+}
+
+export async function handlePasskeyLoginVerify(req: Request, res: Response, next: NextFunction) {
+  try {
+    const body = PasskeyLoginVerifySchema.parse(req.body)
+    const result = await passkeys.verifyPasskeyLogin(body.challengeId, body.response as unknown as AuthenticationResponseJSON)
+    setRefreshCookie(res, result.refreshToken)
+    apiSuccess(res, 200, "Passkey sign-in successful", publicAuthResult(result))
+  } catch (error) { next(error) }
+}
+
+export async function handleDeletePasskey(req: Request, res: Response, next: NextFunction) {
+  try {
+    const id = PasskeyIdSchema.parse(req.params.id)
+    await passkeys.deleteUserPasskey(req.user!.userId, id)
+    apiSuccess(res, 200, "Passkey deleted", null)
+  } catch (error) { next(error) }
 }

@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Link } from "@tanstack/react-router"
-import { ArrowRightIcon } from "lucide-react"
+import { ArrowRightIcon, FingerprintIcon } from "lucide-react"
 import { AuthErrorBanner } from "./AuthErrorBanner"
 import { AuthFormField } from "./AuthFormField"
 import { PrivacyPolicyModal } from "./PrivacyPolicyModal"
@@ -10,6 +10,8 @@ type AuthFormMode = "sign-up" | "login"
 
 interface AuthFormProps {
   mode: AuthFormMode
+  onPasskeySignIn?: () => void
+  passkeyLoading?: boolean
   onSubmit: () => Promise<void>
   isLoading: boolean
   apiError: string | null
@@ -36,6 +38,8 @@ interface AuthFormProps {
 
 export function AuthForm({
   mode,
+  onPasskeySignIn,
+  passkeyLoading = false,
   onSubmit,
   isLoading,
   apiError,
@@ -117,6 +121,7 @@ export function AuthForm({
             name={isSignUp ? "email" : "identifier"}
             label={isSignUp ? "Email Address" : "Email or Username"}
             type={isSignUp ? "email" : "text"}
+            autoComplete={!isSignUp ? "username webauthn" : "email"}
             placeholder={
               isSignUp ? "name@gmail.com" : "name@email.com or username"
             }
@@ -265,6 +270,19 @@ export function AuthForm({
             </>
           )}
         </Button>
+        {!isSignUp && onPasskeySignIn && (
+          <>
+            <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-text-muted">
+              <span className="h-px flex-1 bg-hairline" />
+              <span>Or use a passkey</span>
+              <span className="h-px flex-1 bg-hairline" />
+            </div>
+            <Button type="button" variant="outline" className="w-full" disabled={passkeyLoading || isLoading} onClick={onPasskeySignIn}>
+              <FingerprintIcon className="mr-2 size-4" aria-hidden="true" />
+              {passkeyLoading ? "Waiting for your device..." : "Sign in with Passkey"}
+            </Button>
+          </>
+        )}
         <Link
           to="/"
           className="mt-3 block w-full text-center text-sm font-medium text-[#6a6a6a] transition-colors hover:text-[#0a0a0a] focus-visible:ring-2 focus-visible:ring-[#0a0a0a]/20 focus-visible:ring-offset-2 focus-visible:outline-none"

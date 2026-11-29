@@ -12,7 +12,7 @@ import {
   useRouterState,
   useNavigate,
 } from "@tanstack/react-router"
-import { routeGuardBeforeLoad, useAuth } from "@/modules/auth"
+import { PasskeyEnrollDialog, routeGuardBeforeLoad, useAuth } from "@/modules/auth"
 import type { RouterContext } from "@/modules/auth"
 import { AppSidebar } from "@/components/app-sidebar"
 import { MobileDock } from "@/components/common/MobileDock"
@@ -134,7 +134,7 @@ function AuthenticatedLayout() {
     location.pathname.startsWith("/onboarding")
 
   if (isImmersivePage) {
-    return <Outlet />
+    return <><PasskeyEnrollDialog /><Outlet /></>
   }
 
   return (
@@ -142,6 +142,7 @@ function AuthenticatedLayout() {
       <SidebarProvider>
         <AppSidebar className="hidden md:flex" />
         <SidebarInset className="min-h-screen bg-canvas">
+          <PasskeyEnrollDialog />
           <Outlet />
         </SidebarInset>
         <MobileDock />

@@ -133,20 +133,9 @@ export function useLoginForm(): UseLoginFormReturn {
       navigateToSafeRedirect(navigate, search.redirectTo, "/home")
     } catch (error) {
       if (error instanceof AuthError) {
-        switch (error.code) {
-          case "INVALID_CREDENTIALS":
-            setApiError(
-              "Incorrect email/username or password. Please try again."
-            )
-            break
-          case "NETWORK_TIMEOUT":
-            setApiError(
-              "Network error. Please check your internet connection and try again."
-            )
-            break
-          default:
-            setApiError("An error occurred. Please try again in a moment.")
-        }
+        const { identifier, password } = error.fields ?? {}
+        if (identifier || password) setErrors({ identifier, password })
+        else setApiError(error.message)
       } else {
         setApiError("An unexpected error occurred. Please try again in a moment.")
       }

@@ -252,7 +252,7 @@ describe("authService.requestRegisterOtp", () => {
     )
   })
 
-  it("throws AuthError with code UNKNOWN_ERROR on other status errors", async () => {
+  it("shows safe service feedback for a server failure", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn().mockResolvedValue(
@@ -267,8 +267,8 @@ describe("authService.requestRegisterOtp", () => {
     ).rejects.toSatisfy(
       (err: unknown) =>
         err instanceof AuthError &&
-        err.code === "UNKNOWN_ERROR" &&
-        err.message === "Internal server error"
+        err.code === "SERVER_UNAVAILABLE" &&
+        err.message === "The authentication service is temporarily unavailable. Please try again shortly."
     )
   })
 })
@@ -454,6 +454,21 @@ describe("Property 5 — Token Round-Trip ke localStorage", () => {
   })
 })
 
+
+describe("auth rate-limit feedback", () => {
+  it("shows how long to wait after the server limits password sign-in", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(
+      JSON.stringify({ status: "fail", code: 429, message: "Limited", data: null }),
+      { status: 429, headers: { "Retry-After": "45" } }
+    )))
+
+    await expect(service.login("member@gmail.com", "password123")).rejects.toMatchObject({
+      code: "RATE_LIMITED",
+      retryAfterSeconds: 45,
+      message: "Too many attempts. Try again in 45 seconds.",
+    })
+  })
+})
 
 describe("authService.loginWithPasskey", () => {
   it("uses a safe, specific message when passkey verification is rejected", async () => {

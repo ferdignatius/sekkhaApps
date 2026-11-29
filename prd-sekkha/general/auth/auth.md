@@ -113,6 +113,8 @@ Rules:
 - `code` equals HTTP status code.
 - `message` is always a string.
 - `data` contains payload on success and may be `null` on failure.
+- Auth failures can include `data.error_code`. Validation failures can include `data.fields`, keyed by the request field. Retryable rate limits can include a `Retry-After` header in seconds.
+- Forgot-password code requests use the same acknowledgement for eligible and ineligible email addresses, including when resend is cooling down or email delivery fails.
 - Do not return top-level `user`, `accessToken`, `valid`, `success`, or `meta` outside `data`.
 
 Failure example:
@@ -122,7 +124,7 @@ Failure example:
   "status": "fail",
   "code": 401,
   "message": "Invalid credentials",
-  "data": null
+  "data": { "error_code": "INVALID_CREDENTIALS" }
 }
 ```
 

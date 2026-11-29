@@ -320,7 +320,8 @@ export async function resendRegisterOtp(input: ResendOtpInput) {
     throw new AppError(
       `Please wait ${retryAfterSeconds} seconds before requesting a new OTP.`,
       429,
-      "OTP_RESEND_COOLDOWN"
+      "OTP_RESEND_COOLDOWN",
+      retryAfterSeconds
     )
   }
 
@@ -644,29 +645,20 @@ export async function forgotPasswordRequest(input: ForgotPasswordRequestInput) {
     throw new AppError(GMAIL_ERROR_MESSAGE, 400, "INVALID_EMAIL_DOMAIN")
   }
 
-  const existingOtp = await getForgotPasswordOtp(normalizedEmail)
-  if (existingOtp) {
-    const elapsedMs = Date.now() - existingOtp.createdAt
-    if (elapsedMs < OTP_RESEND_COOLDOWN_MS) {
-      const retryAfterSeconds = Math.ceil((OTP_RESEND_COOLDOWN_MS - elapsedMs) / 1000)
-      throw new AppError(
-        `Please wait ${retryAfterSeconds} seconds before requesting a new OTP.`,
-        429,
-        "OTP_RESEND_COOLDOWN"
-      )
-    }
+  const reply = {
+    success: true,
+    message: "If the email is registered, a password recovery code has been sent",
+    email: normalizedEmail,
   }
+  const existingOtp = await getForgotPasswordOtp(normalizedEmail)
+  if (existingOtp && Date.now() - existingOtp.createdAt < OTP_RESEND_COOLDOWN_MS) return reply
 
   const user = await repo.findUserByEmail(normalizedEmail)
 
   if (!user || !user.emailVerifiedAt || !user.emailBindex || !user.isClaimed) {
-    // Anti-Enumeration: equalize timing and return generic success without leaking account eligibility
+    // Preserve the same public response regardless of account eligibility.
     await verifyPassword("anti_enum_padding", DUMMY_BCRYPT_HASH)
-    return {
-      success: true,
-      message: "If the email is registered, a password recovery code has been sent",
-      email: normalizedEmail,
-    }
+    return reply
   }
 
   const otp = randomInt(100000, 1000000).toString()
@@ -686,21 +678,17 @@ export async function forgotPasswordRequest(input: ForgotPasswordRequestInput) {
     to: normalizedEmail,
     otp,
     name: user.name,
+  }).catch(() => {
+    console.warn("[Auth] Could not send recovery email")
+    return { success: false }
   })
   if (!mailResult.success) {
-    await deleteForgotPasswordOtp(normalizedEmail)
-    throw new AppError(
-      "Failed to send password recovery email. Please try again shortly.",
-      503,
-      "EMAIL_SEND_FAILED"
-    )
+    await deleteForgotPasswordOtp(normalizedEmail).catch(() => {
+      console.warn("[Auth] Could not clear undelivered recovery challenge")
+    })
   }
 
-  return {
-    success: true,
-    message: "If the email is registered, a password recovery code has been sent",
-    email: normalizedEmail,
-  }
+  return reply
 }
 
 async function verifyAndConsumeForgotOtpChallenge(email: string, otp: string): Promise<RecoveryBinding> {

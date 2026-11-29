@@ -12,10 +12,11 @@ import { Button } from "@/components/base/Button"
 interface OtpVerificationViewProps {
   email: string
   onVerify: (otp: string) => Promise<void>
-  onResend: () => Promise<void>
+  onResend: () => Promise<{ sent: boolean; retryAfterSeconds?: number }>
   onBack: () => void
   isLoading: boolean
   error: string | null
+  restartRequired: boolean
 }
 
 export function OtpVerificationView({
@@ -25,6 +26,7 @@ export function OtpVerificationView({
   onBack,
   isLoading,
   error,
+  restartRequired,
 }: OtpVerificationViewProps) {
   const [digits, setDigits] = useState<string[]>(["", "", "", "", "", ""])
   const [resendCountdown, setResendCountdown] = useState(60)
@@ -112,7 +114,12 @@ export function OtpVerificationView({
     setIsResending(true)
     setResendSuccessNotice(false)
     try {
-      await onResend()
+      const result = await onResend()
+      if (!result.sent) {
+        if (result.retryAfterSeconds) setResendCountdown(result.retryAfterSeconds)
+        return
+      }
+      setDigits(["", "", "", "", "", ""])
       setResendCountdown(60)
       setResendSuccessNotice(true)
       setTimeout(() => setResendSuccessNotice(false), 4000)
@@ -151,7 +158,7 @@ export function OtpVerificationView({
 
       {/* Error Message */}
       {error && (
-        <div className="flex animate-in items-center gap-2 rounded-[12px] border border-[#ef4444]/20 bg-[#ef4444]/10 p-3.5 text-xs font-medium text-[#ef4444] fade-in">
+          <div role="alert" className="flex animate-in items-center gap-2 rounded-[12px] border border-[#ef4444]/20 bg-[#ef4444]/10 p-3.5 text-xs font-medium text-[#ef4444] fade-in">
           <AlertCircleIcon className="size-4 shrink-0 text-[#ef4444]" />
           <span>{error}</span>
         </div>
@@ -179,6 +186,8 @@ export function OtpVerificationView({
               inputMode="numeric"
               pattern="[0-9]*"
               maxLength={1}
+              aria-label={`Verification code digit ${idx + 1}`}
+              disabled={restartRequired || isLoading || isResending}
               value={digit}
               onChange={(e) => handleChangeDigit(idx, e.target.value)}
               onKeyDown={(e) => handleKeyDown(idx, e)}
@@ -191,7 +200,7 @@ export function OtpVerificationView({
         {/* Resend & Expiry Help */}
         <div className="flex flex-col items-center justify-between gap-2 pt-1 text-xs text-[#6a6a6a] sm:flex-row">
           <span>Didn't receive the email?</span>
-          {resendCountdown > 0 ? (
+          {resendCountdown > 0 && !restartRequired ? (
             <span className="rounded-full border border-[#e5e5e5] bg-[#faf5e8] px-2 py-0.5 font-semibold text-[#0a0a0a]">
               Resend in {resendCountdown}s
             </span>
@@ -199,14 +208,16 @@ export function OtpVerificationView({
             <button
               type="button"
               onClick={handleResendClick}
-              disabled={isResending}
+              disabled={isResending || isLoading || resendCountdown > 0}
               className="inline-flex cursor-pointer items-center gap-1 font-bold text-[#0a0a0a] hover:underline disabled:opacity-50"
             >
               <RefreshCwIcon
                 className={`size-3 ${isResending ? "animate-spin" : ""}`}
               />
               <span>
-                {isResending ? "Sending..." : "Resend Verification Code"}
+                {isResending ? "Sending..." : restartRequired
+                  ? resendCountdown > 0 ? `Request a new code in ${resendCountdown}s` : "Request a new code"
+                  : "Resend Verification Code"}
               </span>
             </button>
           )}
@@ -216,7 +227,7 @@ export function OtpVerificationView({
         <Button
           variant="filled"
           type="submit"
-          disabled={!isComplete || isLoading}
+          disabled={!isComplete || isLoading || isResending || restartRequired}
           className="w-full"
         >
           {isLoading ? (

@@ -266,7 +266,7 @@ export function createApp(): Application {
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With", "Accept", "Origin", "Cookie"],
-    exposedHeaders: ["Set-Cookie"],
+    exposedHeaders: ["Set-Cookie", "Retry-After"],
     optionsSuccessStatus: 204,
     maxAge: 86400,
   }

@@ -15,7 +15,8 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/base/Button"
 import { SuccessLottie } from "@/components/common/SuccessLottie"
-import { api } from "@/lib/api"
+import { authApiPost } from "../api/authService"
+import { AuthError } from "../context/authReducer"
 import { validateGmailField } from "@/lib/emailValidation"
 
 type ForgotStep = "email" | "otp" | "new-password" | "success"
@@ -32,7 +33,9 @@ export function ForgotPasswordPage() {
 
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [resendCountdown, setResendCountdown] = useState(60)
+  const [resendCountdown, setResendCountdown] = useState(0)
+  const [recoveryRequired, setRecoveryRequired] = useState(false)
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; newPassword?: string; confirmPassword?: string }>({})
   const [isResending, setIsResending] = useState(false)
   const [resendSuccess, setResendSuccess] = useState(false)
 
@@ -40,12 +43,12 @@ export function ForgotPasswordPage() {
 
   // Resend Countdown timer
   useEffect(() => {
-    if (step !== "otp" || resendCountdown <= 0) return
+    if (resendCountdown <= 0) return
     const timer = setInterval(() => {
       setResendCountdown((prev) => prev - 1)
     }, 1000)
     return () => clearInterval(timer)
-  }, [step, resendCountdown])
+  }, [resendCountdown])
 
   // Focus first OTP input on step transition
   useEffect(() => {
@@ -56,33 +59,56 @@ export function ForgotPasswordPage() {
     }
   }, [step])
 
-  // ── Step 1: Submit Email Request ──────────────────────────────────────────
-  async function handleEmailSubmit(e: React.FormEvent) {
-    e.preventDefault()
+  function showRecoveryError(cause: unknown, fallback: string) {
+    if (!(cause instanceof AuthError)) {
+      setError(fallback)
+      return
+    }
+    if (cause.retryAfterSeconds) setResendCountdown(cause.retryAfterSeconds)
+    if (cause.code === "OTP_LOCKED" || cause.code === "RESET_EXPIRED") setRecoveryRequired(true)
+    const { email: emailError, newPassword: passwordError } = cause.fields ?? {}
+    if (emailError || passwordError) setFieldErrors({ email: emailError, newPassword: passwordError })
+    else setError(cause.message)
+  }
+
+  async function requestRecoveryCode() {
+    if (isLoading || isResending || resendCountdown > 0) return
     const cleanEmail = email.trim().toLowerCase()
     const emailError = validateGmailField(cleanEmail)
     if (emailError) {
-      setError(emailError)
+      setFieldErrors({ email: emailError })
       return
     }
-
     setError(null)
-    setIsLoading(true)
-
+    setFieldErrors({})
+    setResendSuccess(false)
+    setIsResending(step !== "email")
+    setIsLoading(step === "email")
     try {
-      await api.post<{ success: boolean; message: string }>(
-        "/auth/forgot-password/request",
-        {
-          email: cleanEmail,
-        }
-      )
+      await authApiPost("/auth/forgot-password/request", { email: cleanEmail }, "Could not request a recovery code. Please try again.")
+      setEmail(cleanEmail)
+      setOtpDigits(["", "", "", "", "", ""])
+      setResetToken(null)
+      setNewPassword("")
+      setConfirmPassword("")
+      setRecoveryRequired(false)
       setStep("otp")
       setResendCountdown(60)
-    } catch (err: any) {
-      setError(err?.message || "Failed to process password recovery request. Please try again.")
+      if (step !== "email") {
+        setResendSuccess(true)
+        setTimeout(() => setResendSuccess(false), 4000)
+      }
+    } catch (cause) {
+      showRecoveryError(cause, "Could not request a recovery code. Please try again.")
     } finally {
       setIsLoading(false)
+      setIsResending(false)
     }
+  }
+
+  function handleEmailSubmit(event: React.FormEvent) {
+    event.preventDefault()
+    void requestRecoveryCode()
   }
 
   // ── Step 2: OTP Handlers ──────────────────────────────────────────────────
@@ -145,61 +171,39 @@ export function ForgotPasswordPage() {
   }
 
   async function verifyOtpCode(otp: string) {
+    if (isLoading || isResending || recoveryRequired) return
     setError(null)
     setIsLoading(true)
 
     try {
-      const res = await api.post<{
-        success?: boolean
-        message?: string
-        reset_token?: string
-        resetToken?: string
-      }>("/auth/forgot-password/verify-otp", {
+      const res = await authApiPost<{ reset_token?: string; resetToken?: string }>("/auth/forgot-password/verify-otp", {
         email: email.trim().toLowerCase(),
         otp,
-      })
-      setResetToken(res?.reset_token ?? res?.resetToken ?? null)
+      }, "Could not verify the code. Please try again.")
+      const token = res?.reset_token ?? res?.resetToken
+      if (!token) throw new AuthError("UNKNOWN_ERROR", "Could not start password reset. Please try again.")
+      setResetToken(token)
       setStep("new-password")
-    } catch (err: any) {
-      setError(err?.message || "Incorrect or expired verification code.")
+    } catch (cause) {
+      showRecoveryError(cause, "Could not verify the code. Please try again.")
     } finally {
       setIsLoading(false)
-    }
-  }
-
-  async function handleResendOtp() {
-    if (resendCountdown > 0 || isResending) return
-    setIsResending(true)
-    setError(null)
-    setResendSuccess(false)
-
-    try {
-      await api.post<{ success: boolean; message: string }>(
-        "/auth/forgot-password/request",
-        {
-          email: email.trim().toLowerCase(),
-        }
-      )
-      setResendCountdown(60)
-      setResendSuccess(true)
-      setTimeout(() => setResendSuccess(false), 4000)
-    } catch (err: any) {
-      setError(err?.message || "Failed to resend code.")
-    } finally {
-      setIsResending(false)
     }
   }
 
   // ── Step 3: Reset Password Submit ─────────────────────────────────────────
   async function handleResetSubmit(e: React.FormEvent) {
     e.preventDefault()
+    if (!resetToken || recoveryRequired || isLoading) return
+    setError(null)
+    setFieldErrors({})
 
-    if (newPassword.length < 8) {
-      setError("New password must be at least 8 characters")
+    if (newPassword.length < 8 || newPassword.length > 128) {
+      setFieldErrors({ newPassword: "Use 8 to 128 characters for your new password." })
       return
     }
     if (newPassword !== confirmPassword) {
-      setError("Password confirmation does not match")
+      setFieldErrors({ confirmPassword: "Password confirmation does not match." })
       return
     }
 
@@ -207,18 +211,18 @@ export function ForgotPasswordPage() {
     setIsLoading(true)
 
     try {
-      await api.post<{ success: boolean; message: string }>(
+      await authApiPost(
         "/auth/forgot-password/reset",
         {
           email: email.trim().toLowerCase(),
-          otp: otpDigits.join(""),
-          reset_token: resetToken ?? undefined,
+          reset_token: resetToken,
           newPassword,
-        }
+        },
+        "Could not reset your password. Please try again."
       )
       setStep("success")
-    } catch (err: any) {
-      setError(err?.message || "Failed to reset password. Please try again.")
+    } catch (cause) {
+      showRecoveryError(cause, "Could not reset your password. Please try again.")
     } finally {
       setIsLoading(false)
     }
@@ -258,7 +262,7 @@ export function ForgotPasswordPage() {
               "Enter your registered email address to receive a recovery code."}
             {step === "otp" && (
               <>
-                Enter the 6-digit verification code sent to{" "}
+                If this email is registered, enter the 6-digit code sent to{" "}
                 <span className="font-bold text-[#0a0a0a]">{email}</span>
               </>
             )}
@@ -273,17 +277,27 @@ export function ForgotPasswordPage() {
         <div className="space-y-5 rounded-[24px] border border-[#e5e5e5] bg-white p-6 shadow-xl shadow-[#0a0a0a]/5 sm:p-8">
           {/* Error Banner */}
           {error && (
-            <div className="flex animate-in items-center gap-2 rounded-[12px] border border-[#ef4444]/20 bg-[#ef4444]/10 p-3.5 text-xs font-medium text-[#ef4444] fade-in">
+            <div role="alert" className="flex animate-in items-center gap-2 rounded-[12px] border border-[#ef4444]/20 bg-[#ef4444]/10 p-3.5 text-xs font-medium text-[#ef4444] fade-in">
               <AlertCircleIcon className="size-4 shrink-0 text-[#ef4444]" />
               <span>{error}</span>
             </div>
+          )}
+
+          {recoveryRequired && (
+            <Button type="button" variant="outline" className="w-full"
+              disabled={isResending || resendCountdown > 0}
+              onClick={() => void requestRecoveryCode()}>
+              {isResending ? "Requesting a code..." : resendCountdown > 0
+                ? `Request a new code in ${resendCountdown}s`
+                : "Request a new code"}
+            </Button>
           )}
 
           {/* Resend Notice */}
           {resendSuccess && (
             <div className="flex animate-in items-center gap-2 rounded-[12px] border border-[#22c55e]/20 bg-[#22c55e]/10 p-3 text-xs font-semibold text-[#22c55e] fade-in">
               <SparklesIcon className="size-4 shrink-0" />
-              <span>A new verification code has been sent to your email!</span>
+              <span>If this email is registered, a new code will be sent.</span>
             </div>
           )}
 
@@ -305,17 +319,21 @@ export function ForgotPasswordPage() {
                   <MailIcon className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#6a6a6a]" />
                   <input
                     id="email"
+                    aria-invalid={Boolean(fieldErrors.email)}
+                    aria-describedby={fieldErrors.email ? "recovery-email-error" : undefined}
                     type="email"
                     placeholder="name@gmail.com"
                     value={email}
                     onChange={(e) => {
                       setEmail(e.target.value)
-                      if (error) setError(null)
+                      setError(null)
+                      setFieldErrors({})
                     }}
                     required
                     className="h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] pr-3.5 pl-10 text-xs font-medium text-[#0a0a0a] transition-all outline-none placeholder:text-[#767676] focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a]"
                   />
                 </div>
+                {fieldErrors.email && <p id="recovery-email-error" className="text-xs text-red-700">{fieldErrors.email}</p>}
                 <p className="text-[11px] text-[#6a6a6a]">
                   Only registered @gmail.com accounts are supported.
                 </p>
@@ -324,14 +342,14 @@ export function ForgotPasswordPage() {
               <Button
                 variant="filled"
                 type="submit"
-                disabled={isLoading || !email.trim()}
+                disabled={isLoading || !email.trim() || resendCountdown > 0}
                 className="w-full"
               >
                 {isLoading ? (
                   <span>Sending Recovery Code...</span>
                 ) : (
                   <>
-                    <span>Send Reset Code</span>
+                    <span>{resendCountdown > 0 ? `Try again in ${resendCountdown}s` : "Send Reset Code"}</span>
                     <ArrowRightIcon className="ml-1 size-4" />
                   </>
                 )}
@@ -354,6 +372,8 @@ export function ForgotPasswordPage() {
                     inputMode="numeric"
                     pattern="[0-9]*"
                     maxLength={1}
+                    aria-label={`Recovery code digit ${idx + 1}`}
+                    disabled={isLoading || isResending || recoveryRequired}
                     value={digit}
                     onChange={(e) => handleChangeDigit(idx, e.target.value)}
                     onKeyDown={(e) => handleOtpKeyDown(idx, e)}
@@ -364,7 +384,7 @@ export function ForgotPasswordPage() {
               </div>
 
               {/* Resend & Back Helper */}
-              <div className="flex flex-col items-center justify-between gap-2 pt-1 text-xs text-[#6a6a6a] sm:flex-row">
+              {!recoveryRequired && <div className="flex flex-col items-center justify-between gap-2 pt-1 text-xs text-[#6a6a6a] sm:flex-row">
                 <span>Didn't receive the email?</span>
                 {resendCountdown > 0 ? (
                   <span className="rounded-full border border-[#e5e5e5] bg-[#faf5e8] px-2.5 py-0.5 font-semibold text-[#0a0a0a]">
@@ -373,8 +393,8 @@ export function ForgotPasswordPage() {
                 ) : (
                   <button
                     type="button"
-                    onClick={handleResendOtp}
-                    disabled={isResending}
+                    onClick={() => void requestRecoveryCode()}
+                    disabled={isResending || isLoading || recoveryRequired}
                     className="inline-flex cursor-pointer items-center gap-1 font-bold text-[#0a0a0a] hover:underline disabled:opacity-50"
                   >
                     <RefreshCwIcon
@@ -385,7 +405,7 @@ export function ForgotPasswordPage() {
                     </span>
                   </button>
                 )}
-              </div>
+              </div>}
 
               <Button
                 variant="filled"
@@ -440,10 +460,15 @@ export function ForgotPasswordPage() {
                   <LockIcon className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#6a6a6a]" />
                   <input
                     id="newPassword"
+                    aria-invalid={Boolean(fieldErrors.newPassword)}
+                    aria-describedby={fieldErrors.newPassword ? "newPassword-error" : undefined}
                     type={showPassword ? "text" : "password"}
                     placeholder="Minimum 8 characters"
                     value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
+                    onChange={(e) => {
+                      setNewPassword(e.target.value)
+                      setFieldErrors((previous) => ({ ...previous, newPassword: undefined }))
+                    }}
                     required
                     className="h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] pr-10 pl-10 text-xs font-medium text-[#0a0a0a] transition-all outline-none placeholder:text-[#767676] focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a]"
                   />
@@ -459,6 +484,7 @@ export function ForgotPasswordPage() {
                     )}
                   </button>
                 </div>
+                {fieldErrors.newPassword && <p id="newPassword-error" className="text-xs text-red-700">{fieldErrors.newPassword}</p>}
               </div>
 
               {/* Confirm Password */}
@@ -473,10 +499,15 @@ export function ForgotPasswordPage() {
                   <LockIcon className="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#6a6a6a]" />
                   <input
                     id="confirmPassword"
+                    aria-invalid={Boolean(fieldErrors.confirmPassword)}
+                    aria-describedby={fieldErrors.confirmPassword ? "confirmPassword-error" : undefined}
                     type={showConfirmPassword ? "text" : "password"}
                     placeholder="Re-enter your new password"
                     value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    onChange={(e) => {
+                      setConfirmPassword(e.target.value)
+                      setFieldErrors((previous) => ({ ...previous, confirmPassword: undefined }))
+                    }}
                     required
                     className="h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] pr-10 pl-10 text-xs font-medium text-[#0a0a0a] transition-all outline-none placeholder:text-[#767676] focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a]"
                   />
@@ -492,12 +523,13 @@ export function ForgotPasswordPage() {
                     )}
                   </button>
                 </div>
+                {fieldErrors.confirmPassword && <p id="confirmPassword-error" className="text-xs text-red-700">{fieldErrors.confirmPassword}</p>}
               </div>
 
               <Button
                 variant="filled"
                 type="submit"
-                disabled={isLoading || !newPassword || !confirmPassword}
+                disabled={isLoading || recoveryRequired || !newPassword || !confirmPassword}
                 className="w-full"
               >
                 {isLoading ? (

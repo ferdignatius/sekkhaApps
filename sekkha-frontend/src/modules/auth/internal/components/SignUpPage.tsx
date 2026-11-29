@@ -21,6 +21,7 @@ export function SignUpPage() {
     isLoading,
     apiError,
     otpError,
+    restartOtp,
     isVerifyingOtp,
     handleChange,
     handleBlur,
@@ -65,6 +66,7 @@ export function SignUpPage() {
             onBack={handleBackToForm}
             isLoading={isVerifyingOtp}
             error={otpError}
+            restartRequired={restartOtp}
           />
         )}
       </AuthLayout>

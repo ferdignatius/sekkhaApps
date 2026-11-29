@@ -146,6 +146,21 @@ export type AuthErrorCode =
   | "EMAIL_ALREADY_EXISTS"
   | "INVALID_CREDENTIALS"
   | "NETWORK_TIMEOUT"
+  | "NETWORK_ERROR"
+  | "RATE_LIMITED"
+  | "SERVER_UNAVAILABLE"
+  | "EMAIL_SEND_FAILED"
+  | "REQUEST_BLOCKED"
+  | "VALIDATION_ERROR"
+  | "OTP_INVALID"
+  | "OTP_LOCKED"
+  | "REGISTRATION_EXPIRED"
+  | "RESET_EXPIRED"
+  | "PASSKEY_EXPIRED"
+  | "PASSKEY_REAUTH_REQUIRED"
+  | "PASSKEY_PASSWORD_INVALID"
+  | "PASSKEY_LIMIT_REACHED"
+  | "PASSKEY_ALREADY_REGISTERED"
   | "OAUTH_CANCELLED"
   | "OAUTH_FAILED"
   | "UNKNOWN_ERROR"
@@ -153,7 +168,12 @@ export type AuthErrorCode =
 export class AuthError extends Error {
   readonly code: AuthErrorCode
 
-  constructor(code: AuthErrorCode, message: string) {
+  constructor(
+    code: AuthErrorCode,
+    message: string,
+    readonly retryAfterSeconds?: number,
+    readonly fields?: Record<string, string>
+  ) {
     super(message)
     this.code = code
     this.name = "AuthError"

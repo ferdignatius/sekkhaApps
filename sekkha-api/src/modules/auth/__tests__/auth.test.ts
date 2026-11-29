@@ -505,7 +505,7 @@ describe("Auth Module (Non-OTP PRD Verification)", () => {
     }
   })
 
-  it("forgotPasswordRequest enforces 60s cooldown with 429 OTP_RESEND_COOLDOWN", async () => {
+  it("keeps the recovery response generic during cooldown without replacing the code", async () => {
     const testEmail = "forgot_cooldown_guard@gmail.com"
     await saveForgotPasswordOtp(testEmail, {
       otp: "123456",
@@ -519,16 +519,13 @@ describe("Auth Module (Non-OTP PRD Verification)", () => {
     })
 
     try {
-      let cooldownErr: any = null
-      try {
-        await forgotPasswordRequest({ email: testEmail })
-      } catch (err) {
-        cooldownErr = err
-      }
-
-      expect(cooldownErr).toBeDefined()
-      expect(cooldownErr.status).toBe(429)
-      expect(cooldownErr.code).toBe("OTP_RESEND_COOLDOWN")
+      const reply = await forgotPasswordRequest({ email: testEmail })
+      expect(reply).toEqual({
+        success: true,
+        message: "If the email is registered, a password recovery code has been sent",
+        email: testEmail,
+      })
+      expect(await consumeForgotPasswordOtp(testEmail, "123456")).toMatchObject({ userId: "usr_forgot_cd" })
     } finally {
       await deleteForgotPasswordOtp(testEmail)
     }
@@ -582,7 +579,7 @@ describe("Auth Module (Non-OTP PRD Verification)", () => {
     }
   })
 
-  it("forgotPasswordRequest deletes the saved OTP and throws 503 EMAIL_SEND_FAILED when email delivery fails", async () => {
+  it("clears undelivered codes and keeps recovery feedback generic", async () => {
     const origFindByEmail = authModels.findUserByEmail
     const origNodeEnv = process.env.NODE_ENV
     const origSmtpUser = process.env.SMTP_USER
@@ -614,16 +611,9 @@ describe("Auth Module (Non-OTP PRD Verification)", () => {
     }
 
     try {
-      let emailErr: any = null
-      try {
-        await forgotPasswordRequest({ email: targetEmail })
-      } catch (err) {
-        emailErr = err
-      }
-
-      expect(emailErr).toBeDefined()
-      expect(emailErr.status).toBe(503)
-      expect(emailErr.code).toBe("EMAIL_SEND_FAILED")
+      const reply = await forgotPasswordRequest({ email: targetEmail })
+      const missing = await forgotPasswordRequest({ email: "missing-recovery@gmail.com" })
+      expect(reply).toEqual({ ...missing, email: targetEmail })
       expect(await getForgotPasswordOtp(targetEmail)).toBeNull()
       expect(warnings.some((w) => w.includes("SMTP credentials not configured in production"))).toBe(true)
     } finally {

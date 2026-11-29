@@ -10,14 +10,14 @@ import { useLoginForm } from "../hooks/useLoginForm"
 import { navigateToSafeRedirect } from "../utils/routeGuards"
 import { AuthLayout } from "./AuthLayout"
 import { AuthForm } from "./AuthForm"
+import { AuthError } from "../context/authReducer"
 
 function isPasskeyCancellation(error: unknown) {
   return error instanceof Error && ["AbortError", "NotAllowedError"].includes(error.name)
 }
 
 function passkeyErrorMessage(error: unknown) {
-  if (error instanceof TypeError) return "Could not connect to the server. Check your connection and try again."
-  return error instanceof Error ? error.message : "Passkey sign-in could not be completed. Please try again."
+  return error instanceof AuthError ? error.message : "Passkey sign-in could not be completed. Please try again."
 }
 
 /**
@@ -77,6 +77,7 @@ export function LoginPage() {
 
   async function handlePasswordSubmit() {
     WebAuthnAbortService.cancelCeremony()
+    setPasskeyError(null)
     await handleSubmit()
   }
 
@@ -98,6 +99,7 @@ export function LoginPage() {
               WebAuthnAbortService.cancelCeremony()
               setPasskeyLoading(true)
               setPasskeyError(null)
+              dismissApiError()
               void loginWithPasskey(false).catch((error: unknown) => {
                 if (!isPasskeyCancellation(error)) setPasskeyError(passkeyErrorMessage(error))
               }).finally(() => setPasskeyLoading(false))

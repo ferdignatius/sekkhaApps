@@ -27,12 +27,13 @@ export interface UseSignUpFormReturn {
   isLoading: boolean
   apiError: string | null
   otpError: string | null
+  restartOtp: boolean
   isVerifyingOtp: boolean
   handleChange: (field: string, value: string | boolean) => void
   handleBlur: (field: string) => void
   handleSubmit: () => Promise<void>
   handleVerifyOtp: (otp: string) => Promise<void>
-  handleResendOtp: () => Promise<void>
+  handleResendOtp: () => Promise<{ sent: boolean; retryAfterSeconds?: number }>
   handleBackToForm: () => void
   dismissApiError: () => void
   setApiError: (message: string | null) => void
@@ -62,6 +63,7 @@ export function useSignUpForm(): UseSignUpFormReturn {
   const [isLoading, setIsLoading] = useState(false)
   const [apiError, setApiError] = useState<string | null>(null)
   const [otpError, setOtpError] = useState<string | null>(null)
+  const [restartOtp, setRestartOtp] = useState(false)
   const [isVerifyingOtp, setIsVerifyingOtp] = useState(false)
   // Track whether the apiError was visible when the user starts typing
   const [apiErrorDismissed, setApiErrorDismissed] = useState(false)
@@ -126,6 +128,7 @@ export function useSignUpForm(): UseSignUpFormReturn {
       await requestRegisterOtp(fields.email, fields.password, fields.name)
       setStep("otp")
       setOtpError(null)
+      setRestartOtp(false)
     } catch (error) {
       if (error instanceof AuthError) {
         switch (error.code) {
@@ -141,11 +144,12 @@ export function useSignUpForm(): UseSignUpFormReturn {
                 "Email is already registered. Please sign in or use a different email.",
             }))
             break
-          case "NETWORK_TIMEOUT":
-            setApiError(
-              "Network error. Please check your internet connection and try again."
-            )
+          case "VALIDATION_ERROR": {
+            const { email, name, password } = error.fields ?? {}
+            if (email || name || password) setErrors({ email, name, password })
+            else setApiError(error.message)
             break
+          }
           default:
             setApiError(
               error.message ||
@@ -162,6 +166,7 @@ export function useSignUpForm(): UseSignUpFormReturn {
 
   // ── handleVerifyOtp ─────────────────────────────────────────────────────────
   async function handleVerifyOtp(otp: string): Promise<void> {
+    if (isVerifyingOtp || restartOtp) return
     setIsVerifyingOtp(true)
     setOtpError(null)
 
@@ -171,6 +176,7 @@ export function useSignUpForm(): UseSignUpFormReturn {
     } catch (error) {
       if (error instanceof AuthError) {
         setOtpError(error.message)
+        if (error.code === "OTP_LOCKED") setRestartOtp(true)
       } else {
         setOtpError("Incorrect or invalid verification code. Please try again.")
       }
@@ -180,17 +186,21 @@ export function useSignUpForm(): UseSignUpFormReturn {
   }
 
   // ── handleResendOtp ─────────────────────────────────────────────────────────
-  async function handleResendOtp(): Promise<void> {
+  async function handleResendOtp() {
     setOtpError(null)
     try {
-      await resendRegisterOtp(fields.email)
+      if (restartOtp) await requestRegisterOtp(fields.email, fields.password, fields.name)
+      else await resendRegisterOtp(fields.email)
+      setRestartOtp(false)
+      return { sent: true }
     } catch (error) {
       if (error instanceof AuthError) {
         setOtpError(error.message)
+        if (error.code === "REGISTRATION_EXPIRED") setRestartOtp(true)
       } else {
         setOtpError("Failed to resend code. Please try again later.")
       }
-      throw error
+      return { sent: false, retryAfterSeconds: error instanceof AuthError ? error.retryAfterSeconds : undefined }
     }
   }
 
@@ -212,6 +222,7 @@ export function useSignUpForm(): UseSignUpFormReturn {
     isLoading,
     apiError,
     otpError,
+    restartOtp,
     isVerifyingOtp,
     handleChange,
     handleBlur,

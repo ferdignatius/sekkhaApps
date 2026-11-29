@@ -110,6 +110,7 @@ export async function apiFetch<T = unknown>(
     const isAuthEndpoint =
       path.startsWith("/auth/login") ||
       path.startsWith("/auth/register") ||
+      path.startsWith("/auth/forgot-password/") ||
       path.startsWith("/auth/refresh")
 
     // Proactively refresh an expired JWT before sending API traffic to avoid a wasted 401 round-trip
@@ -169,9 +170,11 @@ export async function apiFetch<T = unknown>(
           errorMsg = text || errorMsg
         }
       } catch {}
-      const error = new Error(errorMsg)
-      ;(error as any).status = response.status
-      ;(error as any).body = body
+      const error = Object.assign(new Error(errorMsg), {
+        status: response.status,
+        body,
+        retryAfter: response.headers?.get?.("Retry-After"),
+      })
       throw error
     }
 

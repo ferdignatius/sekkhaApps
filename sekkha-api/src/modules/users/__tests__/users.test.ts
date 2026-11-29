@@ -561,7 +561,9 @@ describe("userServices Caching, Rollback, Audit & EventBus", () => {
 
         await userServices.completeOnboarding("usr_evt_1", false)
         await emailVerificationStore.saveChallenge("usr_evt_1", "verified@gmail.com", "334455")
-        const verified = await userServices.confirmEmailVerification("usr_evt_1", "334455")
+        await expect(userServices.confirmEmailVerification("usr_evt_1", "334455", "incorrect"))
+          .rejects.toMatchObject({ code: "EMAIL_CHANGE_REAUTH_REQUIRED" })
+        const verified = await userServices.confirmEmailVerification("usr_evt_1", "334455", "OldPass123!")
         expect(verified).toEqual({
           email: "verified@gmail.com",
           email_verified: true,

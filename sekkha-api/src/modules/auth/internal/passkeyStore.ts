@@ -19,7 +19,11 @@ export async function savePasskeyChallenge(key: string, challenge: string, ttlSe
     await redis.set(key, challenge, "EX", ttlSeconds)
     return
   }
-  challenges.set(key, { challenge, expiresAt: Date.now() + ttlSeconds * 1000 })
+  const entry = { challenge, expiresAt: Date.now() + ttlSeconds * 1000 }
+  challenges.set(key, entry)
+  setTimeout(() => {
+    if (challenges.get(key) === entry) challenges.delete(key)
+  }, ttlSeconds * 1000).unref()
 }
 
 export async function consumePasskeyChallenge(key: string): Promise<string | null> {

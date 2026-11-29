@@ -630,3 +630,10 @@ describe("AuthForm — unit tests (task 7.2)", () => {
     unmount()
   })
 })
+
+describe("Passkey button availability", () => {
+  it("keeps passkey sign-in enabled when WebAuthn is supported", () => {
+    render(<AuthForm {...defaultFormProps} mode="login" onPasskeySignIn={() => {}} />)
+    expect((screen.getByRole("button", { name: "Sign in with Passkey" }) as HTMLButtonElement).disabled).toBe(false)
+  })
+})

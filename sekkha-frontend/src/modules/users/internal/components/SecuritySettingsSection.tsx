@@ -12,7 +12,7 @@ import {
   ArrowLeftIcon,
   Trash2Icon,
 } from "lucide-react"
-import { Button } from "@/components/base"
+import { Button, Input } from "@/components/base"
 import { clearApiCache } from "@/lib/api"
 import { safeStorage } from "@/lib/storage"
 import { validateGmailField } from "@/lib/emailValidation"
@@ -68,6 +68,7 @@ export function SecuritySettingsSection({
     "idle"
   )
   const [newEmail, setNewEmail] = useState("")
+  const [emailPassword, setEmailPassword] = useState("")
   const [otpDigits, setOtpDigits] = useState(["", "", "", "", "", ""])
   const [cooldown, setCooldown] = useState(0)
   const [sendingOtp, setSendingOtp] = useState(false)
@@ -292,11 +293,17 @@ export function SecuritySettingsSection({
       setOtpError("Please enter all 6 digits")
       return
     }
+    if (!emailPassword) {
+      setOtpError("Enter your current password")
+      return
+    }
 
     setVerifyingOtp(true)
     setOtpError(null)
     try {
-      const res = await userApi.confirmEmailVerification(code)
+      const request = userApi.confirmEmailVerification(code, emailPassword)
+      setEmailPassword("")
+      const res = await request
       setEmailSuccess(true)
       const updated = res.email || newEmail.trim().toLowerCase()
       onEmailUpdated?.(updated)
@@ -708,6 +715,7 @@ export function SecuritySettingsSection({
               <button
                 type="button"
                 onClick={() => {
+                  setEmailPassword("")
                   setEmailStep("request")
                   setOtpError(null)
                 }}
@@ -751,6 +759,18 @@ export function SecuritySettingsSection({
               ))}
             </div>
 
+            <label className="block space-y-1.5 text-sm font-medium text-ink">
+              Current password
+              <Input
+                type="password"
+                autoComplete="current-password"
+                required
+                maxLength={128}
+                value={emailPassword}
+                onChange={(event) => setEmailPassword(event.target.value)}
+              />
+            </label>
+
             {/* Action Bar & Resend Timer */}
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
               <div>
@@ -774,14 +794,17 @@ export function SecuritySettingsSection({
               <div className="flex gap-2">
                 <button
                   type="button"
-                  onClick={() => setEmailStep("idle")}
+                  onClick={() => {
+                    setEmailPassword("")
+                    setEmailStep("idle")
+                  }}
                   className="h-10 cursor-pointer rounded-[10px] border border-[#e5e5e5] bg-[#fffaf0] px-4 text-xs font-semibold text-[#0a0a0a] hover:bg-[#faf5e8]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  disabled={verifyingOtp || otpDigits.join("").length !== 6}
+                  disabled={verifyingOtp || !emailPassword || otpDigits.join("").length !== 6}
                   className="flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] bg-[#0a0a0a] px-5 text-xs font-bold text-white shadow-xs transition-all hover:bg-[#1f1f1f] disabled:opacity-50"
                 >
                   {verifyingOtp ? (

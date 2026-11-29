@@ -80,6 +80,9 @@ export type ResetPasswordInput = z.infer<typeof ResetPasswordSchema>
 
 
 export const PasskeyChallengeIdSchema = z.string().uuid()
+export const PasskeyRegistrationOptionsSchema = z.object({
+  currentPassword: z.string().min(1).max(128).optional(),
+})
 export const PasskeyRegistrationVerifySchema = z.object({
   response: z.object({ id: z.string().min(1).max(2048) }).passthrough(),
   label: z.string().trim().max(80).optional(),

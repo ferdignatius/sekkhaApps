@@ -108,6 +108,20 @@ export async function fetchWithTimeout(
  * await service.login(email, password)
  * ```
  */
+async function passkeyHttpError(response: Response, fallback: string): Promise<Error> {
+  let errorCode: string | undefined
+  try {
+    const body = await response.json() as { data?: { error_code?: string } }
+    errorCode = body.data?.error_code
+  } catch {}
+
+  if (errorCode === "PASSKEY_CHALLENGE_EXPIRED") return new Error("Passkey sign-in timed out. Please try again.")
+  if (response.status === 401) return new Error("This passkey couldn't be verified. It may have been removed or isn't available on this device. Try another passkey or use your password.")
+  if (response.status === 429) return new Error("Too many passkey attempts. Please wait a moment and try again.")
+  if (response.status >= 500) return new Error("Passkey sign-in is temporarily unavailable. Please use your password and try again later.")
+  return new Error(fallback)
+}
+
 export function createAuthService(dispatch: Dispatch<AuthAction>) {
   function applyAuthResult(data: AuthSuccessResponse) {
     const onboardingCompleted = data.user?.onboarding_completed
@@ -131,7 +145,7 @@ export function createAuthService(dispatch: Dispatch<AuthAction>) {
   async function loginWithPasskey(useBrowserAutofill = false) {
     if (!browserSupportsWebAuthn()) throw new Error("Passkeys are not supported by this browser.")
     const optionsResponse = await fetchWithTimeout(`${API_BASE_URL}/auth/passkey/login/options`, { method: "POST", headers: { "Content-Type": "application/json" } }, 10_000)
-    if (!optionsResponse.ok) throw new Error("Could not start passkey sign-in. Please try again.")
+    if (!optionsResponse.ok) throw await passkeyHttpError(optionsResponse, "Could not start passkey sign-in. Please try again.")
     const optionsData = unwrap(await optionsResponse.json() as ApiEnvelope<{ challengeId: string; options: PublicKeyCredentialRequestOptionsJSON }>)
     const response = await startAuthentication({ optionsJSON: optionsData.options, useBrowserAutofill })
     const verifyResponse = await fetchWithTimeout(`${API_BASE_URL}/auth/passkey/login/verify`, {
@@ -139,7 +153,7 @@ export function createAuthService(dispatch: Dispatch<AuthAction>) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ challengeId: optionsData.challengeId, response }),
     }, 10_000)
-    if (!verifyResponse.ok) throw new Error("Passkey sign-in failed. Use your password or try again.")
+    if (!verifyResponse.ok) throw await passkeyHttpError(verifyResponse, "Passkey sign-in could not be completed. Please try again.")
     return applyAuthResult(unwrap(await verifyResponse.json() as ApiEnvelope<AuthSuccessResponse>))
   }
 
@@ -147,8 +161,8 @@ export function createAuthService(dispatch: Dispatch<AuthAction>) {
     return api.get<PasskeySummary[]>("/auth/passkey", { noCache: true })
   }
 
-  async function registerPasskey(label?: string) {
-    const options = await api.post<PublicKeyCredentialCreationOptionsJSON>("/auth/passkey/register/options")
+  async function registerPasskey(label?: string, currentPassword?: string) {
+    const options = await api.post<PublicKeyCredentialCreationOptionsJSON>("/auth/passkey/register/options", { currentPassword })
     const response = await (await import("@simplewebauthn/browser")).startRegistration({ optionsJSON: options })
     return api.post<PasskeySummary>("/auth/passkey/register/verify", { response, label })
   }

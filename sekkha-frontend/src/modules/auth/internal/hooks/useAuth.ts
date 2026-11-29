@@ -24,7 +24,7 @@ export interface UseAuthReturn {
   ) => Promise<{ onboardingCompleted?: boolean } | void>
   loginWithPasskey: (useBrowserAutofill?: boolean) => Promise<{ onboardingCompleted?: boolean }>
   listPasskeys: () => Promise<PasskeySummary[]>
-  registerPasskey: (label?: string) => Promise<PasskeySummary>
+  registerPasskey: (label?: string, currentPassword?: string) => Promise<PasskeySummary>
   deletePasskey: (id: string) => Promise<unknown>
   register: (email: string, password: string) => Promise<void>
   requestRegisterOtp: (

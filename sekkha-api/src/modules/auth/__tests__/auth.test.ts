@@ -27,6 +27,7 @@ import {
   getForgotPasswordOtp,
   deleteForgotPasswordOtp,
   consumeForgotPasswordOtp,
+  savePasswordResetToken,
   verifyAndConsumePasswordResetToken,
 } from "../internal/otpStore"
 import { isTokenRevoked } from "../internal/tokenRevocation"
@@ -161,7 +162,7 @@ describe("Auth Module (Non-OTP PRD Verification)", () => {
 
     try {
       const rawRefreshToken = "test_raw_refresh_token_tc12"
-      await saveRefreshToken("usr_refresh_user", rawRefreshToken, 600)
+      await saveRefreshToken("usr_refresh_user", rawRefreshToken, 600, undefined, null)
 
       // 1. Rotate refresh token (TC-AUTH-12)
       const rotated = await refreshSession(rawRefreshToken)
@@ -209,20 +210,12 @@ describe("Auth Module (Non-OTP PRD Verification)", () => {
     }
   })
 
-  it("upgrades legacy $2b$12$ hashes via upgradePasswordHash without invalidating issued session", async () => {
+  it("accepts a 12-round legacy password and issues a valid session", async () => {
     const originalFindByIdent = authModels.findUserByIdentifier
     const originalFindById = authModels.findUserById
-    const originalUpgrade = authModels.upgradePasswordHash
-    const originalUpdatePassword = authModels.updateUserPassword
 
     const initialChangedAt = new Date(Date.now() - 60_000)
     const legacyHash = await hashPassword("legacyPassword123", 12)
-    let storedHash = legacyHash
-    let updatePasswordCalled = false
-    let upgradedResolve!: () => void
-    const upgradedDone = new Promise<void>((resolve) => {
-      upgradedResolve = resolve
-    })
 
     authModels.findUserByIdentifier = async () =>
       ({
@@ -230,7 +223,7 @@ describe("Auth Module (Non-OTP PRD Verification)", () => {
         userNumber: 2026111501n,
         email: "legacy12@gmail.com",
         username: "legacy_user",
-        password: storedHash,
+        password: legacyHash,
         name: "Legacy User",
         role: "member",
         isClaimed: true,
@@ -250,26 +243,11 @@ describe("Auth Module (Non-OTP PRD Verification)", () => {
         passwordChangedAt: initialChangedAt,
       }) as any
 
-    authModels.upgradePasswordHash = async (_userId: string, newHash: string) => {
-      storedHash = newHash
-      upgradedResolve()
-      return {} as any
-    }
-
-    authModels.updateUserPassword = async () => {
-      updatePasswordCalled = true
-      return {} as any
-    }
-
     try {
       const result = await loginUser({
         identifier: "legacy12@gmail.com",
         password: "legacyPassword123",
       })
-      await upgradedDone
-
-      expect(updatePasswordCalled).toBe(false)
-      expect(storedHash).not.toBe(legacyHash)
 
       const verifiedUser = await verifyToken(result.accessToken)
       expect(verifiedUser.id).toBe("usr_legacy_12")
@@ -277,8 +255,6 @@ describe("Auth Module (Non-OTP PRD Verification)", () => {
     } finally {
       authModels.findUserByIdentifier = originalFindByIdent
       authModels.findUserById = originalFindById
-      authModels.upgradePasswordHash = originalUpgrade
-      authModels.updateUserPassword = originalUpdatePassword
     }
   })
 
@@ -339,12 +315,50 @@ describe("Auth Module (Non-OTP PRD Verification)", () => {
     }
   })
 
+  it("requires sign-in for refresh tokens without a credential version", async () => {
+    const userId = `legacy-${crypto.randomUUID()}`
+    const token = crypto.randomUUID()
+    await saveRefreshToken(userId, token, 60)
+    await expect(refreshSession(token)).rejects.toMatchObject({ code: "PASSWORD_UPDATED" })
+  })
+
+  it("rejects recovery when the verified email or password changed since the proof was issued", async () => {
+    const email = "recovery-binding@gmail.com"
+    const token = crypto.randomUUID()
+    const binding = {
+      userId: "usr_recovery_binding",
+      emailBindex: "previous-index",
+      emailVerifiedAtMs: 1000,
+      passwordVersion: 2000,
+    }
+    const original = prisma.user.updateMany
+    prisma.user.updateMany = (async ({ where }) => {
+      expect(where).toMatchObject({
+        id: binding.userId,
+        emailBindex: binding.emailBindex,
+        emailVerifiedAt: new Date(binding.emailVerifiedAtMs),
+        passwordChangedAt: new Date(binding.passwordVersion),
+      })
+      return { count: 0 }
+    }) as typeof original
+    try {
+      await savePasswordResetToken(email, binding, token)
+      await expect(resetPassword({ email, reset_token: token, newPassword: "a-new-password" }))
+        .rejects.toMatchObject({ code: "INVALID_RESET_TOKEN" })
+    } finally {
+      prisma.user.updateMany = original
+    }
+  })
+
   it("enforces 5-attempt lockout on resetPassword OTP fallback", async () => {
     const testEmail = "forgot_lock@gmail.com"
     await saveForgotPasswordOtp(testEmail, {
       otp: "654321",
       email: testEmail,
       userId: "usr_forgot_1",
+      emailBindex: "test-index",
+      emailVerifiedAtMs: 1,
+      passwordVersion: null,
       name: "Forgot User",
       createdAt: Date.now(),
     })
@@ -497,6 +511,9 @@ describe("Auth Module (Non-OTP PRD Verification)", () => {
       otp: "123456",
       email: testEmail,
       userId: "usr_forgot_cd",
+      emailBindex: "test-index",
+      emailVerifiedAtMs: 1,
+      passwordVersion: null,
       name: "Cooldown Member",
       createdAt: Date.now(),
     })
@@ -582,6 +599,7 @@ describe("Auth Module (Non-OTP PRD Verification)", () => {
           email: targetEmail,
           name: "Verified Member",
           emailVerifiedAt: new Date(),
+          emailBindex: "verified-index",
           isClaimed: true,
         } as any
       }
@@ -823,6 +841,9 @@ describe("Auth Module (Non-OTP PRD Verification)", () => {
         otp: "334455",
         email: forgotEmail,
         userId: "usr_concurrent_fp",
+        emailBindex: "test-index",
+        emailVerifiedAtMs: 1,
+        passwordVersion: null,
         name: "Concurrent Forgot",
         createdAt: Date.now(),
       })
@@ -849,7 +870,7 @@ describe("Auth Module (Non-OTP PRD Verification)", () => {
       // Consume issued single-use reset token to verify it works once and clear its TTL timer
       expect(
         await verifyAndConsumePasswordResetToken(forgotEmail, fpFulfilled[0].value.reset_token)
-      ).toBe("usr_concurrent_fp")
+      ).toMatchObject({ userId: "usr_concurrent_fp", emailBindex: "test-index", passwordVersion: null })
       expect(
         await verifyAndConsumePasswordResetToken(forgotEmail, fpFulfilled[0].value.reset_token)
       ).toBeNull()

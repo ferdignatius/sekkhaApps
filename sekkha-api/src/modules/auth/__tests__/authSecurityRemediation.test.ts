@@ -38,7 +38,7 @@ describe("Auth Security Remediation Integration Tests", () => {
 
   it("returns 409 REFRESH_CONCURRENT on lock contention without clearing cookie or revoking healthy family", async () => {
     const rt = "concurrent_refresh_token_sample_001"
-    await saveRefreshToken("usr_conc_1", rt, 600, "fam_conc_1")
+    await saveRefreshToken("usr_conc_1", rt, 600, "fam_conc_1", null)
     const tokenHash = hashRefreshToken(rt)
 
     // Hold distributed per-token lock as if Tab 1 is mid-rotation
@@ -85,8 +85,8 @@ describe("Auth Security Remediation Integration Tests", () => {
     const deviceAToken1 = "device_a_rt_initial"
     const deviceBToken = "device_b_rt_healthy"
 
-    await saveRefreshToken("usr_multi_dev", deviceAToken1, 600, "family_device_a")
-    await saveRefreshToken("usr_multi_dev", deviceBToken, 600, "family_device_b")
+    await saveRefreshToken("usr_multi_dev", deviceAToken1, 600, "family_device_a", null)
+    await saveRefreshToken("usr_multi_dev", deviceBToken, 600, "family_device_b", null)
 
     // Device A rotates legitimately: deviceAToken1 -> deviceAToken2
     const rotatedA = await refreshSession(deviceAToken1)
@@ -136,6 +136,7 @@ describe("Auth Security Remediation Integration Tests", () => {
       familyId: "fam_recover",
       createdAt: Date.now() - 1000,
       expiresAt: Date.now() + 60_000,
+      passwordVersion: null,
     })
 
     let deletedOldKey = false
@@ -220,7 +221,10 @@ describe("Auth Security Remediation Integration Tests", () => {
     }
   })
 
-  it("enforces CSRF origin & form-submission protection on /refresh & /logout and isolates /refresh rate limits from /login", async () => {
+  it("checks CSRF on cookie endpoints and isolates refresh rate limits from login", async () => {
+    const previousTrustProxy = process.env.TRUST_PROXY
+    const previousCorsOrigin = process.env.CORS_ORIGIN
+    process.env.TRUST_PROXY = "loopback"
     process.env.CORS_ORIGIN = "https://sekkha-puggala.vercel.app"
     const app = createApp()
     const server = http.createServer(app)
@@ -241,6 +245,12 @@ describe("Auth Security Remediation Integration Tests", () => {
       expect(badOriginRes.status).toBe(403)
       const badOriginBody = (await badOriginRes.json()) as any
       expect(badOriginBody.data?.error_code).toBe("CSRF_ORIGIN_DENIED")
+      const loginBadOrigin = await fetch(`${baseUrl}/api/auth/login`, {
+        method: "POST",
+        headers: { Origin: "https://other.example", "Content-Type": "application/json" },
+      })
+      expect(loginBadOrigin.status).toBe(403)
+      expect(loginBadOrigin.headers.get("set-cookie")).toBeNull()
 
       // 2. HTML form Content-Type without custom header on /api/auth/logout -> 403 CSRF_HEADER_REQUIRED
       const formCsrfRes = await fetch(`${baseUrl}/api/auth/logout`, {
@@ -281,6 +291,10 @@ describe("Auth Security Remediation Integration Tests", () => {
       })
       expect(loginRes.status).toBe(400)
     } finally {
+      if (previousTrustProxy === undefined) delete process.env.TRUST_PROXY
+      else process.env.TRUST_PROXY = previousTrustProxy
+      if (previousCorsOrigin === undefined) delete process.env.CORS_ORIGIN
+      else process.env.CORS_ORIGIN = previousCorsOrigin
       delete process.env.CORS_ORIGIN
       await new Promise<void>((resolve, reject) =>
         server.close((err) => (err ? reject(err) : resolve()))
@@ -292,7 +306,7 @@ describe("Auth Security Remediation Integration Tests", () => {
     process.env.COOKIE_DOMAIN = ".sekkha.example.com"
     process.env.COOKIE_SAME_SITE = "lax"
     const rt = "cookie_domain_rt_001"
-    await saveRefreshToken("usr_domain_1", rt, 600, "fam_domain_1")
+    await saveRefreshToken("usr_domain_1", rt, 600, "fam_domain_1", null)
 
     const app = createApp()
     const server = http.createServer(app)

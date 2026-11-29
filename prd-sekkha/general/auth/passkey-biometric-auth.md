@@ -58,6 +58,7 @@ Menambah model anak `PasskeyCredential` (`passkey_credentials`) yang bersifat *a
 6. **Status Akun Konsisten**: Login Passkey wajib memvalidasi `anonymizedAt === null` dan `isClaimed === true`, serta menerbitkan JWT + `sekkha_refresh_token` HttpOnly cookie melalui helper sesi yang sama dengan login password (sehingga mekanisme `passwordChangedAt`, `auth:user_refresh:${userId}`, dan revocation tetap berlaku penuh).
 7. **Ownership Check**: User hanya dapat melihat dan menghapus Passkey miliknya sendiri (`where: { id, userId }`).
 8. **Rate Limiting**: Endpoint `/api/auth/passkey/login/*` menggunakan `authIpLimiter` + `authLimiter` yang sama dengan `/api/auth/login`.
+9. **Konfirmasi Pendaftaran**: Settings meminta password saat ini. Prompt setelah login password memakai izin server sekali pakai yang berlaku dua menit dan terikat pada access token, refresh cookie, dan versi password sesi tersebut. Server mengirim notifikasi ke email terverifikasi setelah passkey tersimpan. Reset password mencabut sesi lama dan mempertahankan passkey yang sudah terdaftar.
 
 ---
 
@@ -68,7 +69,7 @@ Semua endpoint menggunakan response envelope standar Sekkha.
 | Method & Path | Auth | Deskripsi |
 | --- | --- | --- |
 | `GET /api/auth/passkey` | `requireAuth` | Mengambil daftar Passkey milik user (`id`, `label`, `deviceType`, `backedUp`, `lastUsedAt`, `createdAt`). |
-| `POST /api/auth/passkey/register/options` | `requireAuth` | Menghasilkan WebAuthn registration options + menyimpan challenge di Redis. |
+| `POST /api/auth/passkey/register/options` | `requireAuth` | Menerima `currentPassword` dari Settings, atau izin sekali pakai dari sesi login password. Menyimpan challenge di Redis. |
 | `POST /api/auth/passkey/register/verify` | `requireAuth` | Memverifikasi attestation dari browser, menyimpan `PasskeyCredential` (max 10; `409` jika duplikat). |
 | `DELETE /api/auth/passkey/:id` | `requireAuth` | Menghapus Passkey milik user (`where: { id, userId }`). |
 | `POST /api/auth/passkey/login/options` | Public (rate-limited) | Menghasilkan discoverable WebAuthn authentication options + `challengeId` (challenge disimpan di Redis). |

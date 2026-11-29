@@ -22,7 +22,8 @@ export const RequestEmailVerificationSchema = z.object({
 })
 
 export const ConfirmEmailVerificationSchema = z.object({
-  code: z.string().trim().length(6, "Verification code must be 6 digits"),
+  code: z.string().trim().regex(/^\d{6}$/, "Verification code must be 6 digits"),
+  current_password: z.string().min(1, "Current password is required").max(128),
 })
 
 export const RequestChangePasswordOtpSchema = z.object({
@@ -144,9 +145,9 @@ export const userControllers = {
 
   async confirmEmailVerification(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const { code } = ConfirmEmailVerificationSchema.parse(req.body)
+      const { code, current_password } = ConfirmEmailVerificationSchema.parse(req.body)
       const userId = req.user!.userId
-      const result = await userServices.confirmEmailVerification(userId, code)
+      const result = await userServices.confirmEmailVerification(userId, code, current_password)
       successEnvelope(res, 200, "Email verified successfully", result)
     } catch (err: any) {
       if (err.statusCode) {

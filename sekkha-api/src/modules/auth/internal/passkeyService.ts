@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto"
 import {
   generateAuthenticationOptions,
   generateRegistrationOptions,
@@ -8,12 +9,21 @@ import {
 } from "@simplewebauthn/server"
 import { AppError } from "../../../lib/AppError"
 import { auditLogger } from "../../../lib/auditLogger"
+import { verifyPassword } from "../../../lib/password"
 import * as repo from "../models"
 import { issueAuthSessionForUser } from "../services"
 import { consumePasskeyChallenge, newPasskeyChallengeId, savePasskeyChallenge } from "./passkeyStore"
+import { sendPasskeyAddedEmail } from "../../../lib/email"
 
 const MAX_PASSKEYS_PER_USER = 10
 const challengeKey = (kind: string, id: string) => `auth:passkey:${kind}:${id}`
+const digest = (value: string) => createHash("sha256").update(value).digest("hex")
+const grantKey = (accessToken: string, refreshToken: string) =>
+  challengeKey("enroll", `${digest(accessToken)}:${digest(refreshToken)}`)
+
+export async function allowPasskeyEnrollment(accessToken: string, refreshToken: string, passwordVersion: number | null) {
+  await savePasskeyChallenge(grantKey(accessToken, refreshToken), String(passwordVersion), 120)
+}
 
 function config() {
   const production = process.env.NODE_ENV === "production"
@@ -36,11 +46,28 @@ function assertCredentialResponse(response: { id: string }) {
   if (!response?.id || response.id.length > 2048) throw new AppError("Invalid passkey response", 400, "INVALID_PASSKEY_RESPONSE")
 }
 
-export async function generatePasskeyRegistrationOptions(userId: string) {
+export async function generatePasskeyRegistrationOptions(
+  userId: string,
+  accessToken: string,
+  currentPassword?: string,
+  refreshToken?: unknown,
+) {
   const user = await repo.getPasskeyUser(userId)
   if (!user || !user.isClaimed) throw new AppError("Account cannot register passkeys", 403, "PASSKEY_ACCOUNT_INELIGIBLE")
+  const passwordVersion = user.passwordChangedAt?.getTime() ?? null
   if (await repo.countPasskeys(userId) >= MAX_PASSKEYS_PER_USER) throw new AppError("Maximum number of passkeys reached", 409, "PASSKEY_LIMIT_REACHED")
   const { rpID, rpName } = config()
+  if (currentPassword !== undefined) {
+    if (!user.password || !(await verifyPassword(currentPassword, user.password))) {
+      throw new AppError("Current password is incorrect", 403, "PASSKEY_PASSWORD_INVALID")
+    }
+  } else if (
+    typeof refreshToken !== "string" ||
+    !/^[a-f0-9]{64}$/.test(refreshToken) ||
+    (await consumePasskeyChallenge(grantKey(accessToken, refreshToken))) !== String(passwordVersion)
+  ) {
+    throw new AppError("Confirm your password in Settings to add a passkey", 403, "PASSKEY_REAUTH_REQUIRED")
+  }
   const credentials = await repo.getPasskeyCredentials(userId)
   const options = await generateRegistrationOptions({
     rpName,
@@ -52,14 +79,21 @@ export async function generatePasskeyRegistrationOptions(userId: string) {
     excludeCredentials: credentials.map(({ credentialId, transports }) => ({ id: credentialId, transports: transports as never })),
     authenticatorSelection: { residentKey: "required", userVerification: "required" },
   })
-  await savePasskeyChallenge(challengeKey("register", userId), options.challenge)
+  await savePasskeyChallenge(challengeKey("register", `${userId}:${digest(accessToken)}`), JSON.stringify({
+    challenge: options.challenge,
+    passwordVersion,
+  }))
   return options
 }
 
-export async function verifyPasskeyRegistration(userId: string, response: RegistrationResponseJSON, label?: string) {
+export async function verifyPasskeyRegistration(userId: string, accessToken: string, response: RegistrationResponseJSON, label?: string) {
   assertCredentialResponse(response)
-  const expectedChallenge = await consumePasskeyChallenge(challengeKey("register", userId))
-  if (!expectedChallenge) throw new AppError("Passkey registration expired; try again", 400, "PASSKEY_CHALLENGE_EXPIRED")
+  const proof = await consumePasskeyChallenge(challengeKey("register", `${userId}:${digest(accessToken)}`))
+  if (!proof) throw new AppError("Passkey registration expired; try again", 400, "PASSKEY_CHALLENGE_EXPIRED")
+  const { challenge: expectedChallenge, passwordVersion } = JSON.parse(proof) as {
+    challenge: string
+    passwordVersion: number | null
+  }
   const { rpID, expectedOrigin } = config()
   let verification
   try {
@@ -68,10 +102,9 @@ export async function verifyPasskeyRegistration(userId: string, response: Regist
     throw new AppError("Passkey registration could not be verified", 400, "PASSKEY_VERIFICATION_FAILED")
   }
   if (!verification.verified || !verification.registrationInfo) throw new AppError("Passkey registration could not be verified", 400, "PASSKEY_VERIFICATION_FAILED")
-  if (await repo.countPasskeys(userId) >= MAX_PASSKEYS_PER_USER) throw new AppError("Maximum number of passkeys reached", 409, "PASSKEY_LIMIT_REACHED")
   const { credential, credentialDeviceType, credentialBackedUp } = verification.registrationInfo
   try {
-    const saved = await repo.createPasskey({
+    const { saved, recipient } = await repo.createPasskey({
       userId,
       credentialId: credential.id,
       publicKey: credential.publicKey,
@@ -80,8 +113,13 @@ export async function verifyPasskeyRegistration(userId: string, response: Regist
       backedUp: credentialBackedUp,
       transports: credential.transports || [],
       label: label?.trim().slice(0, 80) || undefined,
-    })
+    }, passwordVersion, MAX_PASSKEYS_PER_USER)
     auditLogger.log({ actorId: userId, action: "AUTH_PASSKEY_REGISTERED", status: "SUCCESS" })
+    if (recipient) {
+      await sendPasskeyAddedEmail(recipient).catch(() => {
+        console.warn("[Auth] Could not send passkey enrollment notification")
+      })
+    }
     return { id: saved.id, label: saved.label, deviceType: saved.deviceType, backedUp: saved.backedUp, createdAt: saved.createdAt, lastUsedAt: saved.lastUsedAt }
   } catch (error: any) {
     if (error?.code === "P2002") throw new AppError("This passkey is already registered", 409, "PASSKEY_ALREADY_REGISTERED")

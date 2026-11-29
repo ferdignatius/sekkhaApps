@@ -6,6 +6,7 @@ export interface RefreshTokenRecord {
   familyId: string
   createdAt: number
   expiresAt: number
+  passwordVersion?: number | null
 }
 
 export interface UsedRefreshTokenRecord {
@@ -195,12 +196,13 @@ export async function saveRefreshToken(
   userId: string,
   refreshToken: string,
   ttlSeconds: number = getRefreshTokenTtlSeconds(),
-  familyId: string = crypto.randomUUID()
+  familyId: string = crypto.randomUUID(),
+  passwordVersion?: number | null
 ): Promise<string> {
   const tokenHash = hashRefreshToken(refreshToken)
   const createdAt = Date.now()
   const expiresAt = createdAt + ttlSeconds * 1000
-  const record: RefreshTokenRecord = { userId, familyId, createdAt, expiresAt }
+  const record: RefreshTokenRecord = { userId, familyId, createdAt, expiresAt, passwordVersion }
 
   if (!requireSharedStore()) {
     for (const [key, item] of localRefreshTokens.entries()) {
@@ -260,6 +262,7 @@ export async function peekRefreshTokenStatus(refreshToken: string): Promise<Refr
               familyId: parsed.familyId || "legacy-family",
               createdAt: parsed.createdAt ?? 0,
               expiresAt: parsed.expiresAt,
+              passwordVersion: parsed.passwordVersion,
             },
           }
         }
@@ -331,7 +334,7 @@ export async function commitRefreshTokenRotation(
   const usedTtlMs = Math.max(60_000, usedMarker.expiresAt - now)
 
   // 1. Persist new token first — if this fails, old token is NOT yet consumed.
-  await saveRefreshToken(oldRecord.userId, newRefreshToken, ttlSeconds, oldRecord.familyId)
+  await saveRefreshToken(oldRecord.userId, newRefreshToken, ttlSeconds, oldRecord.familyId, oldRecord.passwordVersion)
 
   // 2. Atomically consume old token & write reuse-detection marker (same Cluster hash-tag).
   const useRedis = assertRedisAvailableWhenRequired()

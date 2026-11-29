@@ -69,14 +69,14 @@ export const userModels = {
     })
   },
 
-  async updateUserEmail(userId: string, emailCipher: string, emailBindex: string) {
+  async updateUserEmail(userId: string, emailCipher: string, emailBindex: string, currentPasswordHash: string) {
     const existing = await prisma.user.findUnique({
       where: { id: userId },
       select: { isClaimed: true, passwordChangedByUser: true },
     })
     const shouldClaim = Boolean(existing?.isClaimed || existing?.passwordChangedByUser)
     return prisma.user.update({
-      where: { id: userId },
+      where: { id: userId, anonymizedAt: null, password: currentPasswordHash },
       data: {
         email: emailCipher,
         emailBindex,

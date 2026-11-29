@@ -28,15 +28,14 @@ import {
   getRegistrationOtp,
   consumeRegistrationOtp,
   deleteRegistrationOtp,
-  incrementRegistrationOtpAttempts,
   saveForgotPasswordOtp,
   getForgotPasswordOtp,
   consumeForgotPasswordOtp,
   deleteForgotPasswordOtp,
-  incrementForgotPasswordOtpAttempts,
   savePasswordResetToken,
   verifyAndConsumePasswordResetToken,
   OTP_RESEND_COOLDOWN_MS,
+  type RecoveryBinding,
 } from "./internal/otpStore"
 import {
   saveRefreshToken,
@@ -143,30 +142,11 @@ function buildAuthResult(
   }
 }
 
-async function assertAndConsumeOtp<T extends object>(
-  normalizedEmail: string,
-  otp: string,
-  consumeFn: (email: string, code: string) => Promise<T | false | null>,
-  incrementAttemptsFn: (email: string) => Promise<number>
-): Promise<T> {
-  const consumed = await consumeFn(normalizedEmail, otp)
-
-  if (consumed === null) {
-    throw new AppError("Invalid or expired OTP", 400, "INVALID_OR_EXPIRED_OTP")
+function requireOtp<T extends object>(consumed: T | false | "__LOCKED__" | null): T {
+  if (consumed === "__LOCKED__") {
+    throw new AppError("Too many failed OTP attempts. Challenge invalidated.", 400, "OTP_MAX_ATTEMPTS_EXCEEDED")
   }
-
-  if (consumed === false) {
-    const attempts = await incrementAttemptsFn(normalizedEmail)
-    if (attempts >= 5) {
-      throw new AppError(
-        "Too many failed OTP attempts. Challenge invalidated.",
-        400,
-        "OTP_MAX_ATTEMPTS_EXCEEDED"
-      )
-    }
-    throw new AppError("Invalid or expired OTP", 400, "INVALID_OR_EXPIRED_OTP")
-  }
-
+  if (!consumed) throw new AppError("Invalid or expired OTP", 400, "INVALID_OR_EXPIRED_OTP")
   return consumed
 }
 
@@ -192,6 +172,7 @@ export function generateToken(
   }
   return jwt.sign(payload, getJwtSecret(), {
     algorithm: "HS256",
+    jwtid: randomBytes(16).toString("hex"),
     issuer: "sekkha-api",
     audience: "sekkha-app",
     expiresIn: getJwtExpiry() as any,
@@ -259,12 +240,7 @@ export async function requestRegisterOtp(input: RequestRegisterOtpInput) {
  */
 export async function verifyRegisterOtp(input: VerifyRegisterOtpInput): Promise<AuthResult> {
   const normalizedEmail = input.email.toLowerCase().trim()
-  const payload = await assertAndConsumeOtp(
-    normalizedEmail,
-    input.otp,
-    consumeRegistrationOtp,
-    incrementRegistrationOtpAttempts
-  )
+  const payload = requireOtp(await consumeRegistrationOtp(normalizedEmail, input.otp))
 
   // Double check if account was registered concurrently
   const emailExists = await repo.findUserByEmail(normalizedEmail)
@@ -302,7 +278,7 @@ export async function verifyRegisterOtp(input: VerifyRegisterOtpInput): Promise<
 
   const token = generateToken(user.id, user.role, user.name, user.passwordChangedAt)
   const refreshToken = randomBytes(32).toString("hex")
-  await saveRefreshToken(user.id, refreshToken, getRefreshTokenTtlSeconds())
+  await saveRefreshToken(user.id, refreshToken, getRefreshTokenTtlSeconds(), undefined, user.passwordChangedAt?.getTime() ?? null)
 
   auditLogger.log({
     actorId: user.id,
@@ -405,7 +381,7 @@ export async function registerUser(input: RegisterInput): Promise<AuthResult> {
 
   const token = generateToken(user.id, user.role, user.name, user.passwordChangedAt)
   const refreshToken = randomBytes(32).toString("hex")
-  await saveRefreshToken(user.id, refreshToken, getRefreshTokenTtlSeconds())
+  await saveRefreshToken(user.id, refreshToken, getRefreshTokenTtlSeconds(), undefined, user.passwordChangedAt?.getTime() ?? null)
 
   auditLogger.log({
     actorId: user.id,
@@ -437,7 +413,7 @@ export async function issueAuthSessionForUser(user: {
 }): Promise<AuthResult> {
   const accessToken = generateToken(user.id, user.role, user.name, user.passwordChangedAt)
   const refreshToken = randomBytes(32).toString("hex")
-  await saveRefreshToken(user.id, refreshToken, getRefreshTokenTtlSeconds())
+  await saveRefreshToken(user.id, refreshToken, getRefreshTokenTtlSeconds(), undefined, user.passwordChangedAt?.getTime() ?? null)
   repo.touchLastActiveAt(user.id).catch(() => {})
   return buildAuthResult(user, accessToken, refreshToken)
 }
@@ -445,7 +421,7 @@ export async function issueAuthSessionForUser(user: {
 /**
  * Login an existing user with email or username.
  */
-export async function loginUser(input: LoginInput): Promise<AuthResult> {
+export async function loginUser(input: LoginInput): Promise<AuthResult & { passwordVersion: number | null }> {
   const identifier = input.identifier
   const user = await repo.findUserByIdentifier(identifier)
   if (!user || !user.password || (user as any).anonymizedAt) {
@@ -470,17 +446,10 @@ export async function loginUser(input: LoginInput): Promise<AuthResult> {
     throw new AppError("Invalid credentials", 401, "INVALID_CREDENTIALS")
   }
 
-  // Transparent background upgrade for legacy 12-round bcrypt hashes
-  if (user.password.startsWith("$2a$12$") || user.password.startsWith("$2b$12$")) {
-    hashPassword(input.password, DEFAULT_BCRYPT_COST)
-      .then((newHash) => repo.upgradePasswordHash(user.id, newHash))
-      .catch(() => {})
-  }
-
   const token = generateToken(user.id, user.role, user.name, user.passwordChangedAt)
   const refreshToken = randomBytes(32).toString("hex")
 
-  await saveRefreshToken(user.id, refreshToken, getRefreshTokenTtlSeconds())
+  await saveRefreshToken(user.id, refreshToken, getRefreshTokenTtlSeconds(), undefined, user.passwordChangedAt?.getTime() ?? null)
 
   repo.touchLastActiveAt(user.id).catch(() => {})
 
@@ -492,7 +461,7 @@ export async function loginUser(input: LoginInput): Promise<AuthResult> {
     details: { method: "password" },
   })
 
-  return buildAuthResult(user, token, refreshToken)
+  return { ...buildAuthResult(user, token, refreshToken), passwordVersion: user.passwordChangedAt?.getTime() ?? null }
 }
 
 /**
@@ -591,13 +560,17 @@ export async function refreshSession(refreshToken: string): Promise<AuthResult> 
     }
 
     const record = status.record
+    if (record.passwordVersion === undefined) {
+      await revokeRefreshToken(cleanRefreshToken, record.userId)
+      throw new AppError("Please sign in again.", 401, "PASSWORD_UPDATED")
+    }
     const user = await repo.findUserById(record.userId)
     if (!user || (user as any).anonymizedAt) {
       await revokeRefreshToken(cleanRefreshToken, record.userId)
       throw new AppError("User not found", 401, "USER_NOT_FOUND")
     }
 
-    if (user.passwordChangedAt && record.createdAt < user.passwordChangedAt.getTime()) {
+    if (record.passwordVersion !== (user.passwordChangedAt?.getTime() ?? null)) {
       await revokeTokenFamily(record.familyId, user.id)
       throw new AppError("Password has been updated. Please sign in again.", 401, "PASSWORD_UPDATED")
     }
@@ -686,7 +659,7 @@ export async function forgotPasswordRequest(input: ForgotPasswordRequestInput) {
 
   const user = await repo.findUserByEmail(normalizedEmail)
 
-  if (!user || (user as any).emailVerifiedAt === null || (user as any).isClaimed === false) {
+  if (!user || !user.emailVerifiedAt || !user.emailBindex || !user.isClaimed) {
     // Anti-Enumeration: equalize timing and return generic success without leaking account eligibility
     await verifyPassword("anti_enum_padding", DUMMY_BCRYPT_HASH)
     return {
@@ -702,6 +675,9 @@ export async function forgotPasswordRequest(input: ForgotPasswordRequestInput) {
     otp,
     email: normalizedEmail,
     userId: user.id,
+    emailBindex: user.emailBindex,
+    emailVerifiedAtMs: user.emailVerifiedAt.getTime(),
+    passwordVersion: user.passwordChangedAt?.getTime() ?? null,
     name: user.name,
     createdAt: Date.now(),
   })
@@ -727,15 +703,9 @@ export async function forgotPasswordRequest(input: ForgotPasswordRequestInput) {
   }
 }
 
-async function verifyAndConsumeForgotOtpChallenge(normalizedEmail: string, otp: string): Promise<string> {
-  const consumed = await assertAndConsumeOtp(
-    normalizedEmail,
-    otp,
-    consumeForgotPasswordOtp,
-    incrementForgotPasswordOtpAttempts
-  )
-  await deleteForgotPasswordOtp(normalizedEmail)
-  return consumed.userId
+async function verifyAndConsumeForgotOtpChallenge(email: string, otp: string): Promise<RecoveryBinding> {
+  const { userId, emailBindex, emailVerifiedAtMs, passwordVersion } = requireOtp(await consumeForgotPasswordOtp(email, otp))
+  return { userId, emailBindex, emailVerifiedAtMs, passwordVersion }
 }
 
 /**
@@ -744,11 +714,11 @@ async function verifyAndConsumeForgotOtpChallenge(normalizedEmail: string, otp: 
  */
 export async function forgotPasswordVerifyOtp(input: ForgotPasswordVerifyOtpInput) {
   const normalizedEmail = input.email.toLowerCase().trim()
-  const userId = await verifyAndConsumeForgotOtpChallenge(normalizedEmail, input.otp)
+  const binding = await verifyAndConsumeForgotOtpChallenge(normalizedEmail, input.otp)
 
   // Generate one-time cryptographically random reset token
   const resetToken = randomBytes(32).toString("hex")
-  await savePasswordResetToken(normalizedEmail, userId, resetToken)
+  await savePasswordResetToken(normalizedEmail, binding, resetToken)
 
   return {
     success: true,
@@ -763,26 +733,27 @@ export async function forgotPasswordVerifyOtp(input: ForgotPasswordVerifyOtpInpu
  */
 export async function resetPassword(input: ResetPasswordInput) {
   const normalizedEmail = input.email.toLowerCase().trim()
-  let targetUserId: string | null = null
+  let binding: RecoveryBinding | null
 
   if (input.reset_token) {
-    targetUserId = await verifyAndConsumePasswordResetToken(normalizedEmail, input.reset_token)
-    if (!targetUserId) {
+    binding = await verifyAndConsumePasswordResetToken(normalizedEmail, input.reset_token)
+    if (!binding) {
       throw new AppError("Invalid or expired reset token", 400, "INVALID_RESET_TOKEN")
     }
   } else if (input.otp) {
     // Backwards-compatible fallback enforcing the same 5-attempt OTP lockout
-    targetUserId = await verifyAndConsumeForgotOtpChallenge(normalizedEmail, input.otp)
+    binding = await verifyAndConsumeForgotOtpChallenge(normalizedEmail, input.otp)
   } else {
     throw new AppError("Reset token or OTP is required", 400, "RESET_TOKEN_REQUIRED")
   }
 
   const hashedPassword = await hashPassword(input.newPassword, DEFAULT_BCRYPT_COST)
-  await repo.updateUserPassword(targetUserId, hashedPassword)
-  await revokeAllUserRefreshTokens(targetUserId)
+  const updated = await repo.updateUserPassword(binding, hashedPassword)
+  if (!updated.count) throw new AppError("Invalid or expired reset token", 400, "INVALID_RESET_TOKEN")
+  await revokeAllUserRefreshTokens(binding.userId)
 
   auditLogger.log({
-    actorId: targetUserId,
+    actorId: binding.userId,
     action: "AUTH_PASSWORD_RESET",
     status: "SUCCESS",
   })

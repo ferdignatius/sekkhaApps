@@ -125,10 +125,11 @@ describe("Refresh Token Lifecycle & Rotation (F-23, XF-02)", () => {
   it("verifies and consumes password reset token atomically with timingSafeEqual", async () => {
     const email = "reset-test@sekkha.local"
     const resetToken = "secure_reset_token_1234567890"
-    await savePasswordResetToken(email, "usr_reset_1", resetToken)
+    const binding = { userId: "usr_reset_1", emailBindex: "test-index", emailVerifiedAtMs: 1, passwordVersion: null }
+    await savePasswordResetToken(email, binding, resetToken)
 
     expect(await verifyAndConsumePasswordResetToken(email, "wrong_token")).toBeNull()
-    expect(await verifyAndConsumePasswordResetToken(email, resetToken)).toBe("usr_reset_1")
+    expect(await verifyAndConsumePasswordResetToken(email, resetToken)).toMatchObject(binding)
     // Single-use: second attempt must return null
     expect(await verifyAndConsumePasswordResetToken(email, resetToken)).toBeNull()
 

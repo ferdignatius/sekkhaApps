@@ -12,7 +12,7 @@ import {
 import * as service from "./services"
 import { apiSuccess, apiFailure } from "../../lib/apiResponse"
 import { AppError } from "../../lib/AppError"
-import { PasskeyLoginVerifySchema, PasskeyRegistrationVerifySchema, PasskeyIdSchema } from "./internal/validation"
+import { PasskeyLoginVerifySchema, PasskeyRegistrationOptionsSchema, PasskeyRegistrationVerifySchema, PasskeyIdSchema } from "./internal/validation"
 import * as passkeys from "./internal/passkeyService"
 import type { AuthenticationResponseJSON, RegistrationResponseJSON } from "@simplewebauthn/server"
 
@@ -109,7 +109,12 @@ export async function handleRegister(_req: Request, _res: Response, next: NextFu
 export async function handleLogin(req: Request, res: Response, next: NextFunction) {
   try {
     const body = LoginSchema.parse(req.body)
-    const result = await service.loginUser(body)
+    const { passwordVersion, ...result } = await service.loginUser(body)
+    if (result.is_claimed && result.refreshToken) {
+      await passkeys.allowPasskeyEnrollment(result.accessToken, result.refreshToken, passwordVersion).catch(() => {
+        console.warn("[Auth] Could not grant enrollment after password sign-in")
+      })
+    }
     setRefreshCookie(res, result.refreshToken)
     apiSuccess(res, 200, "Login successful", publicAuthResult(result))
   } catch (err) {
@@ -245,14 +250,27 @@ export async function handleListPasskeys(req: Request, res: Response, next: Next
 
 export async function handlePasskeyRegistrationOptions(req: Request, res: Response, next: NextFunction) {
   try {
-    apiSuccess(res, 200, "Passkey registration options generated", await passkeys.generatePasskeyRegistrationOptions(req.user!.userId))
+    const { currentPassword } = PasskeyRegistrationOptionsSchema.parse(req.body ?? {})
+    const options = await passkeys.generatePasskeyRegistrationOptions(
+      req.user!.userId,
+      req.headers.authorization!.slice(7).trim(),
+      currentPassword,
+      req.cookies?.sekkha_refresh_token
+    )
+    apiSuccess(res, 200, "Passkey registration options generated", options)
   } catch (error) { next(error) }
 }
 
 export async function handlePasskeyRegistrationVerify(req: Request, res: Response, next: NextFunction) {
   try {
     const body = PasskeyRegistrationVerifySchema.parse(req.body)
-    apiSuccess(res, 201, "Passkey registered", await passkeys.verifyPasskeyRegistration(req.user!.userId, body.response as unknown as RegistrationResponseJSON, body.label))
+    const saved = await passkeys.verifyPasskeyRegistration(
+      req.user!.userId,
+      req.headers.authorization!.slice(7).trim(),
+      body.response as unknown as RegistrationResponseJSON,
+      body.label
+    )
+    apiSuccess(res, 201, "Passkey registered", saved)
   } catch (error) { next(error) }
 }
 
@@ -268,7 +286,17 @@ export async function handlePasskeyLoginVerify(req: Request, res: Response, next
     const result = await passkeys.verifyPasskeyLogin(body.challengeId, body.response as unknown as AuthenticationResponseJSON)
     setRefreshCookie(res, result.refreshToken)
     apiSuccess(res, 200, "Passkey sign-in successful", publicAuthResult(result))
-  } catch (error) { next(error) }
+  } catch (error) {
+    if (error instanceof AppError && error.code === "PASSKEY_CHALLENGE_EXPIRED") {
+      apiFailure(res, 400, "Passkey sign-in session expired. Please try again.", { error_code: error.code })
+      return
+    }
+    if (error instanceof AppError && error.code === "INVALID_CREDENTIALS") {
+      apiFailure(res, 401, "Passkey could not be verified", { error_code: "INVALID_CREDENTIALS" })
+      return
+    }
+    next(error)
+  }
 }
 
 export async function handleDeletePasskey(req: Request, res: Response, next: NextFunction) {

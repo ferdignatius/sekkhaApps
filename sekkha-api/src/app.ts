@@ -248,8 +248,8 @@ export function validateCookieCsrfMiddleware(rawOrigins: string[]) {
 export function createApp(): Application {
   const app = express()
 
-  // Trust reverse proxy (Docker, Nginx, Caddy, Cloudflare) for accurate client IP rate limiting
-  app.set("trust proxy", process.env.TRUST_PROXY || 1)
+  // Trust forwarded client addresses only from explicitly configured proxies.
+  app.set("trust proxy", process.env.TRUST_PROXY?.trim() || false)
 
   // ─── Security & Core Middleware ──────────────────────────────────────────────
 
@@ -293,7 +293,12 @@ export function createApp(): Application {
     apiFailure(res, 429, message, null)
   }
   const subjectOrIpKeyGenerator = (req: express.Request) => {
-    const subject = extractRateLimitSubject(req)
+    const path = req.baseUrl.toLowerCase()
+    const field = path === "/api/auth/login" ? "identifier" : path.startsWith("/api/auth/") ? "email" : undefined
+    const input: unknown = field ? req.body?.[field] : undefined
+    const subject = path.startsWith("/api/auth/passkey/") ? ""
+      : path === "/api/auth/refresh" || !field ? extractRateLimitSubject(req)
+      : typeof input === "string" ? input.trim().toLowerCase().slice(0, 255) : ""
     const ip = ipKeyGenerator(req.ip || req.socket.remoteAddress || "unknown")
     return subject ? `${ip}:${subject}` : ip
   }
@@ -317,7 +322,13 @@ export function createApp(): Application {
   app.use(express.urlencoded({ extended: true, limit: "1mb" }))
   app.use(cookieParser())
 
-  const csrfGuard = validateCookieCsrfMiddleware(rawOrigins)
+  const csrfOrigins = process.env.NODE_ENV === "production"
+    ? rawOrigins.filter((origin) => !origin.includes("*"))
+    : rawOrigins
+  const csrfGuard = validateCookieCsrfMiddleware(csrfOrigins)
+  app.use("/api/auth/login", csrfGuard)
+  app.use("/api/auth/register-verify-otp", csrfGuard)
+  app.use("/api/auth/passkey/login/verify", csrfGuard)
   app.use("/api/auth/refresh", csrfGuard)
   app.use("/api/auth/logout", csrfGuard)
 
@@ -346,6 +357,7 @@ export function createApp(): Application {
     handler: rateLimitHandler("Too many authentication attempts from this network. Please try again after 15 minutes."),
   })
   const authRateLimitPaths = [
+    "/api/auth/passkey/register/options",
     "/api/auth/passkey/login/options",
     "/api/auth/passkey/login/verify",
     "/api/auth/login",

@@ -214,10 +214,12 @@ export const userApi = {
   },
 
   confirmEmailVerification: async (
-    code: string
+    code: string,
+    currentPassword: string
   ): Promise<{ email: string; email_verified: boolean }> => {
     const res = await api.post<any>("/users/email-verification/confirm", {
       code: code.trim(),
+      current_password: currentPassword,
     })
     return res?.data || res
   },

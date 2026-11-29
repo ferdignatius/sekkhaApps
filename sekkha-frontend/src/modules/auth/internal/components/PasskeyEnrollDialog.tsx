@@ -24,12 +24,16 @@ export function PasskeyEnrollDialog() {
 
   useEffect(() => {
     if (authState.status !== "authenticated" || localStorage.getItem(PENDING_KEY) !== "true") return
+    if (!browserSupportsWebAuthn() || localStorage.getItem(DISMISSED_KEY) === "true") {
+      localStorage.removeItem(PENDING_KEY)
+      return
+    }
     let active = true
-    localStorage.removeItem(PENDING_KEY)
-    if (!browserSupportsWebAuthn()) return
     void listPasskeys().then((passkeys) => {
       if (active && passkeys.length === 0 && localStorage.getItem(DISMISSED_KEY) !== "true") setOpen(true)
-    }).catch(() => {})
+    }).catch(() => {}).finally(() => {
+      if (active) localStorage.removeItem(PENDING_KEY)
+    })
     return () => { active = false }
   }, [authState.status, listPasskeys])
 

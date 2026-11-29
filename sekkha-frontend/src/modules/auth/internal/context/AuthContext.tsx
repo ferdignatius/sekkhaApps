@@ -37,7 +37,7 @@ export interface AuthContextValue {
   ) => Promise<{ onboardingCompleted?: boolean } | void>
   loginWithPasskey: (useBrowserAutofill?: boolean) => Promise<{ onboardingCompleted?: boolean }>
   listPasskeys: () => Promise<PasskeySummary[]>
-  registerPasskey: (label?: string) => Promise<PasskeySummary>
+  registerPasskey: (label?: string, currentPassword?: string) => Promise<PasskeySummary>
   deletePasskey: (id: string) => Promise<unknown>
   /** Creates a new account with email + password + optional name. */
   register: (email: string, password: string, name?: string) => Promise<void>
@@ -294,7 +294,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const loginWithPasskey = useCallback(async (useBrowserAutofill = false) => authService.loginWithPasskey(useBrowserAutofill), [authService])
   const listPasskeys = useCallback(async () => authService.listPasskeys(), [authService])
-  const registerPasskey = useCallback(async (label?: string) => authService.registerPasskey(label), [authService])
+  const registerPasskey = useCallback(async (label?: string, currentPassword?: string) => authService.registerPasskey(label, currentPassword), [authService])
   const deletePasskey = useCallback(async (id: string) => authService.deletePasskey(id), [authService])
 
   const register = useCallback(

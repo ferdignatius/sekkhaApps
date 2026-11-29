@@ -11,6 +11,15 @@ import { navigateToSafeRedirect } from "../utils/routeGuards"
 import { AuthLayout } from "./AuthLayout"
 import { AuthForm } from "./AuthForm"
 
+function isPasskeyCancellation(error: unknown) {
+  return error instanceof Error && ["AbortError", "NotAllowedError"].includes(error.name)
+}
+
+function passkeyErrorMessage(error: unknown) {
+  if (error instanceof TypeError) return "Could not connect to the server. Check your connection and try again."
+  return error instanceof Error ? error.message : "Passkey sign-in could not be completed. Please try again."
+}
+
 /**
  * Login page rendered at route `/login`.
  *
@@ -56,8 +65,8 @@ export function LoginPage() {
       if (!supported || !active) return
       ceremonyStarted = true
       void loginWithPasskey(true).catch((error: unknown) => {
-        if (!active || (error instanceof Error && ["AbortError", "NotAllowedError"].includes(error.name))) return
-        setPasskeyError(error instanceof Error ? error.message : "Passkey sign-in failed. Please try again.")
+        if (!active || isPasskeyCancellation(error)) return
+        setPasskeyError(passkeyErrorMessage(error))
       })
     }).catch(() => {})
     return () => {
@@ -90,7 +99,7 @@ export function LoginPage() {
               setPasskeyLoading(true)
               setPasskeyError(null)
               void loginWithPasskey(false).catch((error: unknown) => {
-                setPasskeyError(error instanceof Error ? error.message : "Passkey sign-in failed. Please try again.")
+                if (!isPasskeyCancellation(error)) setPasskeyError(passkeyErrorMessage(error))
               }).finally(() => setPasskeyLoading(false))
             },
             passkeyLoading,

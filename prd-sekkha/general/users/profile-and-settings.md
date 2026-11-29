@@ -135,8 +135,8 @@ Alur penggantian email dirancang dengan standar keamanan perbankan/fintech:
    - Server mengirimkan email resmi berisi kode OTP ke alamat email baru.
 2. **Langkah 2: Verifikasi OTP (`POST /api/users/email-verification/confirm`)**
    - User diarahkan ke dialog input OTP 6 digit (input otomatis berpindah fokus antar kotak digit).
-   - User memasukkan kode 6 digit.
-   - Server memvalidasi kode OTP:
+   - User memasukkan kode 6 digit dan password saat ini.
+   - Server memverifikasi password sebelum memvalidasi kode OTP:
      - Jika salah: counter kesalahan bertambah (maksimal 5 kali percobaan salah, setelah itu OTP diblokir/hangus).
      - Jika benar & belum kedaluwarsa: Server meng-update kolom `email` (dienkripsi AES-256-GCM) dan `emailBindex` di database `User`, mengisi `emailVerifiedAt: new Date()`, dan menghapus cache OTP.
    - Antarmuka menampilkan notifikasi sukses dan email akun resmi berubah.
@@ -220,13 +220,13 @@ Meminta pengiriman kode OTP ke email baru. Hanya menerima alamat `@gmail.com` de
   ```
 * **Response**: `200 OK` (Message: *"Verification OTP sent to your new email"*).
 
-### 5.4. `POST /api/users/email-verification/verify`
-Memvalidasi kode OTP 6 digit dan meng-update email resmi.
+### 5.4. `POST /api/users/email-verification/confirm`
+Memvalidasi password saat ini dan kode OTP 6 digit, lalu meng-update email resmi.
 * **Request Body**:
   ```json
   {
-    "new_email": "budi.new@gmail.com",
-    "otp_code": "482910"
+    "code": "482910",
+    "current_password": "<current password>"
   }
   ```
 * **Response**: `200 OK` (Message: *"Email updated and verified successfully"*).

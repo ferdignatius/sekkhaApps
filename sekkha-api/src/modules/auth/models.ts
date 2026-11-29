@@ -1,3 +1,4 @@
+import type { RecoveryBinding } from "./internal/otpStore"
 import { prisma } from "../../lib/prisma"
 import { generateUniqueUserNumber } from "../../lib/userNumber"
 import { encrypt, decrypt, generateBlindIndex } from "../../lib/crypto"
@@ -242,22 +243,20 @@ export const authModels = {
     )
   },
 
-  async updateUserPassword(userId: string, passwordHash: string) {
-    return prisma.user.update({
-      where: { id: userId },
+  async updateUserPassword(binding: RecoveryBinding, passwordHash: string) {
+    return prisma.user.updateMany({
+      where: {
+        id: binding.userId,
+        anonymizedAt: null,
+        isClaimed: true,
+        emailBindex: binding.emailBindex,
+        emailVerifiedAt: new Date(binding.emailVerifiedAtMs),
+        passwordChangedAt: binding.passwordVersion === null ? null : new Date(binding.passwordVersion),
+      },
       data: {
         password: passwordHash,
         passwordChangedByUser: true,
-        passwordChangedAt: new Date(),
-      },
-    })
-  },
-
-  async upgradePasswordHash(userId: string, passwordHash: string) {
-    return prisma.user.update({
-      where: { id: userId },
-      data: {
-        password: passwordHash,
+        passwordChangedAt: new Date(Math.max(Date.now(), (binding.passwordVersion ?? 0) + 1)),
       },
     })
   },
@@ -265,7 +264,7 @@ export const authModels = {
   async getPasskeyUser(userId: string) {
     const user = await prisma.user.findFirst({
       where: { id: userId, anonymizedAt: null },
-      select: { id: true, role: true, isClaimed: true, passwordChangedAt: true, onboardingCompleted: true, email: true, username: true, userNumber: true, profile: { select: { name: true } } },
+      select: { id: true, role: true, isClaimed: true, password: true, passwordChangedAt: true, onboardingCompleted: true, email: true, username: true, userNumber: true, profile: { select: { name: true } } },
     })
     if (!user) return null
     return { ...user, name: user.profile?.name ?? "", email: safeDecrypt(user.email) }
@@ -287,8 +286,30 @@ export const authModels = {
     return prisma.passkeyCredential.count({ where: { userId } })
   },
 
-  async createPasskey(data: { userId: string; credentialId: string; publicKey: Uint8Array; counter: number; deviceType: string; backedUp: boolean; transports: string[]; label?: string }) {
-    return prisma.passkeyCredential.create({ data })
+  async createPasskey(
+    data: { userId: string; credentialId: string; publicKey: Uint8Array; counter: number; deviceType: string; backedUp: boolean; transports: string[]; label?: string },
+    passwordVersion: number | null,
+    limit: number,
+  ) {
+    return prisma.$transaction(async (tx) => {
+      // Serialize enrollment with other enrollments and credential changes for this user.
+      await tx.$queryRaw`SELECT id FROM users WHERE id = ${data.userId} FOR UPDATE`
+      const user = await tx.user.findFirst({
+        where: {
+          id: data.userId,
+          anonymizedAt: null,
+          isClaimed: true,
+          passwordChangedAt: passwordVersion === null ? null : new Date(passwordVersion),
+        },
+        select: { email: true, emailVerifiedAt: true },
+      })
+      if (!user) throw new AppError("Confirm your password again to add a passkey", 403, "PASSKEY_REAUTH_REQUIRED")
+      if (await tx.passkeyCredential.count({ where: { userId: data.userId } }) >= limit) {
+        throw new AppError("Maximum number of passkeys reached", 409, "PASSKEY_LIMIT_REACHED")
+      }
+      const saved = await tx.passkeyCredential.create({ data })
+      return { saved, recipient: user.emailVerifiedAt ? safeDecrypt(user.email) : null }
+    })
   },
 
   async findPasskeyByCredentialId(credentialId: string) {
@@ -319,7 +340,6 @@ export const findUserById = (...args: Parameters<typeof authModels.findUserById>
 export const generateUniqueUsername = (...args: Parameters<typeof authModels.generateUniqueUsername>) => authModels.generateUniqueUsername(...args)
 export const createUser = (...args: Parameters<typeof authModels.createUser>) => authModels.createUser(...args)
 export const updateUserPassword = (...args: Parameters<typeof authModels.updateUserPassword>) => authModels.updateUserPassword(...args)
-export const upgradePasswordHash = (...args: Parameters<typeof authModels.upgradePasswordHash>) => authModels.upgradePasswordHash(...args)
 export const touchLastActiveAt = (...args: Parameters<typeof authModels.touchLastActiveAt>) => authModels.touchLastActiveAt(...args)
 
 export const getPasskeyUser = (...args: Parameters<typeof authModels.getPasskeyUser>) => authModels.getPasskeyUser(...args)

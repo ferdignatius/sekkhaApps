@@ -241,11 +241,15 @@ export const userServices = {
     }
   },
 
-  async confirmEmailVerification(userId: string, otpCode: string) {
+  async confirmEmailVerification(userId: string, otpCode: string, currentPassword: string) {
     if (!otpCode || otpCode.trim().length !== 6) {
       throw new AppError("Verification code must be 6 digits", 400, "INVALID_OTP_FORMAT")
     }
 
+    const account = await userModels.findUserById(userId)
+    if (!account?.password || !currentPassword || !(await verifyPassword(currentPassword, account.password))) {
+      throw new AppError("Current password is incorrect", 403, "EMAIL_CHANGE_REAUTH_REQUIRED")
+    }
     const result = await emailVerificationStore.verifyAndConsume(userId, otpCode)
     if (!result.success || !result.newEmail) {
       const status = result.remainingAttempts === 0 ? 429 : 400
@@ -272,7 +276,7 @@ export const userServices = {
       throw new AppError("Email is already registered to another account", 409, "EMAIL_ALREADY_EXISTS")
     }
 
-    const updatedUser = await userModels.updateUserEmail(userId, emailCipher, bindex)
+    const updatedUser = await userModels.updateUserEmail(userId, emailCipher, bindex, account.password)
     await invalidateUserDerivedCaches(userId)
 
     auditLogger.log({

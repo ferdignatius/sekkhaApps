@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { FingerprintIcon, Trash2Icon } from "lucide-react"
 import { Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Input } from "@/components/base"
 import { useAuth } from "@/modules/auth"
@@ -14,6 +14,9 @@ export function PasskeyManagementDialog({ open, onOpenChange, onToast }: Props) 
   const { listPasskeys, registerPasskey, deletePasskey } = useAuth()
   const [passkeys, setPasskeys] = useState<PasskeySummary[]>([])
   const [label, setLabel] = useState("")
+  const [confirming, setConfirming] = useState(false)
+  const [password, setPassword] = useState("")
+  const passwordInput = useRef<HTMLInputElement>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -26,12 +29,18 @@ export function PasskeyManagementDialog({ open, onOpenChange, onToast }: Props) 
   }, [listPasskeys])
 
   useEffect(() => { if (open) void refresh() }, [open, refresh])
+  useEffect(() => {
+    if (confirming) passwordInput.current?.focus()
+  }, [confirming])
 
   async function addPasskey() {
     setLoading(true)
     setError(null)
     try {
-      await registerPasskey(label.trim() || undefined)
+      const registration = registerPasskey(label.trim() || undefined, password)
+      setPassword("")
+      await registration
+      setConfirming(false)
       setLabel("")
       await refresh()
       onToast("Passkey added to your account.", "success")
@@ -52,7 +61,13 @@ export function PasskeyManagementDialog({ open, onOpenChange, onToast }: Props) 
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(next) => {
+      if (!next) {
+        setPassword("")
+        setConfirming(false)
+      }
+      onOpenChange(next)
+    }}>
       <DialogContent className="rounded-[24px] border border-hairline bg-canvas p-5 sm:max-w-md sm:p-6">
         <DialogHeader>
           <DialogTitle>Biometric Sign-In</DialogTitle>
@@ -84,7 +99,21 @@ export function PasskeyManagementDialog({ open, onOpenChange, onToast }: Props) 
           Device label <span className="font-normal text-text-muted">(optional)</span>
           <Input value={label} maxLength={80} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. My iPhone" aria-label="Device label (optional)" />
         </label>
-        <Button variant="filled" disabled={loading} onClick={() => void addPasskey()} className="w-full">Add This Device</Button>
+        {confirming ? (
+          <form className="space-y-3" onSubmit={(event) => {
+            event.preventDefault()
+            if (password && !loading) void addPasskey()
+          }}>
+            <label className="block space-y-1.5 text-sm font-medium text-ink">
+              Current password
+              <Input ref={passwordInput} type="password" autoComplete="current-password" required maxLength={128}
+                value={password} disabled={loading} onChange={(event) => setPassword(event.target.value)} />
+            </label>
+            <Button type="submit" variant="filled" disabled={!password || loading} className="w-full">Confirm and Add Passkey</Button>
+          </form>
+        ) : (
+          <Button variant="filled" disabled={loading} onClick={() => setConfirming(true)} className="w-full">Add This Device</Button>
+        )}
       </DialogContent>
     </Dialog>
   )

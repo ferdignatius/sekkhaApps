@@ -7,6 +7,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import { createAuthService, STORAGE_KEY } from "../api/authService"
 import { AuthError } from "../context/authReducer"
 import type { AuthAction } from "../context/authReducer"
+import * as fc from "fast-check"
+import { startAuthentication } from "@simplewebauthn/browser"
 
 vi.mock("@simplewebauthn/browser", () => ({
   browserSupportsWebAuthn: () => true,
@@ -17,8 +19,6 @@ vi.mock("@simplewebauthn/browser", () => ({
 // Feature: auth-flow, Property 5: Token Round-Trip ke localStorage
 // Validates: Requirements 4.1, 4.2
 
-import * as fc from "fast-check"
-import { startAuthentication } from "@simplewebauthn/browser"
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -456,13 +456,32 @@ describe("Property 5 — Token Round-Trip ke localStorage", () => {
 
 
 describe("authService.loginWithPasskey", () => {
+  it("uses a safe, specific message when passkey verification is rejected", async () => {
+    vi.stubGlobal("fetch", vi.fn()
+      .mockResolvedValueOnce(makeFetchResponse(200, { status: "success", code: 200, message: "ok", data: { challengeId: "challenge-1", options: { challenge: "challenge" } } }))
+      .mockResolvedValueOnce(makeFetchResponse(401, { status: "fail", code: 401, message: "Passkey could not be verified", data: { error_code: "INVALID_CREDENTIALS" } })));
+
+    await expect(service.loginWithPasskey()).rejects.toThrow(
+      "This passkey couldn't be verified. It may have been removed or isn't available on this device. Try another passkey or use your password."
+    );
+  });
+
+  it("explains when the passkey challenge expires", async () => {
+    vi.stubGlobal("fetch", vi.fn()
+      .mockResolvedValueOnce(makeFetchResponse(200, { status: "success", code: 200, message: "ok", data: { challengeId: "challenge-1", options: { challenge: "challenge" } } }))
+      .mockResolvedValueOnce(makeFetchResponse(400, { status: "fail", code: 400, message: "Expired", data: { error_code: "PASSKEY_CHALLENGE_EXPIRED" } })));
+
+    await expect(service.loginWithPasskey()).rejects.toThrow("Passkey sign-in timed out. Please try again.");
+  });
+
+
   it("verifies a discoverable credential and updates auth state", async () => {
     vi.stubGlobal("fetch", vi.fn()
       .mockResolvedValueOnce(makeFetchResponse(200, { status: "success", code: 200, message: "ok", data: { challengeId: "challenge-1", options: { challenge: "challenge" } } }))
       .mockResolvedValueOnce(makeFetchResponse(200, { status: "success", code: 200, message: "ok", data: { accessToken: "passkey-token", user: { id: "usr-1", email: "member@gmail.com", name: "Member", role: "member", onboarding_completed: true } } })))
 
     await expect(service.loginWithPasskey()).resolves.toEqual({ onboardingCompleted: true })
-    expect(startAuthentication).toHaveBeenCalledWith({ optionsJSON: { challenge: "challenge" } })
+    expect(startAuthentication).toHaveBeenCalledWith({ optionsJSON: { challenge: "challenge" }, useBrowserAutofill: false })
     expect(localStorage.getItem(STORAGE_KEY)).toBe("passkey-token")
     expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "AUTH_SUCCESS" }))
   })

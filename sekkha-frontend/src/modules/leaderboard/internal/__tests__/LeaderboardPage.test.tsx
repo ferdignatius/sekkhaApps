@@ -623,25 +623,44 @@ describe("LeaderboardPage Top 10, Bottom Self-Rank (>10) & Visual Role/Self Sepa
     const entries = makeEntries(10).map((entry) => ({
       ...entry,
       rank: 1,
-      value: 0,
+      value: 50,
       group_size: 11,
     }))
     renderLeaderboard({
       entries,
-      my_rank: { rank: 1, value: 0, is_in_top: false },
+      my_rank: { rank: 1, value: 50, is_in_top: false },
     })
     const pillar = within(
       await screen.findByRole("listitem", { name: "Rank 1" })
     )
     expect(pillar.getAllByRole("img")).toHaveLength(10)
     expect(pillar.getByText("Showing 10 of 11")).toBeTruthy()
-    expect(pillar.getByText("No points")).toBeTruthy()
+    expect(pillar.getByText("50 points")).toBeTruthy()
     const personalRank = within(
       screen.getByRole("region", { name: "Your ranking outside Top 10" })
     )
-    expect(personalRank.getByText("No points")).toBeTruthy()
+    expect(personalRank.getByText("50")).toBeTruthy()
+    expect(personalRank.getByText("points")).toBeTruthy()
     expect(personalRank.getByText("#1")).toBeTruthy()
     expect(screen.getAllByTestId("self-you-badge")).toHaveLength(1)
+  })
+
+  it("excludes zero-point entries from the podium and labels zero-point viewer as No rank", async () => {
+    const entries = [
+      { ...makeEntries(1)[0], rank: 1, value: 250 },
+      { ...makeEntries(2)[1], rank: 2, value: 0 },
+    ]
+    renderLeaderboard({
+      entries,
+      my_rank: { rank: 0, value: 0, is_in_top: false },
+    })
+    const podium = within(await screen.findByRole("region", { name: "Podium" }))
+    expect(podium.queryByText("No points")).toBeNull()
+    const personalRank = within(
+      screen.getByRole("region", { name: "Your ranking outside Top 10" })
+    )
+    expect(personalRank.getByText("No rank")).toBeTruthy()
+    expect(personalRank.getByText("No points")).toBeTruthy()
   })
 
   it("omits the personal row when the API excludes the viewer from the group", async () => {

@@ -21,8 +21,7 @@ import { ConfirmDialog } from "@/components/base/AlertDialog"
 import { Badge } from "@/components/base/Badge"
 import { toast } from "@/components/base"
 import { Button } from "@/components/base/Button"
-import { Input } from "@/components/base/Input"
-import { Select } from "@/components/base/Select"
+import { ServiceRoleAssignmentSheet } from "./ServiceRoleAssignmentSheet"
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/base/Dialog"
@@ -609,8 +608,8 @@ export function AttendanceListSheet({
     }
   }, [displayRecords, serverSummary])
 
-  function stageServiceRole(record: AttendanceRecord, value: string) {
-    const next = value === NO_SERVICE_ROLE ? null : value
+  function stageServiceRole(record: AttendanceRecord, value: string | null) {
+    const next = !value || value === NO_SERVICE_ROLE ? null : value
     setRoleChanges((current) => {
       const previous = current[record.user_id]
       const original = previous ? previous.previous_badge_activity_id : record.badge_activity_id ?? null
@@ -828,48 +827,17 @@ export function AttendanceListSheet({
   return (
     <div className="space-y-4 text-left font-sans">
       {canBatchEdit && (
-        <div className="space-y-3 rounded-xl border border-hairline bg-surface-soft p-3">
-          {!batchEditing ? (
-            <Button variant="outline" onClick={() => setEditingRoles(true)}>
-              {canCorrectRoles ? "Correct Service Roles" : "Edit Service Roles"}
-            </Button>
-          ) : (
-            <>
-              {canCorrectRoles && (
-                <Input
-                  label="Correction reason"
-                  value={reason}
-                  maxLength={500}
-                  disabled={savingRoles}
-                  onChange={(event) => setReason(event.target.value)}
-                />
-              )}
-              <div className="flex flex-wrap items-center gap-2">
-                <Button
-                  onClick={() => void saveServiceRoles()}
-                  disabled={savingRoles || !pendingRoles.length || tooManyRoles || (canCorrectRoles && !reason.trim())}
-                >
-                  {canCorrectRoles ? "Review point changes" : "Save service roles"}
-                </Button>
-                <Button variant="ghost" disabled={savingRoles} onClick={stopEditingRoles}>
-                  Cancel
-                </Button>
-                <span className="text-sm text-muted-foreground" role="status">
-                  {pendingRoles.length} pending {pendingRoles.length === 1 ? "change" : "changes"}
-                </span>
-              </div>
-              {tooManyRoles && (
-                <p role="alert" className="text-sm text-destructive">Select up to 250 changes per save.</p>
-              )}
-              {roleError && !preview && <p role="alert" className="text-sm text-destructive">{roleError.message}</p>}
-              {roleError?.conflict && !preview && (
-                <Button variant="outline" onClick={() => {
-                  stopEditingRoles()
-                  void fetchServerAttendances({ method: filterMethod, search: searchQuery })
-                }}>Discard changes and reload</Button>
-              )}
-            </>
-          )}
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-hairline bg-surface-soft px-3 py-2.5">
+          <span className="text-xs font-medium text-muted-foreground">
+            Assign service role badges to attendees
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setEditingRoles(true)}
+          >
+            {canCorrectRoles ? "Correct Service Roles" : "Edit Service Roles"}
+          </Button>
         </div>
       )}
       {/* ── 1. Clean Single-Row Filter Bar (All / QR / Manual / Late) ── */}
@@ -997,34 +965,7 @@ export function AttendanceListSheet({
         </div>
       ) : (
         <div className="divide-y divide-[#e5e5e5] overflow-hidden rounded-[20px] border border-[#e5e5e5] bg-[#fffaf0] shadow-xs">
-          {paginatedRecords.map((rec, idx) => batchEditing ? (
-            <div key={rec.user_id} className="grid min-w-0 gap-2 p-3 sm:grid-cols-2 sm:items-center">
-              <div className="min-w-0">
-                <div className="break-words text-sm font-semibold text-ink">{rec.name}</div>
-                {rec.user_number && <div className="text-xs text-muted-foreground">{rec.user_number}</div>}
-              </div>
-              <Select
-                label={`Service role for ${rec.name}`}
-                value={roleChanges[rec.user_id]
-                  ? roleChanges[rec.user_id].badge_activity_id ?? NO_SERVICE_ROLE
-                  : rec.badge_activity_id ?? NO_SERVICE_ROLE}
-                options={[
-                  { value: NO_SERVICE_ROLE, label: "No service role" },
-                  ...(rec.badge_activity_id && !badgeActivities.some((badge) => badge.id === rec.badge_activity_id)
-                    ? [{ value: rec.badge_activity_id, label: rec.badge_activity ?? "Current service role" }]
-                    : []),
-                  ...badgeActivities.map(({ id, label }) => ({ value: id, label })),
-                ]}
-                disabled={savingRoles}
-                hasMore={hasMoreBadges}
-                isLoadingMore={loadingBadges || loadingMoreBadges}
-                totalCount={totalBadges}
-                onLoadMore={loadMoreBadges}
-                onChange={(value) => stageServiceRole(rec, value)}
-                className="min-h-11"
-              />
-            </div>
-          ) : (
+          {paginatedRecords.map((rec, idx) => (
             <SwipeableAttendanceRow
               key={`${rec.user_id}-${idx}`}
               rec={rec}
@@ -1054,6 +995,37 @@ export function AttendanceListSheet({
           itemLabel="attendees"
         />
       )}
+
+      <ServiceRoleAssignmentSheet
+        open={Boolean(batchEditing)}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen && !savingRoles) stopEditingRoles()
+        }}
+        canCorrectRoles={canCorrectRoles}
+        records={displayRecords}
+        badgeActivities={badgeActivities}
+        loadingBadges={loadingBadges}
+        hasMoreBadges={hasMoreBadges}
+        loadingMoreBadges={loadingMoreBadges}
+        onLoadMoreBadges={loadMoreBadges}
+        roleChanges={roleChanges}
+        pendingCount={pendingRoles.length}
+        tooManyRoles={tooManyRoles}
+        savingRoles={savingRoles}
+        reason={reason}
+        onReasonChange={setReason}
+        roleError={preview ? null : roleError}
+        onDiscardAndReload={() => {
+          stopEditingRoles()
+          void fetchServerAttendances({
+            method: filterMethod,
+            search: searchQuery,
+          })
+        }}
+        onStageRole={(rec, badgeId) => stageServiceRole(rec, badgeId)}
+        onSave={() => void saveServiceRoles()}
+        onCancel={stopEditingRoles}
+      />
 
       <Dialog open={Boolean(preview)} onOpenChange={(open) => {
         if (!open && !savingRoles) setPreview(null)

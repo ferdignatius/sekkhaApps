@@ -14,7 +14,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-it("saves different roles together for a 37-attendee event after searching and filtering", async () => {
+it("assigns multiple attendees per badge in the Service Roles sheet and blocks assigning one user to two badges", async () => {
   HTMLElement.prototype.scrollIntoView ??= vi.fn()
   const records = Array.from({ length: 37 }, (_, index) => ({
     user_id: `user-${index}`,
@@ -38,15 +38,19 @@ it("saves different roles together for a 37-attendee event after searching and f
   fireEvent.click(screen.getByRole("button", { name: "Edit Service Roles" }))
   await waitFor(() => expect(api.get).toHaveBeenCalled())
 
-  const ari = screen.getByRole("combobox", { name: "Service role for Ari" })
-  fireEvent.keyDown(ari, { key: "Enter" })
-  fireEvent.click(await screen.findByRole("option", { name: "Musician" }))
-  fireEvent.click(screen.getByRole("button", { name: "Manual · 1" }))
-  fireEvent.change(screen.getByPlaceholderText("Search by member name or ID..."), {
+  // Expand Musician and assign Ari
+  fireEvent.click(await screen.findByRole("button", { name: /Musician/i }))
+  fireEvent.click(screen.getByRole("checkbox", { name: /Ari/i }))
+
+  // Expand Usher: Ari should be disabled (already Musician), search and assign Budi
+  fireEvent.click(screen.getByRole("button", { name: /Usher/i }))
+  const ariInUsher = screen.getByRole<HTMLButtonElement>("checkbox", { name: /Ari/i })
+  expect(ariInUsher.disabled).toBe(true)
+  fireEvent.change(screen.getByLabelText("Search attendee for Usher"), {
     target: { value: records[36].user_number },
   })
-  fireEvent.keyDown(screen.getByRole("combobox", { name: "Service role for Budi" }), { key: "Enter" })
-  fireEvent.click(await screen.findByRole("option", { name: "Usher" }))
+  fireEvent.click(screen.getByRole("checkbox", { name: /Budi/i }))
+
   expect(screen.getByText("2 pending changes")).toBeTruthy()
   fireEvent.click(screen.getByRole("button", { name: "Save service roles" }))
   await waitFor(() => expect(patch).toHaveBeenCalledExactlyOnceWith("/events/event/attendances/service-roles", {
@@ -73,8 +77,8 @@ it("requires an admin reason and confirms the previewed point delta", async () =
     />
   )
   fireEvent.click(screen.getByRole("button", { name: "Correct Service Roles" }))
-  fireEvent.keyDown(screen.getByRole("combobox", { name: "Service role for Ari" }), { key: "Enter" })
-  fireEvent.click(await screen.findByRole("option", { name: "Musician" }))
+  fireEvent.click(await screen.findByRole("button", { name: /Musician/i }))
+  fireEvent.click(screen.getByRole("checkbox", { name: /Ari/i }))
   const review = screen.getByRole<HTMLButtonElement>("button", { name: "Review point changes" })
   expect(review.disabled).toBe(true)
   fireEvent.change(screen.getByLabelText("Correction reason"), { target: { value: "Missing service role" } })

@@ -19,7 +19,7 @@ export interface ResponsiveModalScrollContextValue {
 
 const ResponsiveModalScrollContext =
   React.createContext<ResponsiveModalScrollContextValue>({
-    revealElement: () => {},
+    revealElement: () => { },
   })
 
 /** Allows inline date/time pickers inside ResponsiveFormModal to scroll themselves cleanly into view without moving the drawer itself. */
@@ -261,15 +261,15 @@ export function ResponsiveFormModal({
         onOpenAutoFocus={(e) => {
           // Prevent Vaul/Radix Dialog from auto-focusing the first <input> on mobile open (avoids unsolicited keyboard popup)
           e.preventDefault()
-          ;(e.currentTarget as HTMLElement | null)?.focus?.({
-            preventScroll: true,
-          })
+            ; (e.currentTarget as HTMLElement | null)?.focus?.({
+              preventScroll: true,
+            })
         }}
         onPointerDownOutside={(e) => {
           const target = e.target as HTMLElement | null
           if (
             target?.closest?.(
-              '[data-slot="select-content"], [role="dialog"], [role="alertdialog"], [data-slot="alert-dialog-content"], [data-slot="alert-dialog-overlay"]'
+              '[data-slot="select-content"], [role="dialog"], [role="alertdialog"], [data-slot="alert-dialog-content"], [data-slot="alert-dialog-overlay"], [data-slot="drawer-content"], [data-slot="drawer-overlay"]'
             )
           ) {
             e.preventDefault()
@@ -279,13 +279,14 @@ export function ResponsiveFormModal({
           const target = e.target as HTMLElement | null
           if (
             target?.closest?.(
-              '[data-slot="select-content"], [role="dialog"], [role="alertdialog"], [data-slot="alert-dialog-content"], [data-slot="alert-dialog-overlay"]'
+              '[data-slot="select-content"], [role="dialog"], [role="alertdialog"], [data-slot="alert-dialog-content"], [data-slot="alert-dialog-overlay"], [data-slot="drawer-content"], [data-slot="drawer-overlay"]'
             )
           ) {
             e.preventDefault()
           }
         }}
         data-expanded={isExpanded ? "true" : "false"}
+        showHandle={false}
         className={cn(
           "z-[100] flex flex-col overflow-hidden rounded-t-[28px] border-t border-[#e5dec9] bg-[#fffaf0] p-0 font-sans shadow-[0_-10px_28px_-4px_rgba(10,10,10,0.12)] backdrop-blur-none transition-[height,max-height,box-shadow] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]",
           isExpanded ? "h-[94dvh] max-h-[94dvh]" : "h-[88dvh] max-h-[88dvh]"

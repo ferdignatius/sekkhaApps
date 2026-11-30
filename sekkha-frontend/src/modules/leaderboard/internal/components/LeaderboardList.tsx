@@ -62,11 +62,11 @@ function LeaderboardRow({
       }`}
     >
       <span
-        className={`w-8 shrink-0 text-center text-xs font-extrabold ${
+        className={`w-12 shrink-0 text-center text-xs font-extrabold ${
           isMe ? "text-ink" : "text-text-muted"
         }`}
       >
-        #{entry.rank}
+        {entry.rank > 0 && entry.value > 0 ? `#${entry.rank}` : "No rank"}
       </span>
 
       <div

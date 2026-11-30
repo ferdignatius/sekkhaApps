@@ -243,8 +243,12 @@ describe("Leaderboard Module — Unit Tests", () => {
       expect(snapshot.entries[0].user_id).toBe("u_zero")
       expect(snapshot.entries[0].value).toBe(0)
       expect(snapshot.entries[0].attendances_count).toBe(0)
-      expect(snapshot.entries[0].rank).toBe(1)
+      expect(snapshot.entries[0].rank).toBe(0)
       expect(snapshot.community_total).toBe(0)
+
+      const filtered = filterAndRankLeaderboardEntries(snapshot.entries, "member", 10, "u_zero")
+      expect(filtered.visibleEntries).toHaveLength(0)
+      expect(filtered.myRank).toMatchObject({ rank: 0, value: 0, is_in_top: false })
     })
 
     it("ranks users by value descending and assigns dense ranks for tie scores", async () => {

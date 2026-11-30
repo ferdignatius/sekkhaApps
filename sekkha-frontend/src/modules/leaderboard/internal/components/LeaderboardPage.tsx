@@ -113,7 +113,9 @@ export function LeaderboardPage() {
     return () => controller.abort()
   }, [metric, filters.period, reloadToken, roleScope, authState.status, myId])
 
-  const entries = (data.entries ?? []).slice(0, LEADERBOARD_LIMIT)
+  const entries = (data.entries ?? [])
+    .filter((entry) => entry.value > 0 && entry.rank > 0)
+    .slice(0, LEADERBOARD_LIMIT)
   const podium = entries.filter(({ rank }) => rank <= 3)
   const rest = entries.filter(({ rank }) => rank > 3)
   const metricUnit = metric === "points" ? "points" : "check-ins"

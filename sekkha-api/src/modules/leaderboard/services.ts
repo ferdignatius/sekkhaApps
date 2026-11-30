@@ -52,10 +52,17 @@ function rankLeaderboardEntries(entries: LeaderboardUserEntry[]) {
     a.user_id.localeCompare(b.user_id)
   )
   const groupSizes = new Map<number, number>()
-  for (const { value } of sorted) groupSizes.set(value, (groupSizes.get(value) ?? 0) + 1)
+  for (const { value } of sorted) {
+    if (value > 0) groupSizes.set(value, (groupSizes.get(value) ?? 0) + 1)
+  }
   let rank = 0
-  return sorted.map((entry, index) => {
-    if (index === 0 || entry.value !== sorted[index - 1].value) rank++
+  let prevValue: number | null = null
+  return sorted.map((entry) => {
+    if (entry.value <= 0) {
+      return { ...entry, rank: 0, group_size: 0 }
+    }
+    if (prevValue === null || entry.value !== prevValue) rank++
+    prevValue = entry.value
     return { ...entry, rank, group_size: groupSizes.get(entry.value)! }
   })
 }
@@ -425,14 +432,15 @@ export function filterAndRankLeaderboardEntries(
     return requestedRoles.has(entryRole) || (requestedRoles.has("organizer") && entryRole === "admin")
   }))
 
-  const visibleEntries = scopedEntries.slice(0, limit)
-  const myIndex = userId ? scopedEntries.findIndex((entry) => entry.user_id === userId) : -1
-  const myEntry = scopedEntries[myIndex]
+  const rankedEntries = scopedEntries.filter((entry) => entry.value > 0 && entry.rank > 0)
+  const visibleEntries = rankedEntries.slice(0, limit)
+  const myRankedIndex = userId ? rankedEntries.findIndex((entry) => entry.user_id === userId) : -1
+  const myEntry = userId ? scopedEntries.find((entry) => entry.user_id === userId) : undefined
   const myRank = myEntry
     ? {
-        rank: myEntry.rank,
+        rank: myEntry.value > 0 ? myEntry.rank : 0,
         value: myEntry.value,
-        is_in_top: myIndex < limit,
+        is_in_top: myEntry.value > 0 && myRankedIndex >= 0 && myRankedIndex < limit,
         username: myEntry.username,
         name: myEntry.name,
         initials: myEntry.initials,

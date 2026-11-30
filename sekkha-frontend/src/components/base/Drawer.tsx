@@ -46,12 +46,17 @@ export function DrawerOverlay({
  */
 export function DrawerContent({
   className,
+  overlayClassName,
+  showHandle = true,
   children,
   ...props
-}: React.ComponentProps<typeof DrawerPrimitive.Content>) {
+}: React.ComponentProps<typeof DrawerPrimitive.Content> & {
+  overlayClassName?: string
+  showHandle?: boolean
+}) {
   return (
     <DrawerPortal data-slot="drawer-portal">
-      <DrawerOverlay />
+      <DrawerOverlay className={overlayClassName} />
       <DrawerPrimitive.Content
         data-slot="drawer-content"
         className={cn(
@@ -60,6 +65,12 @@ export function DrawerContent({
         )}
         {...props}
       >
+        {showHandle && (
+          <div
+            aria-hidden="true"
+            className="mx-auto mt-3 mb-1 h-1.5 w-12 shrink-0 rounded-full bg-[#6a6a6a]/30"
+          />
+        )}
         {children}
       </DrawerPrimitive.Content>
     </DrawerPortal>

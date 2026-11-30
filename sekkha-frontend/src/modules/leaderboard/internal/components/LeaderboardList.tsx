@@ -1,5 +1,16 @@
+import { useMemo, useState } from "react"
+import { ChevronDownIcon } from "lucide-react"
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarGroup,
+  AvatarGroupCount,
+  AvatarImage,
+} from "@/components/ui/avatar"
 import type { LeaderboardEntry } from "../types"
 import { formatDisplayHandle } from "./LeaderboardPodium"
+
+const MAX_GROUP_AVATARS = 3
 
 export function getCompetitionHint(
   entry: LeaderboardEntry,
@@ -119,6 +130,161 @@ function LeaderboardRow({
   )
 }
 
+function GroupedLeaderboardRow({
+  entries,
+  myId,
+  metricUnit,
+  allEntries,
+}: {
+  entries: LeaderboardEntry[]
+  myId?: string
+  metricUnit: string
+  allEntries: LeaderboardEntry[]
+}) {
+  const [expanded, setExpanded] = useState(false)
+  const myEntry = myId ? entries.find((e) => e.user_id === myId) : undefined
+  const hasMe = Boolean(myEntry)
+  const ordered = myId
+    ? [
+        ...entries.filter((e) => e.user_id === myId),
+        ...entries.filter((e) => e.user_id !== myId),
+      ]
+    : entries
+  const first = ordered[0]
+  const visible = ordered.slice(0, MAX_GROUP_AVATARS)
+  const overflowCount = Math.max(0, ordered.length - visible.length)
+  const hint = myEntry ? getCompetitionHint(myEntry, allEntries, metricUnit) : null
+  const hasNoPoints = first.value === 0 && metricUnit === "points"
+
+  return (
+    <li
+      id={hasMe ? "leaderboard-my-row" : undefined}
+      className={`overflow-hidden rounded-lg border transition-colors ${
+        hasMe
+          ? "border-clay-ochre bg-surface-soft ring-1 ring-clay-ochre/25"
+          : "border-hairline bg-canvas"
+      }`}
+    >
+      <button
+        type="button"
+        aria-expanded={expanded}
+        onClick={() => setExpanded((prev) => !prev)}
+        className="flex min-h-[60px] w-full cursor-pointer items-center gap-3 px-3.5 py-3 text-left transition-colors hover:bg-surface-soft/70 sm:px-4"
+      >
+        <span
+          className={`w-12 shrink-0 text-center text-xs font-extrabold ${
+            hasMe ? "text-ink" : "text-text-muted"
+          }`}
+        >
+          {first.rank > 0 && first.value > 0 ? `#${first.rank}` : "No rank"}
+        </span>
+
+        <AvatarGroup className="shrink-0">
+          {visible.map((entry) => {
+            const isMe = entry.user_id === myId
+            const photo = entry.avatar_url || entry.photo_url
+            return (
+              <Avatar key={entry.user_id} className="size-8 sm:size-9">
+                {photo && <AvatarImage src={photo} alt="" />}
+                <AvatarFallback
+                  className={`text-[10px] font-bold uppercase ${
+                    isMe
+                      ? "bg-ink text-clay-ochre"
+                      : "border border-hairline bg-surface-soft text-ink"
+                  }`}
+                >
+                  {entry.initials}
+                </AvatarFallback>
+              </Avatar>
+            )
+          })}
+          {overflowCount > 0 && (
+            <AvatarGroupCount className="size-8 border border-hairline bg-surface-card text-[10px] font-bold text-ink sm:size-9">
+              +{overflowCount}
+            </AvatarGroupCount>
+          )}
+        </AvatarGroup>
+
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <p className="truncate text-xs font-bold text-ink sm:text-sm">
+              {formatDisplayHandle(first.username, first.name)} &amp;{" "}
+              {ordered.length - 1}{" "}
+              {ordered.length - 1 === 1 ? "other" : "others"}
+            </p>
+            {hasMe && (
+              <span
+                data-testid="self-you-badge"
+                className="shrink-0 rounded-full bg-clay-ochre px-2 py-0.5 text-[9px] font-extrabold text-ink uppercase"
+              >
+                You
+              </span>
+            )}
+          </div>
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11px] leading-tight">
+            <span className="inline-flex items-center gap-1 font-medium text-text-muted">
+              <span>{ordered.length} tied</span>
+              <ChevronDownIcon
+                className={`size-3 transition-transform ${
+                  expanded ? "rotate-180" : ""
+                }`}
+                aria-hidden="true"
+              />
+            </span>
+            {hint && (
+              <span className="truncate font-semibold text-clay-teal">
+                · {hint}
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="shrink-0 text-right">
+          <span className="text-xs font-extrabold text-ink sm:text-sm">
+            {hasNoPoints ? "No points" : first.value.toLocaleString("en-US")}
+          </span>
+          {!hasNoPoints && (
+            <span className="block text-[10px] font-medium text-text-muted capitalize">
+              {metricUnit}
+            </span>
+          )}
+        </div>
+      </button>
+
+      {expanded && (
+        <ul
+          aria-label={`Rank ${first.rank} tied members`}
+          className="divide-y divide-hairline border-t border-hairline bg-surface-soft/40"
+        >
+          {ordered.map((entry) => {
+            const isMe = entry.user_id === myId
+            return (
+              <li
+                key={entry.user_id}
+                className="flex items-center justify-between gap-2 px-4 py-2 text-xs"
+              >
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="font-semibold text-ink">
+                    {formatDisplayHandle(entry.username, entry.name)}
+                  </span>
+                  {isMe && (
+                    <span className="rounded-full bg-clay-ochre px-1.5 py-px text-[9px] font-extrabold text-ink uppercase">
+                      You
+                    </span>
+                  )}
+                </div>
+                <span className="shrink-0 text-[11px] text-text-muted">
+                  {formatLeaderboardRoleLabel(entry.role)}
+                </span>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </li>
+  )
+}
+
 export interface LeaderboardListProps {
   rest: LeaderboardEntry[]
   allEntries: LeaderboardEntry[]
@@ -139,6 +305,16 @@ export function LeaderboardList({
   myId,
   metricUnit,
 }: LeaderboardListProps) {
+  const groupedRest = useMemo(() => {
+    const groups = new Map<number, LeaderboardEntry[]>()
+    for (const entry of rest) {
+      const list = groups.get(entry.rank)
+      if (list) list.push(entry)
+      else groups.set(entry.rank, [entry])
+    }
+    return [...groups.values()]
+  }, [rest])
+
   if (rest.length === 0 && !outsideTop10Entry) return null
 
   return (
@@ -152,15 +328,25 @@ export function LeaderboardList({
           </div>
 
           <ul role="list" className="space-y-2.5">
-            {rest.map((entry) => (
-              <LeaderboardRow
-                key={entry.user_id}
-                entry={entry}
-                isMe={entry.user_id === myId}
-                metricUnit={metricUnit}
-                allEntries={allEntries}
-              />
-            ))}
+            {groupedRest.map((group) =>
+              group.length === 1 ? (
+                <LeaderboardRow
+                  key={group[0].user_id}
+                  entry={group[0]}
+                  isMe={group[0].user_id === myId}
+                  metricUnit={metricUnit}
+                  allEntries={allEntries}
+                />
+              ) : (
+                <GroupedLeaderboardRow
+                  key={`rank-group-${group[0].rank}`}
+                  entries={group}
+                  myId={myId}
+                  metricUnit={metricUnit}
+                  allEntries={allEntries}
+                />
+              )
+            )}
           </ul>
         </>
       )}

@@ -688,4 +688,33 @@ describe("LeaderboardPage Top 10, Bottom Self-Rank (>10) & Visual Role/Self Sepa
     expect(screen.getByText("@rank4_user")).toBeTruthy()
     expect(screen.getByText("#4")).toBeTruthy()
   })
+
+  it("groups tied Rank 4+ entries with AvatarGroup + count and expands tied members on tap", async () => {
+    const entries: LeaderboardEntry[] = [
+      { user_id: "u1", username: "top1", name: "Top 1", initials: "T1", rank: 1, value: 200, label: "200 points", role: "member" },
+      { user_id: "u2", username: "top2", name: "Top 2", initials: "T2", rank: 2, value: 180, label: "180 points", role: "member" },
+      { user_id: "u3", username: "top3", name: "Top 3", initials: "T3", rank: 3, value: 150, label: "150 points", role: "member" },
+      ...Array.from({ length: 5 }, (_, i) => ({
+        user_id: i === 2 ? "usr_me" : `u4_${i}`,
+        username: i === 2 ? "current_member" : `tied_${i}`,
+        name: i === 2 ? "Current Member" : `Tied ${i}`,
+        initials: i === 2 ? "CM" : `T${i}`,
+        rank: 4,
+        value: 100,
+        label: "100 points",
+        role: "member" as const,
+      })),
+    ]
+    renderLeaderboard({ entries, my_rank: { rank: 4, value: 100, is_in_top: true } })
+    await screen.findByRole("region", { name: "Podium" })
+
+    const groupToggle = screen.getByRole("button", { name: /@current_member & 4 others/i })
+    expect(within(groupToggle).getByText("+2")).toBeTruthy()
+    expect(within(groupToggle).getByText("#4")).toBeTruthy()
+    expect(screen.queryByRole("list", { name: "Rank 4 tied members" })).toBeNull()
+
+    fireEvent.click(groupToggle)
+    const expandedList = screen.getByRole("list", { name: "Rank 4 tied members" })
+    expect(within(expandedList).getAllByRole("listitem")).toHaveLength(5)
+  })
 })

@@ -4,6 +4,14 @@ All notable changes to Sekkha Apps. Semver (`MAJOR.MINOR.PATCH`); newest on top.
 
 ## [Unreleased]
 
+## [1.4.3] - 2026-11-30
+
+### Changed
+- **Grouped Tied Ranks & Clean Rank Numbers (`LeaderboardList`, `LeaderboardPodium`)**: Grouped tied ranks (`#4`–`#10`) into a single expandable row with `AvatarGroup` + `AvatarGroupCount` (`+N`), and removed the `#` prefix from leaderboard rank numbers.
+
+### Fixed
+- **Sign-Out / Sign-In & Leaderboard Auth Races (`authService`, `AuthContext`, `LoginPage`, `LeaderboardPage`)**: Awaited `POST /api/auth/logout` (`keepalive: true`, 800ms cap) before redirecting on logout, suppressed opportunistic Passkey autofill errors and cancelled pending ceremonies before manual Passkey sign-in, and guarded `GET /api/leaderboard` behind `authState.status === "authenticated"` while ignoring `AbortError`.
+
 ## [1.4.2] - 2026-11-30
 
 ### Changed

@@ -1184,7 +1184,9 @@ export function EventDetailSheet({
               {renderAttendanceStatusNotices()}
               {isPengurus ? (
                 <AttendanceListSheet
+                  key={event.id}
                   eventId={event.id}
+                  isActive={isActive}
                   records={attendances}
                   attendanceMeta={attendanceMeta}
                   role={role}
@@ -1343,7 +1345,9 @@ export function EventDetailSheet({
                   </div>
 
                   <AttendanceListSheet
+                    key={event.id}
                     eventId={event.id}
+                    isActive={isActive}
                     records={attendances}
                     attendanceMeta={attendanceMeta}
                     role={role}

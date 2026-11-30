@@ -21,6 +21,7 @@ function ensureLeaderboardSubscriptions(): void {
 
   const invalidatingEvents = [
     DomainEvents.EVENT_CLOSED,
+    DomainEvents.EVENT_POINTS_CHANGED,
     DomainEvents.USER_REGISTERED,
     DomainEvents.USER_UPDATED,
     DomainEvents.USER_DELETED,

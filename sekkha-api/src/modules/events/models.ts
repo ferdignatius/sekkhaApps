@@ -1,3 +1,4 @@
+import { z } from "zod"
 import { prisma } from "../../lib/prisma"
 import type { Prisma } from "@prisma/client"
 
@@ -282,3 +283,28 @@ export const eventModels = {
     })
   },
 }
+const serviceRoleId = z.string().min(1).max(128)
+const correctionReason = z.string().trim().min(1, "A correction reason is required").max(500)
+export const BatchServiceRolesSchema = z.object({
+  changes: z.array(z.object({
+    user_id: serviceRoleId,
+    previous_badge_activity_id: serviceRoleId.nullable(),
+    badge_activity_id: serviceRoleId.nullable(),
+  }).strict()).min(1).max(250),
+  correction: z.union([
+    z.object({ reason: correctionReason, preview: z.literal(true) }).strict(),
+    z.object({
+      reason: correctionReason,
+      request_id: z.string().uuid(),
+      expected_deltas: z.array(z.number().int().min(-150).max(150)).max(250),
+    }).strict(),
+  ]).optional(),
+}).strict().superRefine(({ changes, correction }, ctx) => {
+  if (new Set(changes.map((change) => change.user_id)).size !== changes.length ||
+    changes.some((change) => change.badge_activity_id === change.previous_badge_activity_id)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["changes"], message: "Submit one changed role per attendee." })
+  }
+  if (correction && "request_id" in correction && correction.expected_deltas.length !== changes.length) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["correction", "expected_deltas"], message: "Preview points for every changed role." })
+  }
+})

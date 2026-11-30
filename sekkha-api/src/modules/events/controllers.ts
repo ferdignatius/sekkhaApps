@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from "express"
 import { z } from "zod"
 import { eventServices } from "./services"
+import { BatchServiceRolesSchema } from "./models"
 import { canRecordAttendance } from "./policy"
 import {
   ensureAttendanceStreamSubscribed,
@@ -302,6 +303,18 @@ export const eventControllers = {
     }
   },
 
+  async batchServiceRoles(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const { changes, correction } = BatchServiceRolesSchema.parse(req.body)
+      const rows = await eventServices.batchServiceRoles(
+        req.user!.userId, req.user!.role, req.params.id as string, changes, correction
+      )
+      res.json({ status: "success", code: 200, data: rows })
+    } catch (error) {
+      next(error)
+    }
+  },
+
   async listAttendances(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const id = req.params.id as string
@@ -333,6 +346,7 @@ export const eventControllers = {
         method,
         search,
         paginated,
+        callerRole,
       })
 
       res.json({

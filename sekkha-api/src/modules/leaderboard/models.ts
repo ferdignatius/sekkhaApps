@@ -1,13 +1,9 @@
+import { findConfiguredActiveSeason } from "../../lib/seasonPeriods"
 import { prisma } from "../../lib/prisma"
-import type { Prisma } from "@prisma/client"
+import { Prisma } from "@prisma/client"
 
 export const leaderboardModels = {
-  findActiveSeason() {
-    return prisma.season.findFirst({
-      where: { isActive: true },
-      orderBy: [{ updatedAt: "desc" }, { startDate: "desc" }],
-    })
-  },
+  findActiveSeason: findConfiguredActiveSeason,
 
   findScheduledSeason(now: Date) {
     return prisma.season.findFirst({
@@ -82,7 +78,6 @@ export const leaderboardModels = {
         stats: {
           select: {
             points: true,
-            currentStreak: true,
             totalAttendances: true,
           },
         },
@@ -114,16 +109,25 @@ export const leaderboardModels = {
     })
   },
 
-  findPointTotalsByUser(startDate: Date, endDate: Date) {
-    return prisma.pointTransaction.groupBy({
-      by: ["userId"],
-      where: {
-        createdAt: {
-          gte: startDate,
-          lte: endDate,
-        },
-      },
-      _sum: { amount: true },
-    })
+  async findPointTotalsByUser(startDate: Date, endDate: Date) {
+    const range = { gte: startDate, lte: endDate }
+    const groupTotals = (where: Prisma.PointTransactionWhereInput) =>
+      prisma.pointTransaction.groupBy({ by: ["userId"], where, _sum: { amount: true } })
+
+    try {
+      return await groupTotals({
+        OR: [{ effectiveAt: range }, { effectiveAt: null, createdAt: range }],
+      })
+    } catch (error) {
+      if (
+        !(error instanceof Prisma.PrismaClientKnownRequestError) ||
+        error.code !== "P2022" ||
+        !/\beffective_at\b/i.test(String(error.meta?.column ?? ""))
+      ) {
+        throw error
+      }
+      // ponytail: Before the correction migration, all transactions use their creation date.
+      return groupTotals({ createdAt: range })
+    }
   },
 }

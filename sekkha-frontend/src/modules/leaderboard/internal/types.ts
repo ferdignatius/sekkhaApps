@@ -11,11 +11,13 @@ export interface Season {
 
 export interface LeaderboardEntry {
   rank: number
+  group_size?: number
   user_id: string
   username?: string
   name: string
   initials: string
   photo_url?: string | null
+  avatar_url?: string | null
   value: number
   label: string
   role?: "umat" | "pengurus" | "admin" | "aktivis" | string
@@ -40,7 +42,7 @@ export interface LeaderboardResponse {
   season: Season
   metric: LeaderboardMetric
   entries: LeaderboardEntry[]
-  my_rank: MyRank
+  my_rank: MyRank | null
   available_periods?: LeaderboardPeriod[]
   archived_periods?: LeaderboardPeriod[]
   active_period?: LeaderboardPeriod
@@ -49,11 +51,11 @@ export interface LeaderboardResponse {
 export interface MyRank {
   rank: number
   value: number
-  label: string
   is_in_top: boolean
   username?: string
   name?: string
   initials?: string
+  role?: string
 }
 
 export interface LeaderboardFilter {

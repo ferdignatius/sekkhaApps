@@ -27,6 +27,8 @@ export const DomainEvents = {
   /** Fired by Events module after an event is closed and points are finalized. */
   EVENT_CLOSED: "event.closed",
 
+  EVENT_POINTS_CHANGED: "event.points_changed",
+
   /** Fired when a season is created, updated, activated, or deleted. */
   SEASON_UPDATED: "season.updated",
 

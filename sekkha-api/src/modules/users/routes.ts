@@ -44,6 +44,7 @@ usersRouter.get("/me/activity-heatmap", requireAuth, userControllers.getActivity
 // GET /api/users/me/point-transactions & /api/users/me/points-history — Point mutation history
 usersRouter.get("/me/point-transactions", requireAuth, userControllers.getPointTransactions)
 usersRouter.get("/me/points-history", requireAuth, userControllers.getPointTransactions)
+usersRouter.get("/me/service-roles", requireAuth, userControllers.getServiceRoles)
 
 // GET /api/users/me/export — Data privacy export (GDPR / UU PDP)
 usersRouter.get("/me/export", requireAuth, userControllers.exportData)

@@ -1,11 +1,14 @@
 import { describe, it, expect, beforeEach, afterEach } from "bun:test"
 import { EventEmitter } from "events"
+import { Prisma } from "@prisma/client"
+import { prisma } from "../../../lib/prisma"
 import {
   resolveLeaderboardPeriods,
   resolveActiveSeason,
   computeAndCacheLeaderboard,
   getLeaderboardSnapshot,
   clearMemoryLeaderboardCache,
+  filterAndRankLeaderboardEntries,
 } from "../services"
 import { leaderboardModule } from "../module"
 import { leaderboardModels } from "../models"
@@ -80,13 +83,13 @@ describe("Leaderboard Module — Unit Tests", () => {
       expect(semester.code).toBe("S2026-SEM1")
       expect(semester.name).toBe("Semester 1 · 2026")
       expect(semester.is_active).toBe(true)
-      expect(new Date(semester.start_date).getMonth()).toBe(0) // January
-      expect(new Date(semester.end_date).getMonth()).toBe(5) // June
+      expect(semester.start_date).toBe("2025-12-31T17:00:00.000Z")
+      expect(semester.end_date).toBe("2026-06-30T16:59:59.999Z")
     })
 
     it("resolves semester 2 switchover for dates from July to December", async () => {
       // 1 July 2026 switchover boundary
-      const julyBoundary = new Date(2026, 6, 1, 0, 0, 0)
+      const julyBoundary = new Date("2026-06-30T17:00:00.000Z")
       const { periods } = await resolveLeaderboardPeriods(julyBoundary)
 
       const semester = periods.find((p) => p.key === "semester")!
@@ -94,8 +97,8 @@ describe("Leaderboard Module — Unit Tests", () => {
       expect(semester.id).toBe("sem-2026-2")
       expect(semester.code).toBe("S2026-SEM2")
       expect(semester.name).toBe("Semester 2 · 2026")
-      expect(new Date(semester.start_date).getMonth()).toBe(6) // July
-      expect(new Date(semester.end_date).getMonth()).toBe(11) // December
+      expect(semester.start_date).toBe("2026-06-30T17:00:00.000Z")
+      expect(semester.end_date).toBe("2026-12-31T16:59:59.999Z")
     })
 
     it("resolves annual period boundaries covering the entire calendar year", async () => {
@@ -108,14 +111,8 @@ describe("Leaderboard Module — Unit Tests", () => {
       expect(annual.code).toBe("S2026-ANNUAL")
       expect(annual.is_active).toBe(false)
 
-      const start = new Date(annual.start_date)
-      const end = new Date(annual.end_date)
-      expect(start.getFullYear()).toBe(2026)
-      expect(start.getMonth()).toBe(0)
-      expect(start.getDate()).toBe(1)
-      expect(end.getFullYear()).toBe(2026)
-      expect(end.getMonth()).toBe(11)
-      expect(end.getDate()).toBe(31)
+      expect(annual.start_date).toBe("2025-12-31T17:00:00.000Z")
+      expect(annual.end_date).toBe("2026-12-31T16:59:59.999Z")
     })
 
     it("prepends active custom season with dynamic tab priority [custom, semester, annual]", async () => {
@@ -250,7 +247,7 @@ describe("Leaderboard Module — Unit Tests", () => {
       expect(snapshot.community_total).toBe(0)
     })
 
-    it("ranks users by value descending and assigns sequential ranks for tie scores", async () => {
+    it("ranks users by value descending and assigns dense ranks for tie scores", async () => {
       leaderboardModels.findLeaderboardUsers = async () => [
         {
           id: "u_1",
@@ -284,17 +281,17 @@ describe("Leaderboard Module — Unit Tests", () => {
       const snapshot = await getLeaderboardSnapshot("points")
 
       expect(snapshot.entries.length).toBe(3)
-      // Top two share 300 points, ranked sequentially 1 and 2
+      // Top two share rank 1 because both have 300 points.
       expect(snapshot.entries[0].value).toBe(300)
       expect(snapshot.entries[0].rank).toBe(1)
       expect(snapshot.entries[1].value).toBe(300)
-      expect(snapshot.entries[1].rank).toBe(2)
-      // Third place
+      expect(snapshot.entries[1].rank).toBe(1)
+      // Next distinct score.
       expect(snapshot.entries[2].value).toBe(150)
-      expect(snapshot.entries[2].rank).toBe(3)
+      expect(snapshot.entries[2].rank).toBe(2)
     })
 
-    it("evaluates metric types (points, attendance) using appropriate data sources with streak tie-breaker", async () => {
+    it("shares ranks on both metrics and orders ties by username", async () => {
       leaderboardModels.findLeaderboardUsers = async () => [
         {
           id: "u_tied_high_streak",
@@ -317,23 +314,82 @@ describe("Leaderboard Module — Unit Tests", () => {
       ] as any
       leaderboardModels.findAttendanceCountsByUser = async () => [
         { userId: "u_tied_high_streak", _count: { _all: 8 } },
-        { userId: "u_tied_low_streak", _count: { _all: 4 } },
+        { userId: "u_tied_low_streak", _count: { _all: 8 } },
       ] as any
 
       await computeAndCacheLeaderboard()
 
       const pointsSnapshot = await getLeaderboardSnapshot("points")
-      expect(pointsSnapshot.entries[0].user_id).toBe("u_tied_high_streak")
+      expect(pointsSnapshot.entries[0].user_id).toBe("u_tied_low_streak")
       expect(pointsSnapshot.entries[0].value).toBe(500)
-      expect(pointsSnapshot.entries[1].user_id).toBe("u_tied_low_streak")
+      expect(pointsSnapshot.entries.map(({ rank }) => rank)).toEqual([1, 1])
 
       const attendanceSnapshot = await getLeaderboardSnapshot("attendance")
-      expect(attendanceSnapshot.entries[0].user_id).toBe("u_tied_high_streak")
+      expect(attendanceSnapshot.entries[0].user_id).toBe("u_tied_low_streak")
       expect(attendanceSnapshot.entries[0].value).toBe(8)
+      expect(attendanceSnapshot.entries.map(({ rank }) => rank)).toEqual([1, 1])
+    })
+
+    it("caps names at ten and keeps the actual shared rank outside the cap", () => {
+      const ranked = filterAndRankLeaderboardEntries(
+        Array.from({ length: 13 }, (_, index) => ({
+          user_id: `u${index}`,
+          username: `member_${String(index).padStart(2, "0")}`,
+          name: "Member",
+          initials: "ME",
+          rank: index + 1,
+          value: index === 0 ? 200 : index === 12 ? 150 : 180,
+          attendances_count: 0,
+          role: index === 0 ? "admin" : "member",
+        })).reverse(),
+        "member",
+        10,
+        "u11"
+      )
+      expect(ranked.visibleEntries).toHaveLength(10)
+      expect(ranked.visibleEntries.map(({ user_id }) => user_id)).toEqual(Array.from({ length: 10 }, (_, i) => `u${i + 1}`))
+      expect(ranked.visibleEntries[0]).toMatchObject({ rank: 1, group_size: 11 })
+      expect(ranked.scopedEntries.at(-1)?.rank).toBe(2)
+      expect(ranked.myRank).toMatchObject({ rank: 1, is_in_top: false })
+      expect(filterAndRankLeaderboardEntries(ranked.scopedEntries, "admin", 10, "u11").myRank).toBeNull()
     })
   })
 
   describe("4. Cache Miss, Redis Down & In-Memory Fallback", () => {
+    it("returns the existing leaderboard before the effective-date migration", async () => {
+      const originalGroupBy = prisma.pointTransaction.groupBy
+      leaderboardModels.findPointTotalsByUser = originalFindPointTotalsByUser
+      leaderboardModels.findLeaderboardUsers = async () => [{
+        id: "member_1",
+        username: "member_one",
+        role: "member",
+        profile: null,
+        stats: null,
+      }]
+      prisma.pointTransaction.groupBy = (async ({ where }: { where?: Prisma.PointTransactionWhereInput }) => {
+        if (where?.OR) {
+          throw new Prisma.PrismaClientKnownRequestError("Missing point_transactions.effective_at", {
+            code: "P2022", clientVersion: "6.9.0", meta: { column: "point_transactions.effective_at" },
+          })
+        }
+        expect(where?.createdAt).toMatchObject({ gte: expect.any(Date), lte: expect.any(Date) })
+        return [{ userId: "member_1", _sum: { amount: 180 } }]
+      }) as unknown as typeof originalGroupBy
+      try {
+        const snapshot = await getLeaderboardSnapshot("points")
+        expect(snapshot.entries).toEqual([expect.objectContaining({ value: 180, rank: 1 })])
+      } finally {
+        prisma.pointTransaction.groupBy = originalGroupBy
+      }
+    })
+
+    it("reports failed calculation as an error instead of empty standings", async () => {
+      leaderboardModels.findPointTotalsByUser = async () => {
+        throw new Error("Point totals unavailable")
+      }
+      await expect(getLeaderboardSnapshot("points")).rejects.toThrow("Point totals unavailable")
+    })
+
     it("falls back to in-memory cache and recomputation when Redis throws", async () => {
       // Simulate Redis being completely offline / throwing error
       redis.get = (async () => {
@@ -441,13 +497,23 @@ describe("Leaderboard Module — Unit Tests", () => {
             profile: { name: "Past Champion" },
             stats: { points: 50, currentStreak: 2, totalAttendances: 3 },
           },
+          {
+            id: "u_past_2",
+            username: "past_runner",
+            role: "member",
+            profile: { name: "Past Runner" },
+            stats: { points: 0, totalAttendances: 0 },
+          },
         ] as any
 
       leaderboardModels.findAttendanceCountsByUser = async () =>
         [{ userId: "u_past_1", _count: { _all: 14 } }] as any
       leaderboardModels.countTotalAttendances = async () => 14
       leaderboardModels.findPointTotalsByUser = async () =>
-        [{ userId: "u_past_1", _sum: { amount: 720 } }] as any
+        [
+          { userId: "u_past_1", _sum: { amount: 720 } },
+          { userId: "u_past_2", _sum: { amount: 720 } },
+        ] as any
 
       const snapshot = await getLeaderboardSnapshot("points", "VASSA-2025", true)
       expect(snapshot.archived_periods).toHaveLength(1)
@@ -456,6 +522,7 @@ describe("Leaderboard Module — Unit Tests", () => {
       expect(snapshot.active_period.is_archived).toBe(true)
       expect(snapshot.entries[0].name).toBe("Past Champion")
       expect(snapshot.entries[0].value).toBe(720)
+      expect(snapshot.entries.map(({ rank, group_size }) => [rank, group_size])).toEqual([[1, 2], [1, 2]])
     })
 
     it("stores 60s TTL in Redis and evicts expired in-memory cache after 60s", async () => {

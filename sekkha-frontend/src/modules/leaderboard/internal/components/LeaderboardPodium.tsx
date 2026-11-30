@@ -1,38 +1,23 @@
-import { CrownIcon, Bolt } from "lucide-react"
+import { CrownIcon } from "lucide-react"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import type { LeaderboardEntry } from "../types"
 
-const PODIUM_CONFIG: Record<
-  1 | 2 | 3,
-  {
-    height: string
-    barBg: string
-    border: string
-    avatarStyle: string
-    rankText: string
-  }
-> = {
+const PODIUM_CONFIG = {
   1: {
-    height: "h-20 sm:h-36",
-    barBg: "bg-gradient-to-b from-[#e8b94a] to-[#d49e28]",
-    border: "border-t border-x border-[#c28e20]",
-    avatarStyle: "bg-[#e8b94a] text-[#0a0a0a] ring-3 ring-[#e8b94a]/30 shadow-sm font-black",
-    rankText: "text-[#0a0a0a]/75 font-black",
+    pillar: "h-20 border-clay-ochre bg-clay-ochre sm:h-36",
+    avatar: "bg-clay-ochre text-ink",
   },
   2: {
-    height: "h-14 sm:h-26",
-    barBg: "bg-gradient-to-b from-[#e5e5e5] to-[#d0d0d0]",
-    border: "border-t border-x border-[#bfbfbf]",
-    avatarStyle: "bg-[#e5e5e5] text-[#0a0a0a] ring-2 ring-[#d4d4d4] font-bold",
-    rankText: "text-[#0a0a0a]/70 font-extrabold",
+    pillar: "h-14 border-hairline bg-surface-strong sm:h-26",
+    avatar: "bg-surface-strong text-ink",
   },
   3: {
-    height: "h-10 sm:h-20",
-    barBg: "bg-gradient-to-b from-[#d9a07a] to-[#c2845c]",
-    border: "border-t border-x border-[#a86e49]",
-    avatarStyle: "bg-[#d9a07a] text-white ring-2 ring-[#d9a07a]/40 font-bold",
-    rankText: "text-[#0a0a0a]/70 font-bold",
+    pillar: "h-10 border-hairline bg-clay-peach sm:h-20",
+    avatar: "bg-clay-peach text-ink",
   },
-}
+} as const
+
+const PODIUM_ORDER = [2, 1, 3] as const
 
 export function formatDisplayHandle(
   username?: string | null,
@@ -52,127 +37,123 @@ export function formatDisplayHandle(
   return "Member"
 }
 
-function PodiumColumn({
+function PodiumAvatar({
   entry,
-  position,
-  myId,
+  large,
+  isMe,
+  style,
 }: {
-  entry?: LeaderboardEntry
-  position: 1 | 2 | 3
-  myId?: string
+  entry: LeaderboardEntry
+  large: boolean
+  isMe: boolean
+  style: string
 }) {
-  if (!entry) return null
-  const isFirst = position === 1
-  const isMe = entry.user_id === myId
-  const cfg = PODIUM_CONFIG[position]
-  const displayName = formatDisplayHandle(entry.username, entry.name)
-  const avatarSize = isFirst
-    ? "size-12 sm:size-16 text-sm sm:text-base"
-    : "size-10 sm:size-13 text-xs sm:text-sm"
-
+  const handle = formatDisplayHandle(entry.username, entry.name)
+  const photo = entry.avatar_url || entry.photo_url
   return (
-    <div
-      role="listitem"
-      aria-label={`Rank ${position}, ${displayName}, score ${entry.value.toLocaleString("en-US")}`}
-      className="flex min-w-0 flex-1 flex-col items-center gap-1.5"
-    >
-      {/* Crown for #1; clean aligned height spacer for #2 and #3 to avoid triple rank labels */}
-      <div className="flex h-5 items-center justify-center sm:h-6">
-        {isFirst && (
-          <CrownIcon
-            className="size-5 fill-clay-ochre text-clay-ochre sm:size-6"
-            aria-hidden="true"
-          />
-        )}
-      </div>
-
-      {/* Unclipped Avatar with overlapping YOU badge so username keeps full column width */}
-      <div className="relative flex shrink-0 items-center justify-center">
-        <div
-          className={`flex shrink-0 items-center justify-center rounded-2xl uppercase ${avatarSize} ${
-            isMe
-              ? "bg-ink font-black text-clay-ochre ring-2 ring-clay-ochre shadow-sm"
-              : cfg.avatarStyle
-          }`}
+    <div className="relative shrink-0">
+      <Avatar
+        role="img"
+        aria-label={isMe ? `${handle}, you` : handle}
+        title={handle}
+        className={large ? "size-10 sm:size-14" : "size-7 sm:size-9"}
+      >
+        {photo && <AvatarImage src={photo} alt="" />}
+        <AvatarFallback
+          aria-hidden="true"
+          className={`text-xs font-bold ${isMe ? "bg-ink text-clay-ochre ring-2 ring-clay-ochre" : style}`}
         >
           {entry.initials}
-        </div>
-        {isMe && (
-          <span
-            data-testid="self-you-badge"
-            className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full border border-canvas bg-clay-ochre px-1.5 py-px text-[9px] leading-tight font-extrabold text-ink uppercase shadow-2xs"
-          >
-            You
-          </span>
-        )}
-      </div>
-
-      {/* Handle & Score */}
-      <div className={`w-full min-w-0 px-0.5 text-center ${isMe ? "pt-1" : ""}`}>
-        <p
-          title={displayName}
-          className="truncate text-[11px] font-bold text-ink sm:text-sm"
-        >
-          {displayName}
-        </p>
-        <p className="mt-0.5 flex items-center justify-center gap-0.5 text-[11px] font-extrabold text-ink sm:text-xs">
-          <Bolt
-            className="size-3 shrink-0 text-clay-ochre"
-            aria-hidden="true"
-          />
-          <span className="truncate">
-            {entry.value.toLocaleString("en-US")}
-          </span>
-        </p>
-      </div>
-
-      {/* Clay Podium Pillar (Flush to bottom of podium card) */}
-      <div
-        className={`${cfg.height} flex w-full items-center justify-center rounded-t-xl sm:rounded-t-2xl ${cfg.border} ${cfg.barBg} shadow-xs`}
-      >
+        </AvatarFallback>
+      </Avatar>
+      {isMe && (
         <span
-          className={`text-xl select-none sm:text-3xl ${cfg.rankText}`}
+          aria-hidden="true"
+          data-testid="self-you-badge"
+          className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full border border-canvas bg-clay-ochre px-1 py-px text-[9px] font-extrabold text-ink uppercase"
         >
-          {position}
+          You
         </span>
-      </div>
+      )}
     </div>
   )
 }
 
-export interface LeaderboardPodiumProps {
+export function LeaderboardPodium({
+  podium,
+  myId,
+  metricUnit,
+}: {
   podium: LeaderboardEntry[]
   myId?: string
-}
-
-/**
- * Clean visual Top 3 Podium without redundant rank badges overlapping avatars.
- */
-export function LeaderboardPodium({ podium, myId }: LeaderboardPodiumProps) {
-  if (!podium || podium.length === 0) return null
+  metricUnit: string
+}) {
+  const groups = PODIUM_ORDER.map((rank) => ({
+    rank,
+    entries: podium.filter((entry) => entry.rank === rank),
+  })).filter(({ entries }) => entries.length > 0)
+  if (groups.length === 0) return null
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-hairline bg-surface-soft px-3 pt-4 pb-0 shadow-2xs sm:px-5 sm:pt-5">
-      <div
-        role="list"
+    <section
+      aria-label="Podium"
+      className="rounded-2xl border border-hairline bg-surface-soft px-3 pt-4 sm:px-5 sm:pt-5"
+    >
+      <ul
         aria-label="Top three leaderboard positions"
-        className={`mx-auto flex items-end justify-center gap-2.5 sm:gap-5 ${
-          podium.length === 1
-            ? "max-w-[160px]"
-            : podium.length === 2
-              ? "max-w-xs"
-              : "max-w-md"
-        }`}
+        className={`mx-auto flex items-end justify-center gap-2 sm:gap-5 ${groups.length === 1 ? "max-w-xs" : "max-w-md"}`}
       >
-        {podium.length >= 2 && (
-          <PodiumColumn entry={podium[1]} position={2} myId={myId} />
-        )}
-        <PodiumColumn entry={podium[0]} position={1} myId={myId} />
-        {podium.length >= 3 && (
-          <PodiumColumn entry={podium[2]} position={3} myId={myId} />
-        )}
-      </div>
-    </div>
+        {groups.map(({ rank, entries }) => {
+          const [first] = entries
+          const groupSize = first.group_size ?? entries.length
+          const cfg = PODIUM_CONFIG[rank]
+          return (
+            <li
+              key={rank}
+              aria-label={`Rank ${rank}`}
+              className="flex min-w-0 flex-1 flex-col items-center gap-2 text-center"
+            >
+              {rank === 1 && (
+                <CrownIcon
+                  className="size-5 fill-clay-ochre text-clay-ochre"
+                  aria-hidden="true"
+                />
+              )}
+              <div className="flex w-full flex-wrap justify-center gap-x-1 gap-y-3 pb-1 sm:gap-x-2">
+                {entries.map((entry) => (
+                  <PodiumAvatar
+                    key={entry.user_id}
+                    entry={entry}
+                    large={entries.length === 1}
+                    isMe={entry.user_id === myId}
+                    style={cfg.avatar}
+                  />
+                ))}
+              </div>
+              {groupSize === 1 && (
+                <p className="w-full truncate text-xs font-bold text-ink">
+                  {formatDisplayHandle(first.username, first.name)}
+                </p>
+              )}
+              <p className="text-xs font-bold break-words text-ink">
+                {first.value === 0 && metricUnit === "points"
+                  ? "No points"
+                  : `${first.value.toLocaleString("en-US")} ${metricUnit}`}
+              </p>
+              {entries.length < groupSize && (
+                <p className="text-xs break-words text-text-muted">
+                  Showing {entries.length} of {groupSize}
+                </p>
+              )}
+              <div
+                className={`flex w-full items-center justify-center rounded-t-xl border-x border-t text-lg font-bold text-ink sm:text-2xl ${cfg.pillar}`}
+              >
+                #{rank}
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
   )
 }
-

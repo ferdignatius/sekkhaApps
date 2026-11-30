@@ -24,7 +24,7 @@ export function getCompetitionHint(
     : above.name
       ? formatDisplayHandle(null, above.name)
       : "the rank above"
-  return `${diff.toLocaleString("en-US")} more ${metricUnit} to overtake ${aboveUser}`
+  return `${diff.toLocaleString("en-US")} more ${metricUnit} to tie ${aboveUser}`
 }
 
 function formatLeaderboardRoleLabel(role?: string | null): string {
@@ -48,6 +48,7 @@ function LeaderboardRow({
   allEntries: LeaderboardEntry[]
 }) {
   const hint = isMe ? getCompetitionHint(entry, allEntries, metricUnit) : null
+  const hasNoPoints = entry.value === 0 && metricUnit === "points"
   const displayName = formatDisplayHandle(entry.username, entry.name)
   const roleCaption = formatLeaderboardRoleLabel(entry.role)
 
@@ -106,11 +107,13 @@ function LeaderboardRow({
 
       <div className="shrink-0 text-right">
         <span className="text-xs font-extrabold text-ink sm:text-sm">
-          {entry.value.toLocaleString("en-US")}
+          {hasNoPoints ? "No points" : entry.value.toLocaleString("en-US")}
         </span>
-        <span className="block text-[10px] font-medium text-text-muted capitalize">
-          {metricUnit}
-        </span>
+        {!hasNoPoints && (
+          <span className="block text-[10px] font-medium text-text-muted capitalize">
+            {metricUnit}
+          </span>
+        )}
       </div>
     </li>
   )
@@ -122,12 +125,11 @@ export interface LeaderboardListProps {
   outsideTop10Entry: LeaderboardEntry | null
   myId?: string
   metricUnit: string
-  roleGroupLabel: string
 }
 
 /**
- * Displays strictly Ranks 4–10. When the logged-in user ranks beyond Top 10 (> 10),
- * shows a dotted divider below Rank #10 followed by the user's own highlighted card.
+ * Shows participants after the podium, followed by the highlighted personal row
+ * when the viewer is outside the displayed participants.
  * Roles are shown as subtle muted text so the gold `YOU` badge has zero visual ambiguity.
  */
 export function LeaderboardList({
@@ -136,23 +138,21 @@ export function LeaderboardList({
   outsideTop10Entry,
   myId,
   metricUnit,
-  roleGroupLabel,
 }: LeaderboardListProps) {
-  const cappedRows = (rest || []).slice(0, 7)
-  if (cappedRows.length === 0 && !outsideTop10Entry) return null
+  if (rest.length === 0 && !outsideTop10Entry) return null
 
   return (
     <div className="space-y-3">
-      {cappedRows.length > 0 && (
+      {rest.length > 0 && (
         <>
           <div className="flex items-center justify-between px-1">
             <p className="text-[11px] font-bold tracking-wider text-text-muted uppercase">
-              Rankings: {roleGroupLabel} (4–{Math.min(10, allEntries.length)})
+              Rankings
             </p>
           </div>
 
           <ul role="list" className="space-y-2.5">
-            {cappedRows.map((entry) => (
+            {rest.map((entry) => (
               <LeaderboardRow
                 key={entry.user_id}
                 entry={entry}

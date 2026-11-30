@@ -318,6 +318,8 @@ model PointTransaction {
   description String?
   referenceId String?              @map("reference_id") // e.g. attendanceId or eventId
   createdAt   DateTime             @default(now()) @map("created_at")
+  effectiveAt DateTime?            @map("effective_at")
+  correctedAttendanceId String?   @map("corrected_attendance_id")
 
   user User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   rule PointRule? @relation(fields: [ruleId], references: [id], onDelete: SetNull)
@@ -328,6 +330,20 @@ model PointTransaction {
   @@index([type, createdAt])
   @@index([ruleId])
   @@index([referenceId])
+  @@index([effectiveAt])
+  @@index([correctedAttendanceId])
   @@map("point_transactions")
+}
+
+model ServiceRoleCorrection {
+  eventId     String   @map("event_id")
+  requestId   String   @map("request_id")
+  actorId     String   @map("actor_id")
+  reason      String
+  changes     Json
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@id([eventId, requestId])
+  @@map("service_role_corrections")
 }
 

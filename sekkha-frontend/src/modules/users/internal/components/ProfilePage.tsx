@@ -44,6 +44,7 @@ import { useAuth } from "@/modules/auth"
 import { userApi } from "../api/userApi"
 import type { ActivityHeatmapDto, UserProfileDto } from "../api/userApi"
 import { PointsLedger } from "./PointsLedger"
+import { ServiceRolesCard } from "./ServiceRolesCard"
 import { PersonalProfileSection } from "./PersonalProfileSection"
 import { SecuritySettingsSection } from "./SecuritySettingsSection"
 import { ProfileSettingsView } from "./ProfileSettingsView"
@@ -438,6 +439,7 @@ export function ProfilePage() {
                 </div>
 
                 <div className="lg:col-span-7 xl:col-span-8">
+                  <ServiceRolesCard />
                   <PointsLedger totalPoints={totalPoints} />
                 </div>
               </div>

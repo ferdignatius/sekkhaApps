@@ -244,6 +244,15 @@ export const userControllers = {
     }
   },
 
+  async getServiceRoles(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const data = await userServices.getServiceRoles(req.user!.userId)
+      res.json({ status: "success", code: 200, data })
+    } catch (error) {
+      next(error)
+    }
+  },
+
   async getPointTransactions(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const userId = req.user!.userId

@@ -4,6 +4,7 @@ import {
   screen,
   cleanup,
   waitFor,
+  within,
   fireEvent,
 } from "@testing-library/react"
 import { AuthContext } from "@/modules/auth/internal/context/AuthContext"
@@ -25,7 +26,10 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-function makeEntries(count: number, userIdAtRank?: { id: string; rank: number }) {
+function makeEntries(
+  count: number,
+  userIdAtRank?: { id: string; rank: number }
+) {
   return Array.from({ length: count }).map((_, idx) => {
     const rank = idx + 1
     const isTarget = userIdAtRank?.rank === rank
@@ -81,7 +85,12 @@ describe("LeaderboardPage Top 10, Bottom Self-Rank (>10) & Visual Role/Self Sepa
     const entries = makeEntries(10, { id: "usr_me", rank: 1 })
     const { getSpy } = renderLeaderboard({
       entries,
-      my_rank: { rank: 1, value: 200, initials: "CM", username: "current_member" },
+      my_rank: {
+        rank: 1,
+        value: 200,
+        initials: "CM",
+        username: "current_member",
+      },
       season: {
         id: "s_1",
         name: "Semester 2 · 2026",
@@ -195,7 +204,12 @@ describe("LeaderboardPage Top 10, Bottom Self-Rank (>10) & Visual Role/Self Sepa
       .mockRejectedValueOnce(new Error("Timeout"))
       .mockResolvedValueOnce({
         entries,
-        my_rank: { rank: 6, value: 100, initials: "CM", username: "current_member" },
+        my_rank: {
+          rank: 6,
+          value: 100,
+          initials: "CM",
+          username: "current_member",
+        },
         season: {
           id: "s_1",
           name: "Semester 2 · 2026",
@@ -240,7 +254,9 @@ describe("LeaderboardPage Top 10, Bottom Self-Rank (>10) & Visual Role/Self Sepa
     expect(screen.queryByLabelText("Your ranking quick view")).toBeNull()
     expect(screen.queryByLabelText("Your ranking outside Top 10")).toBeNull()
     expect(screen.getAllByText("@current_member")).toHaveLength(1)
-    expect(screen.getByTestId("self-you-badge").className).toContain("bg-clay-ochre")
+    expect(screen.getByTestId("self-you-badge").className).toContain(
+      "bg-clay-ochre"
+    )
     consoleSpy.mockRestore()
   })
 
@@ -248,7 +264,12 @@ describe("LeaderboardPage Top 10, Bottom Self-Rank (>10) & Visual Role/Self Sepa
     const entries = makeEntries(5, { id: "usr_me", rank: 1 })
     const { getSpy } = renderLeaderboard({
       entries,
-      my_rank: { rank: 1, value: 8, initials: "CM", username: "current_member" },
+      my_rank: {
+        rank: 1,
+        value: 8,
+        initials: "CM",
+        username: "current_member",
+      },
       season: {
         id: "s_1",
         name: "Semester 2 · 2026",
@@ -281,14 +302,20 @@ describe("LeaderboardPage Top 10, Bottom Self-Rank (>10) & Visual Role/Self Sepa
       expect(screen.getByText("@current_member")).toBeTruthy()
     })
 
-    // Season tab is visible
-    expect(screen.getByRole("button", { name: "Semester 2 · 2026" })).toBeTruthy()
+    expect(
+      screen.getByRole("heading", { name: "Semester 2 · 2026" })
+    ).toBeTruthy()
+    expect(screen.getByText(/All Members/)).toBeTruthy()
+    expect(screen.getByRole("button", { name: "Filter" })).toBeTruthy()
+    expect(
+      screen.queryByRole("button", { name: /Refresh leaderboard/i })
+    ).toBeNull()
 
     // Streak tab is completely removed from leaderboard
     expect(screen.queryByRole("tab", { name: /Streak/i })).toBeNull()
 
     // Switch to Attendance metric tab
-    const attendanceTab = screen.getByRole("tab", { name: /Attendance/i })
+    const attendanceTab = screen.getByRole("tab", { name: /Check-ins/i })
     fireEvent.mouseDown(attendanceTab, { button: 0 })
     fireEvent.click(attendanceTab)
 
@@ -313,7 +340,12 @@ describe("LeaderboardPage Top 10, Bottom Self-Rank (>10) & Visual Role/Self Sepa
 
     const activePayload = {
       entries: activeEntries,
-      my_rank: { rank: 2, value: 80, initials: "CM", username: "current_member" },
+      my_rank: {
+        rank: 2,
+        value: 80,
+        initials: "CM",
+        username: "current_member",
+      },
       season: {
         id: "s_1",
         name: "Semester 2 · 2026",
@@ -393,26 +425,51 @@ describe("LeaderboardPage Top 10, Bottom Self-Rank (>10) & Visual Role/Self Sepa
       </AuthContext.Provider>
     )
 
-    const pastBtn = await screen.findByRole("button", { name: /Past Seasons/i })
-    fireEvent.click(pastBtn)
+    const filter = await screen.findByRole("button", { name: "Filter" })
+    fireEvent.click(filter)
+    fireEvent.click(
+      await screen.findByRole("radio", { name: /Vassa Retreat 2025/ })
+    )
+    fireEvent.click(screen.getByRole("checkbox", { name: "Members" }))
+    expect(getSpy).toHaveBeenCalledTimes(1)
 
-    const archivedOption = await screen.findByText("Vassa Retreat 2025")
-    fireEvent.click(archivedOption)
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }))
+    fireEvent.click(filter)
+    expect(
+      (
+        await screen.findByRole<HTMLInputElement>("radio", {
+          name: /Semester 2/,
+        })
+      ).checked
+    ).toBe(true)
+    expect(
+      screen.getByRole<HTMLInputElement>("checkbox", { name: "Members" })
+        .checked
+    ).toBe(true)
+
+    fireEvent.click(screen.getByRole("radio", { name: /Vassa Retreat 2025/ }))
+    fireEvent.click(screen.getByRole("checkbox", { name: "Members" }))
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }))
 
     await waitFor(() => {
       expect(getSpy).toHaveBeenCalledWith(
-        expect.stringContaining("period=season_past_2025"),
+        expect.stringMatching(
+          /roles=aktivis%2Cpengurus.*period=season_past_2025/
+        ),
         expect.anything()
       )
     })
 
     await waitFor(() => {
-      expect(screen.getByText(/Archived Season · Final Standings/i)).toBeTruthy()
+      expect(
+        screen.getByText(/Archived Season · Final Standings/i)
+      ).toBeTruthy()
       expect(screen.getByText("@vassa_champ")).toBeTruthy()
     })
+    expect(getSpy).toHaveBeenCalledTimes(2)
   })
 
-  it("filters many past seasons by year and search query inside the Past Seasons browser", async () => {
+  it("searches archived names and years inside the Filter panel", async () => {
     vi.spyOn(api, "get").mockResolvedValue({
       active_period: {
         id: "sem2_2026",
@@ -510,24 +567,86 @@ describe("LeaderboardPage Top 10, Bottom Self-Rank (>10) & Visual Role/Self Sepa
       </AuthContext.Provider>
     )
 
-    fireEvent.click(await screen.findByRole("button", { name: /Past Seasons/i }))
+    fireEvent.click(await screen.findByRole("button", { name: "Filter" }))
 
     expect(await screen.findByText("Semester 1 · 2026")).toBeTruthy()
     expect(screen.getByText("Vassa Retreat 2025")).toBeTruthy()
     expect(screen.getByText("Annual · 2024")).toBeTruthy()
 
     // Filter by year 2025
-    fireEvent.click(screen.getByRole("button", { name: "2025" }))
+    fireEvent.change(screen.getByRole("searchbox"), {
+      target: { value: "2025" },
+    })
     expect(screen.queryByText("Semester 1 · 2026")).toBeNull()
     expect(screen.getByText("Vassa Retreat 2025")).toBeTruthy()
     expect(screen.queryByText("Annual · 2024")).toBeNull()
 
-    // Reset to All and search "Annual"
-    fireEvent.click(screen.getByRole("button", { name: "All (3)" }))
+    // Search by name
     fireEvent.change(screen.getByLabelText(/Search past seasons/i), {
       target: { value: "Annual" },
     })
     expect(screen.queryByText("Vassa Retreat 2025")).toBeNull()
     expect(screen.getByText("Annual · 2024")).toBeTruthy()
+  })
+
+  it("shows multiple avatars directly in each podium rank", async () => {
+    const entries = makeEntries(10, { id: "usr_me", rank: 4 }).map(
+      (entry, index) => {
+        const rank = index < 3 ? 1 : index < 5 ? 2 : index < 9 ? 3 : 4
+        return { ...entry, rank, value: 250 - 10 * rank }
+      }
+    )
+    renderLeaderboard({
+      entries,
+      my_rank: { rank: 2, value: 230, is_in_top: true },
+    })
+    const podium = within(await screen.findByRole("region", { name: "Podium" }))
+    for (const [rank, count] of [
+      [1, 3],
+      [2, 2],
+      [3, 4],
+    ]) {
+      const pillar = within(
+        podium.getByRole("listitem", { name: `Rank ${rank}` })
+      )
+      expect(pillar.getAllByRole("img")).toHaveLength(count)
+      expect(pillar.getAllByText(`${250 - 10 * rank} points`)).toHaveLength(1)
+    }
+    expect(
+      podium.getByRole("img", { name: "@current_member, you" })
+    ).toBeTruthy()
+    expect(podium.queryByRole("button")).toBeNull()
+    expect(screen.getAllByTestId("self-you-badge")).toHaveLength(1)
+  })
+
+  it("shows all ten capped avatars and the viewer's actual shared rank underneath", async () => {
+    const entries = makeEntries(10).map((entry) => ({
+      ...entry,
+      rank: 1,
+      value: 0,
+      group_size: 11,
+    }))
+    renderLeaderboard({
+      entries,
+      my_rank: { rank: 1, value: 0, is_in_top: false },
+    })
+    const pillar = within(
+      await screen.findByRole("listitem", { name: "Rank 1" })
+    )
+    expect(pillar.getAllByRole("img")).toHaveLength(10)
+    expect(pillar.getByText("Showing 10 of 11")).toBeTruthy()
+    expect(pillar.getByText("No points")).toBeTruthy()
+    const personalRank = within(
+      screen.getByRole("region", { name: "Your ranking outside Top 10" })
+    )
+    expect(personalRank.getByText("No points")).toBeTruthy()
+    expect(personalRank.getByText("#1")).toBeTruthy()
+    expect(screen.getAllByTestId("self-you-badge")).toHaveLength(1)
+  })
+
+  it("omits the personal row when the API excludes the viewer from the group", async () => {
+    renderLeaderboard({ entries: makeEntries(5), my_rank: null })
+    await screen.findByRole("region", { name: "Podium" })
+    expect(screen.queryByTestId("self-you-badge")).toBeNull()
   })
 })

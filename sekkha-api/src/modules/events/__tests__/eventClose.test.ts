@@ -15,6 +15,7 @@ describe("Event Closure Point Distribution & Milestone Bonuses", () => {
 
     ;(prisma as any).$transaction = async (cb: any) => {
       const txMock = {
+        $queryRaw: async () => [],
         event: {
           findUnique: async () => ({
             id: "evt_active_1",
@@ -134,6 +135,7 @@ describe("Event Closure Point Distribution & Milestone Bonuses", () => {
 
     ;(prisma as any).$transaction = async (cb: any) => {
       const txMock = {
+        $queryRaw: async () => [],
         event: {
           findUnique: async () => ({
             id: "evt_short_month",
@@ -248,6 +250,7 @@ describe("Event Start & Late Attendance Policy", () => {
 
     ;(prisma as any).$transaction = async (cb: any) => {
       const txMock = {
+        $queryRaw: async () => [],
         event: {
           findUnique: async () => ({
             id: "evt_late_start",
@@ -460,6 +463,7 @@ describe("Event Start & Late Attendance Policy", () => {
 
     ;(prisma as any).$transaction = async (cb: any) => {
       const txMock = {
+        $queryRaw: async () => [],
         event: {
           findUnique: async () => ({
             id: "evt_expired_active",
@@ -538,6 +542,7 @@ describe("Event Start & Late Attendance Policy", () => {
 
     ;(prisma as any).$transaction = async (cb: any) => {
       const txMock = {
+        $queryRaw: async () => [],
         event: {
           findUnique: async () => ({
             id: "evt_expired_scan",
@@ -598,6 +603,7 @@ describe("Event Lifecycle Guards, Concurrency, Cap Anchoring & Cache Invalidatio
 
     ;(prisma as any).$transaction = async (cb: any) => {
       const txMock = {
+        $queryRaw: async () => [],
         event: {
           findUnique: async () => ({
             id: "evt_closed_immutable",
@@ -634,6 +640,7 @@ describe("Event Lifecycle Guards, Concurrency, Cap Anchoring & Cache Invalidatio
 
     ;(prisma as any).$transaction = async (cb: any) => {
       const txMock = {
+        $queryRaw: async () => [],
         event: {
           findUnique: async () => ({
             id: "evt_race",
@@ -689,6 +696,7 @@ describe("Event Lifecycle Guards, Concurrency, Cap Anchoring & Cache Invalidatio
 
     ;(prisma as any).$transaction = async (cb: any) => {
       const txMock = {
+        $queryRaw: async () => [],
         event: {
           findUnique: async () => ({
             id: "evt_anchor_cap",
@@ -748,8 +756,8 @@ describe("Event Lifecycle Guards, Concurrency, Cap Anchoring & Cache Invalidatio
       await eventServices.updateEventStatus("usr_admin", "admin", "evt_anchor_cap", "closed")
 
       // 2026-01-11 00:00:00 WIB = 2026-01-10T17:00:00.000Z
-      expect(capturedGroupByWhere.createdAt.gte.toISOString()).toBe("2026-01-10T17:00:00.000Z")
-      expect(capturedGroupByWhere.createdAt.lte.toISOString()).toBe("2026-01-11T16:59:59.999Z")
+      expect(capturedGroupByWhere.OR[1].effectiveAt.gte.toISOString()).toBe("2026-01-10T17:00:00.000Z")
+      expect(capturedGroupByWhere.OR[1].effectiveAt.lt.toISOString()).toBe("2026-01-11T17:00:00.000Z")
 
       const attTx = createdPointTxs.find((tx) => tx.type === "attendance")
       expect(attTx.description).toBe("Event Attendance: Sunday Dhamma")
@@ -760,9 +768,6 @@ describe("Event Lifecycle Guards, Concurrency, Cap Anchoring & Cache Invalidatio
 
   it("blocks editing cancelled events and rejects invalid rescheduleDate or inactive badge assignment", async () => {
     const origFindById = eventModels.findEventById
-    const origFindBasic = eventModels.findEventBasic
-    const origFindExistingAtt = eventModels.findExistingAttendance
-    const origFindBadge = eventModels.findBadgeActivityById
     const originalTransaction = prisma.$transaction
 
     try {
@@ -787,18 +792,19 @@ describe("Event Lifecycle Guards, Concurrency, Cap Anchoring & Cache Invalidatio
         eventServices.updateEventStatus("usr_admin", "admin", "evt_sched", "active", "not-a-date")
       ).rejects.toMatchObject({ status: 400, code: "INVALID_DATE_FORMAT" })
 
-      eventModels.findEventBasic = async () => ({ id: "evt_act", status: "active" } as any)
-      eventModels.findExistingAttendance = async () => ({ id: "att_1", isFinalized: false } as any)
-      eventModels.findBadgeActivityById = async () => ({ id: "badge_off", isActive: false, bonusPoints: 30 } as any)
+      ;(prisma as any).$transaction = async (cb: any) =>
+        cb({
+          $queryRaw: async () => [],
+          event: { findUnique: async () => ({ id: "evt_act", status: "active" }) },
+          attendance: { findUnique: async () => ({ id: "att_1", isFinalized: false }) },
+          badgeActivity: { findUnique: async () => ({ id: "badge_off", isActive: false, bonusPoints: 30 }) },
+        })
 
       await expect(
         eventServices.assignBadgeActivity("usr_admin", "evt_act", "usr_1", "badge_off")
       ).rejects.toMatchObject({ status: 400, code: "BADGE_INACTIVE" })
     } finally {
       eventModels.findEventById = origFindById
-      eventModels.findEventBasic = origFindBasic
-      eventModels.findExistingAttendance = origFindExistingAtt
-      eventModels.findBadgeActivityById = origFindBadge
       prisma.$transaction = originalTransaction
     }
   })
@@ -923,6 +929,7 @@ describe("Admin-Only Reset Closed Event to Draft (Scheduled)", () => {
     const origTx = prisma.$transaction
     ;(prisma as any).$transaction = async (cb: any) => {
       const txMock = {
+        $queryRaw: async () => [],
         event: {
           findUnique: async () => ({
             id: "evt_closed_1",
@@ -955,6 +962,7 @@ describe("Admin-Only Reset Closed Event to Draft (Scheduled)", () => {
 
     ;(prisma as any).$transaction = async (cb: any) => {
       const txMock = {
+        $queryRaw: async () => [],
         event: {
           findUnique: async () => ({
             id: "evt_closed_2",
@@ -998,8 +1006,11 @@ describe("Admin-Only Reset Closed Event to Draft (Scheduled)", () => {
         },
         pointTransaction: {
           findMany: async ({ where }: any) => {
-            if (where?.referenceId?.in?.includes("att_1")) {
-              return [{ id: "ptx_att_1", userId: "usr_1", amount: 65, referenceId: "att_1" }]
+            if (where?.OR?.[0].referenceId.in.includes("att_1")) {
+              return [
+                { id: "ptx_att_1", userId: "usr_1", amount: 65, referenceId: "att_1" },
+                { id: "ptx_correction_1", userId: "usr_1", amount: -15, referenceId: "service_role_correction:evt:request" },
+              ]
             }
             if (where?.referenceId?.in?.includes("first_attendance:usr_1")) {
               return [
@@ -1044,9 +1055,9 @@ describe("Admin-Only Reset Closed Event to Draft (Scheduled)", () => {
       expect(res.status).toBe("scheduled")
       expect(res.event_date).toBe(firstStartDate.toISOString())
       expect(updatedAttData).toEqual({ isFinalized: false })
-      expect(deletedTxIds).toEqual(["ptx_att_1", "ptx_first_1"])
+      expect(deletedTxIds).toEqual(["ptx_att_1", "ptx_correction_1", "ptx_first_1"])
       expect(updatedUserStats).toEqual({
-        points: 15,
+        points: 30,
         totalAttendances: 0,
         currentStreak: 0,
         lastActivityAt: null,
@@ -1111,6 +1122,7 @@ describe("Admin-Only Reset Closed Event to Draft (Scheduled)", () => {
 
     ;(prisma as any).$transaction = async (cb: any) => {
       const txMock = {
+        $queryRaw: async () => [],
         event: {
           findUnique: async () => ({
             id: "evt_optional_1",

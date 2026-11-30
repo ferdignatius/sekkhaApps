@@ -46,6 +46,13 @@ eventsRouter.get(
   eventControllers.listAttendances
 )
 
+eventsRouter.patch(
+  "/:id/attendances/service-roles",
+  requireAuth,
+  requireRole("organizer", "admin"),
+  eventControllers.batchServiceRoles
+)
+
 // PATCH & POST /api/events/:id/attendances/:userId/badge-activity — Assign service role to attendee (Organizer & Admin only)
 eventsRouter.patch(
   "/:id/attendances/:userId/badge-activity",

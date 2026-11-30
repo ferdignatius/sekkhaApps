@@ -543,6 +543,7 @@ export function EventsPage() {
                 : undefined,
             lateCount:
               typeof data.late_count === "number" ? data.late_count : undefined,
+            canCorrectServiceRoles: data.can_correct_service_roles === true,
             hasMore: Boolean(data.has_more),
             nextCursor: data.next_cursor ?? null,
           },

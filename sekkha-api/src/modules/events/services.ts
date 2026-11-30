@@ -20,9 +20,18 @@ import {
   evaluatePerfectMonthBonus,
 } from "../../lib/streak"
 
+import {
+  changeServiceRoles,
+  getDailyActivityPoints,
+  getStartOfCurrentWibDayUtc,
+  isInCurrentSemester,
+  lockPointAccounts,
+  lockServiceRoleEvent,
+  remainingActivityPoints,
+} from "./internal/serviceRoles"
+
 const VALID_EVENT_STATUSES = ["scheduled", "active", "closed", "cancel"] as const
 const WIB_OFFSET_MS = 7 * 60 * 60 * 1000
-const DAILY_POINT_CAP = 150
 
 async function invalidateEventMutationCaches(): Promise<void> {
   await Promise.all([
@@ -55,14 +64,6 @@ async function closeExpiredEventSafely(eventId: string): Promise<void> {
 
 function toWibDateKey(date: Date): string {
   return new Date(date.getTime() + WIB_OFFSET_MS).toISOString().slice(0, 10)
-}
-
-function getStartOfCurrentWibDayUtc(now = new Date()): Date {
-  const wibNow = new Date(now.getTime() + WIB_OFFSET_MS)
-  return new Date(
-    Date.UTC(wibNow.getUTCFullYear(), wibNow.getUTCMonth(), wibNow.getUTCDate(), 0, 0, 0, 0) -
-      WIB_OFFSET_MS
-  )
 }
 
 function isActiveEventExpired(
@@ -769,6 +770,16 @@ export const eventServices = {
         }
       }
 
+      if (wasResetFromClosed && typeof tx.event.updateMany === "function") {
+        const claim = await tx.event.updateMany({
+          where: { id, status: "closed" },
+          data: { status: "scheduled" },
+        })
+        if (claim.count === 0) {
+          throw new AppError("This event has already changed. Reload and try again.", 409, "INVALID_STATUS_TRANSITION")
+        }
+      }
+
       const updated = await tx.event.update({
         where: { id },
         data: {
@@ -809,25 +820,8 @@ export const eventServices = {
             const firstAttendanceRule = ruleByCode.get("first_attendance_bonus")
             const streakMonthlyRule = ruleByCode.get("streak_monthly_bonus")
 
-            // Enforce 150-point daily cap (pointRules.md)
-            const nowDate = new Date()
-            const startOfToday = getStartOfCurrentWibDayUtc(
-              currentEvent.eventDate ? new Date(currentEvent.eventDate) : nowDate
-            )
-            const endOfToday = new Date(startOfToday.getTime() + 24 * 60 * 60 * 1000 - 1)
-
-            const todayPointSums = await tx.pointTransaction.groupBy({
-              by: ["userId"],
-              where: {
-                userId: { in: attendeeUserIds },
-                createdAt: { gte: startOfToday, lte: endOfToday },
-                amount: { gt: 0 },
-              },
-              _sum: { amount: true },
-            })
-            const earnedTodayByUser = new Map<string, number>(
-              todayPointSums.map((row) => [row.userId, row._sum.amount ?? 0])
-            )
+            await lockPointAccounts(tx, attendeeUserIds)
+            const earnedTodayByUser = await getDailyActivityPoints(tx, attendeeUserIds, currentEvent.eventDate)
 
             // Fetch user claim & attendance stats BEFORE incrementing for first_attendance_bonus check
             const attendeeUsers = await tx.user.findMany({
@@ -932,7 +926,7 @@ export const eventServices = {
             for (const att of pendingAttendees) {
               const rawAmount = att.pointsEarned + (att.badgeBonusPoints ?? 0)
               const alreadyEarnedToday = earnedTodayByUser.get(att.userId) ?? 0
-              const remainingDailyCap = Math.max(0, DAILY_POINT_CAP - alreadyEarnedToday)
+              const remainingDailyCap = remainingActivityPoints(alreadyEarnedToday)
               const clampedAmount = Math.min(rawAmount, remainingDailyCap)
               earnedTodayByUser.set(att.userId, alreadyEarnedToday + clampedAmount)
 
@@ -1087,6 +1081,7 @@ export const eventServices = {
 
           const attendeeIds = attendees.map((a) => a.id)
           const attendeeUserIds = Array.from(new Set(attendees.map((a) => a.userId)))
+          await lockPointAccounts(tx, attendeeUserIds)
           const eventDt = new Date(currentEvent.eventDate)
           const currentMonthKey = toMonthKey(eventDt)
 
@@ -1094,7 +1089,7 @@ export const eventServices = {
 
           const [attendanceTxs, remainingFinalized] = await Promise.all([
             tx.pointTransaction.findMany({
-              where: { referenceId: { in: attendeeIds } },
+              where: { OR: [{ referenceId: { in: attendeeIds } }, { correctedAttendanceId: { in: attendeeIds } }] },
               select: { id: true, userId: true, amount: true, referenceId: true },
             }),
             tx.attendance.findMany({
@@ -1221,6 +1216,8 @@ export const eventServices = {
         invalidatePattern("leaderboard:*"),
       ])
     }
+
+    if (wasResetFromClosed) eventbus.publish(DomainEvents.EVENT_POINTS_CHANGED, { eventId: id })
 
     auditLogger.log({
       actorId,
@@ -1361,60 +1358,58 @@ export const eventServices = {
     }
   },
 
+  async batchServiceRoles(...args: Parameters<typeof changeServiceRoles>) {
+    const rows = await changeServiceRoles(...args)
+    const [, , eventId, , correction] = args
+    if (correction && "preview" in correction) return rows
+    await invalidateAttendanceMutationCaches()
+    if (correction) {
+      eventbus.publish(DomainEvents.EVENT_POINTS_CHANGED, { eventId })
+      await Promise.all([
+        invalidatePattern("leaderboard:*"),
+        ...rows.map((row) => invalidate(CacheKeys.userProfile(row.user_id))),
+      ])
+    }
+    return rows
+  },
+
   async assignBadgeActivity(
     actorId: string,
     eventId: string,
     userId: string,
     badgeActivityId?: string | null
   ) {
-    const [event, existing] = await Promise.all([
-      eventModels.findEventBasic(eventId),
-      eventModels.findExistingAttendance(eventId, userId),
-    ])
-    if (!event) {
-      throw new AppError("Event not found.", 404, "EVENT_NOT_FOUND")
-    }
-    if (!existing) {
-      throw new AppError("Attendance record not found.", 404, "ATTENDANCE_NOT_FOUND")
-    }
+    const updated = await prisma.$transaction(async (tx) => {
+      const event = await lockServiceRoleEvent(tx, eventId)
+      const attendance = await tx.attendance.findUnique({ where: { userId_eventId: { eventId, userId } } })
+      if (!attendance) throw new AppError("Attendance record not found.", 404, "ATTENDANCE_NOT_FOUND")
+      if (attendance.isFinalized || event.status === "closed") {
+        throw new AppError("Cannot modify badge activity on a closed event.", 400, "ATTENDANCE_ALREADY_FINALIZED")
+      }
 
-    if (existing.isFinalized || event.status === "closed") {
-      throw new AppError(
-        "Cannot modify badge activity on a closed event.",
-        400,
-        "ATTENDANCE_ALREADY_FINALIZED"
-      )
-    }
-
-    let badgeBonusPoints = 0
-    let badgeActivity = null
-    if (badgeActivityId) {
-      badgeActivity = await eventModels.findBadgeActivityById(badgeActivityId)
-      if (!badgeActivity) {
+      const badge = badgeActivityId
+        ? await tx.badgeActivity.findUnique({ where: { id: badgeActivityId } })
+        : null
+      if (badgeActivityId && !badge) {
         throw new AppError("Badge activity not found.", 404, "BADGE_ACTIVITY_NOT_FOUND")
       }
-      if (badgeActivity.isActive === false) {
-        throw new AppError("Badge activity is inactive.", 400, "BADGE_INACTIVE")
-      }
-      badgeBonusPoints = badgeActivity.bonusPoints
-    }
-
-    const updated = await eventModels.updateAttendance(existing.id, {
-      badgeActivityId: badgeActivityId || null,
-      badgeBonusPoints,
+      if (badge?.isActive === false) throw new AppError("Badge activity is inactive.", 400, "BADGE_INACTIVE")
+      return tx.attendance.update({
+        where: { id: attendance.id },
+        data: { badgeActivityId: badge?.id ?? null, badgeBonusPoints: badge?.bonusPoints ?? 0 },
+        include: { badgeActivity: true },
+      })
     })
 
     await invalidateAttendanceMutationCaches()
-
     auditLogger.log({
       actorId,
       actorRole: "attendance_operator",
       action: "EVENT_UPDATED",
-      targetId: existing.id,
+      targetId: updated.id,
       status: "SUCCESS",
-      details: { subAction: "BADGE_ACTIVITY_ASSIGNED", eventId, userId, badgeActivityId, badgeBonusPoints },
+      details: { subAction: "BADGE_ACTIVITY_ASSIGNED", eventId, userId, badgeActivityId, badgeBonusPoints: updated.badgeBonusPoints },
     })
-
     return {
       attendance_id: updated.id,
       user_id: updated.userId,
@@ -1507,6 +1502,7 @@ export const eventServices = {
       method?: string
       search?: string
       paginated?: boolean
+      callerRole?: string
     }
   ) {
     const safePage = Math.max(1, page)
@@ -1644,6 +1640,7 @@ export const eventServices = {
       manual_count: manualCount,
       late_count: lateCount,
       is_finalized: event.status === "closed",
+      can_correct_service_roles: options?.callerRole === "admin" && event.status === "closed" && isInCurrentSemester(new Date(event.eventDate)),
       has_more: hasMore,
       next_cursor: nextCursor,
       attendances: pageRows.map((a) => ({

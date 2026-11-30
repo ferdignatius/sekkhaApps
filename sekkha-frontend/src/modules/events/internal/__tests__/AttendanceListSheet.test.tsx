@@ -14,6 +14,79 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+it("saves different roles together for a 37-attendee event after searching and filtering", async () => {
+  HTMLElement.prototype.scrollIntoView ??= vi.fn()
+  const records = Array.from({ length: 37 }, (_, index) => ({
+    user_id: `user-${index}`,
+    user_number: String(2026110100 + index),
+    name: index === 0 ? "Ari" : index === 36 ? "Budi" : `Member ${index}`,
+    method: index === 36 ? "manual" as const : "qr" as const,
+    scanned_at: "2026-11-11T09:00:00Z",
+    points_earned: 50,
+    is_late: false,
+  }))
+  vi.spyOn(api, "get").mockResolvedValue({
+    items: [
+      { id: "music", label: "Musician" },
+      { id: "usher", label: "Usher" },
+    ],
+    has_more: false,
+    total: 2,
+  })
+  const patch = vi.spyOn(api, "patch").mockResolvedValue([])
+  render(<AttendanceListSheet eventId="event" role="organizer" isActive records={records} />)
+  fireEvent.click(screen.getByRole("button", { name: "Edit Service Roles" }))
+  await waitFor(() => expect(api.get).toHaveBeenCalled())
+
+  const ari = screen.getByRole("combobox", { name: "Service role for Ari" })
+  fireEvent.keyDown(ari, { key: "Enter" })
+  fireEvent.click(await screen.findByRole("option", { name: "Musician" }))
+  fireEvent.click(screen.getByRole("button", { name: "Manual · 1" }))
+  fireEvent.change(screen.getByPlaceholderText("Search by member name or ID..."), {
+    target: { value: records[36].user_number },
+  })
+  fireEvent.keyDown(screen.getByRole("combobox", { name: "Service role for Budi" }), { key: "Enter" })
+  fireEvent.click(await screen.findByRole("option", { name: "Usher" }))
+  expect(screen.getByText("2 pending changes")).toBeTruthy()
+  fireEvent.click(screen.getByRole("button", { name: "Save service roles" }))
+  await waitFor(() => expect(patch).toHaveBeenCalledExactlyOnceWith("/events/event/attendances/service-roles", {
+    changes: [
+      { user_id: "user-0", previous_badge_activity_id: null, badge_activity_id: "music" },
+      { user_id: "user-36", previous_badge_activity_id: null, badge_activity_id: "usher" },
+    ],
+  }))
+})
+
+it("requires an admin reason and confirms the previewed point delta", async () => {
+  HTMLElement.prototype.scrollIntoView ??= vi.fn()
+  vi.spyOn(api, "get").mockResolvedValue({ items: [{ id: "music", label: "Musician" }], total: 1 })
+  const patch = vi.spyOn(api, "patch").mockResolvedValue([
+    { user_id: "ari", badge_activity_id: "music", badge_activity: "Musician", badge_bonus_points: 30, point_delta: 5 },
+  ])
+  render(
+    <AttendanceListSheet
+      eventId="event"
+      role="admin"
+      isClosed
+      attendanceMeta={{ canCorrectServiceRoles: true }}
+      records={[{ user_id: "ari", name: "Ari", method: "qr", scanned_at: "2026-11-11T09:00:00Z", is_finalized: true }]}
+    />
+  )
+  fireEvent.click(screen.getByRole("button", { name: "Correct Service Roles" }))
+  fireEvent.keyDown(screen.getByRole("combobox", { name: "Service role for Ari" }), { key: "Enter" })
+  fireEvent.click(await screen.findByRole("option", { name: "Musician" }))
+  const review = screen.getByRole<HTMLButtonElement>("button", { name: "Review point changes" })
+  expect(review.disabled).toBe(true)
+  fireEvent.change(screen.getByLabelText("Correction reason"), { target: { value: "Missing service role" } })
+  fireEvent.click(review)
+  expect(await screen.findByText("+5 pts")).toBeTruthy()
+  expect(patch.mock.calls[0][1]).toMatchObject({ correction: { reason: "Missing service role", preview: true } })
+  fireEvent.click(screen.getByRole("button", { name: "Confirm corrections" }))
+  await waitFor(() => expect(patch.mock.calls[1][1]).toMatchObject({
+    correction: { reason: "Missing service role", request_id: expect.any(String), expected_deltas: [5] },
+  }))
+})
+
 describe("AttendanceListSheet Service Role Picker — Initial 5 + Infinite Scroll", () => {
   it("loads initial 5 active badge activities and fetches page 2 when scrolled", async () => {
     const getSpy = vi.spyOn(api, "get").mockImplementation((url: string) => {

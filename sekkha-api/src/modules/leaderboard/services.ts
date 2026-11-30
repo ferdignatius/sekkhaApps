@@ -1,6 +1,8 @@
+import { activeSeasonPeriods, type LeaderboardPeriod } from "../../lib/seasonPeriods"
 import { leaderboardModels } from "./models"
 import { redis } from "../../lib/redis"
 import { CacheKeys } from "../../lib/cache"
+import { AppError } from "../../lib/AppError"
 
 export interface LeaderboardUserEntry {
   user_id: string
@@ -8,6 +10,7 @@ export interface LeaderboardUserEntry {
   name: string
   initials: string
   rank: number
+  group_size?: number
   value: number
   attendances_count: number
   avatar_url?: string | null
@@ -25,20 +28,7 @@ export interface SeasonInfo {
   description?: string | null
 }
 
-export interface LeaderboardPeriod {
-  id: string
-  key: "custom" | "semester" | "annual"
-  name: string
-  code?: string | null
-  start_date: string
-  end_date: string
-  days_left: number
-  target_attendance: number
-  is_active: boolean
-  is_custom: boolean
-  is_archived?: boolean
-  description?: string | null
-}
+export type { LeaderboardPeriod } from "../../lib/seasonPeriods"
 
 export interface LeaderboardSnapshot {
   entries: LeaderboardUserEntry[]
@@ -52,6 +42,23 @@ export interface LeaderboardSnapshot {
 
 const METRICS = ["points", "attendance"] as const
 export type MetricType = (typeof METRICS)[number]
+
+const usernameOrder = new Intl.Collator("en", { sensitivity: "base" })
+
+function rankLeaderboardEntries(entries: LeaderboardUserEntry[]) {
+  const sorted = [...entries].sort((a, b) =>
+    b.value - a.value ||
+    usernameOrder.compare(a.username.replace(/^@/, ""), b.username.replace(/^@/, "")) ||
+    a.user_id.localeCompare(b.user_id)
+  )
+  const groupSizes = new Map<number, number>()
+  for (const { value } of sorted) groupSizes.set(value, (groupSizes.get(value) ?? 0) + 1)
+  let rank = 0
+  return sorted.map((entry, index) => {
+    if (index === 0 || entry.value !== sorted[index - 1].value) rank++
+    return { ...entry, rank, group_size: groupSizes.get(entry.value)! }
+  })
+}
 
 function leaderboardCacheKey(metric: MetricType, periodKey: string, identifier: string) {
   return CacheKeys.leaderboard(metric, `${periodKey}:${identifier}`)
@@ -68,86 +75,18 @@ export async function resolveLeaderboardPeriods(now = new Date()): Promise<{
   archivedPeriods: LeaderboardPeriod[]
   activeCustom: any | null
 }> {
-  const year = now.getFullYear()
-  const month = now.getMonth() // 0-indexed: 0-5 = Sem 1, 6-11 = Sem 2
-  const sem = month < 6 ? 1 : 2
-
-  const semStart = new Date(year, sem === 1 ? 0 : 6, 1, 0, 0, 0, 0)
-  const semEnd = new Date(year, sem === 1 ? 5 : 11, sem === 1 ? 30 : 31, 23, 59, 59, 999)
-  const semDaysLeft = Math.max(0, Math.ceil((semEnd.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)))
-
-  const annualStart = new Date(year, 0, 1, 0, 0, 0, 0)
-  const annualEnd = new Date(year, 11, 31, 23, 59, 59, 999)
-  const annualDaysLeft = Math.max(0, Math.ceil((annualEnd.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)))
-
-  // Check for an active custom season in database
-  const activeCustom = await leaderboardModels.findActiveSeason()
-  const isCustomOngoing = activeCustom ? activeCustom.endDate >= now : false
-  const isCustomReal =
-    activeCustom &&
-    isCustomOngoing &&
-    !activeCustom.code?.startsWith(`S${year}-SEM`) &&
-    !activeCustom.code?.startsWith(`S${year}-ANNUAL`)
-
-  const periods: LeaderboardPeriod[] = []
-
-  if (activeCustom && isCustomReal) {
-    const customDaysLeft = Math.max(
-      0,
-      Math.ceil((activeCustom.endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
-    )
-    periods.push({
-      id: activeCustom.id,
-      key: "custom",
-      name: activeCustom.name,
-      code: activeCustom.code,
-      start_date: activeCustom.startDate.toISOString(),
-      end_date: activeCustom.endDate.toISOString(),
-      days_left: customDaysLeft,
-      target_attendance: activeCustom.targetAttendance,
-      is_active: true,
-      is_custom: true,
-      description: activeCustom.description,
-    })
-  } else if (activeCustom && !isCustomOngoing && activeCustom.isActive) {
-    // If the active custom season has expired (endDate < now), gracefully deactivate it
+  const configured = await leaderboardModels.findActiveSeason()
+  const { periods, activeCustom } = activeSeasonPeriods(now, configured)
+  if (configured?.isActive && configured.endDate < now) {
     void leaderboardModels.deactivateAllSeasons().catch(() => {})
   }
-
-  periods.push({
-    id: `sem-${year}-${sem}`,
-    key: "semester",
-    name: `Semester ${sem} · ${year}`,
-    code: `S${year}-SEM${sem}`,
-    start_date: semStart.toISOString(),
-    end_date: semEnd.toISOString(),
-    days_left: semDaysLeft,
-    target_attendance: 500,
-    is_active: periods.length === 0,
-    is_custom: false,
-    description: `Auto-active semester period (${sem === 1 ? "1 Jan - 30 Jun" : "1 Jul - 31 Dec"})`,
-  })
-
-  periods.push({
-    id: `annual-${year}`,
-    key: "annual",
-    name: `Annual · ${year}`,
-    code: `S${year}-ANNUAL`,
-    start_date: annualStart.toISOString(),
-    end_date: annualEnd.toISOString(),
-    days_left: annualDaysLeft,
-    target_attendance: 1000,
-    is_active: false,
-    is_custom: false,
-    description: `Auto-active full year evaluation period (${year})`,
-  })
 
   // Resolve past / archived seasons from DB so users can inspect historical standings
   const rawPastSeasons = await (leaderboardModels.findPastSeasons?.(now).catch(() => []) ?? Promise.resolve([]))
   const activePeriodCodes = new Set(periods.map((p) => p.code).filter(Boolean) as string[])
   const archivedPeriods: LeaderboardPeriod[] = rawPastSeasons
     .filter((s) => {
-      if (isCustomReal && activeCustom && s.id === activeCustom.id) return false
+      if (s.id === activeCustom?.id) return false
       if (s.endDate >= now && s.code && activePeriodCodes.has(s.code)) return false
       return true
     })
@@ -173,7 +112,7 @@ export async function resolveLeaderboardPeriods(now = new Date()): Promise<{
       }
     })
 
-  return { periods, archivedPeriods, activeCustom: isCustomReal ? activeCustom : null }
+  return { periods, archivedPeriods, activeCustom }
 }
 
 export async function resolveActiveSeason(now = new Date()) {
@@ -290,12 +229,9 @@ async function computeAndCacheLeaderboardInternal(periodTarget?: LeaderboardPeri
       description: activePeriod.description,
     }
 
-    const streakByUser = new Map(users.map((u) => [u.id, u.stats?.currentStreak ?? 0]))
-
     for (const metric of METRICS) {
       const isAllTimeFallback = (activePeriod.key as string) === "all_time"
-      const list: LeaderboardUserEntry[] = users
-        .map((u) => {
+      const list = rankLeaderboardEntries(users.map((u) => {
           const safeUsername =
             u.username ||
             u.profile?.name?.split(" ")[0]?.toLowerCase() ||
@@ -330,19 +266,6 @@ async function computeAndCacheLeaderboardInternal(periodTarget?: LeaderboardPeri
             avatar_url: null,
             role: u.role || "member",
           }
-        })
-        .sort((a, b) => {
-          if (b.value !== a.value) return b.value - a.value
-          const streakDiff = (streakByUser.get(b.user_id) ?? 0) - (streakByUser.get(a.user_id) ?? 0)
-          if (streakDiff !== 0) return streakDiff
-          if (b.attendances_count !== a.attendances_count) {
-            return b.attendances_count - a.attendances_count
-          }
-          return a.user_id.localeCompare(b.user_id)
-        })
-        .map((entry, idx) => ({
-          ...entry,
-          rank: idx + 1,
         }))
 
       const communityTotal =
@@ -450,8 +373,10 @@ export async function getLeaderboardSnapshot(
   // Cold start or stale cache fallback: compute and cache now
   try {
     await computeAndCacheLeaderboard(targetPeriod)
-  } catch {
-    // Graceful error recovery
+  } catch (error) {
+    const cachedMem = getValidMemorySnapshot(cacheKey)
+    if (!cachedMem) throw error
+    return attachArchivedMetadata(cachedMem, periods, archivedPeriods, targetPeriod)
   }
 
   try {
@@ -469,30 +394,7 @@ export async function getLeaderboardSnapshot(
     return attachArchivedMetadata(cachedMem, periods, archivedPeriods, targetPeriod)
   }
 
-  // In-memory minimal fallback if DB / Redis is empty or down
-  return attachArchivedMetadata(
-    {
-      entries: [],
-      community_total: 0,
-      season: {
-        id: targetPeriod.id,
-        name: targetPeriod.name,
-        code: targetPeriod.code,
-        start_date: targetPeriod.start_date,
-        end_date: targetPeriod.end_date,
-        days_left: targetPeriod.days_left,
-        target_attendance: targetPeriod.target_attendance,
-        description: targetPeriod.description,
-      },
-      available_periods: periods,
-      archived_periods: archivedPeriods,
-      active_period: targetPeriod,
-      calculated_at: new Date().toISOString(),
-    },
-    periods,
-    archivedPeriods,
-    targetPeriod
-  )
+  throw new AppError("Leaderboard unavailable.", 503, "LEADERBOARD_UNAVAILABLE")
 }
 
 export function normalizeLeaderboardRole(role: string): string {
@@ -517,43 +419,26 @@ export function filterAndRankLeaderboardEntries(
       .filter(Boolean)
   )
 
-  const scopedEntries = (entries || [])
-    .filter((entry) => {
-      if (requestedRoles.size === 0 || requestedRoles.has("all")) return true
-      const entryRole = normalizeLeaderboardRole(entry.role || "member")
-      if (requestedRoles.has(entryRole)) return true
-      if (requestedRoles.has("organizer") && entryRole === "admin") return true
-      return false
-    })
-    .map((entry, index) => ({
-      ...entry,
-      rank: index + 1,
-    }))
+  const scopedEntries = rankLeaderboardEntries((entries || []).filter((entry) => {
+    if (requestedRoles.size === 0 || requestedRoles.has("all")) return true
+    const entryRole = normalizeLeaderboardRole(entry.role || "member")
+    return requestedRoles.has(entryRole) || (requestedRoles.has("organizer") && entryRole === "admin")
+  }))
 
   const visibleEntries = scopedEntries.slice(0, limit)
-  const myIdx = userId ? scopedEntries.findIndex((e) => e.user_id === userId) : -1
-  const myRank =
-    myIdx >= 0
-      ? {
-          rank: scopedEntries[myIdx].rank ?? myIdx + 1,
-          value: scopedEntries[myIdx].value ?? 0,
-          is_in_top: myIdx >= 0 && myIdx < limit,
-          username: scopedEntries[myIdx].username,
-          name: scopedEntries[myIdx].name,
-          initials: scopedEntries[myIdx].initials,
-          role: scopedEntries[myIdx].role,
-        }
-      : userId
-        ? {
-            rank: scopedEntries.length + 1,
-            value: 0,
-            is_in_top: false,
-            username: "you",
-            name: "You",
-            initials: "YO",
-            role: "member",
-          }
-        : null
+  const myIndex = userId ? scopedEntries.findIndex((entry) => entry.user_id === userId) : -1
+  const myEntry = scopedEntries[myIndex]
+  const myRank = myEntry
+    ? {
+        rank: myEntry.rank,
+        value: myEntry.value,
+        is_in_top: myIndex < limit,
+        username: myEntry.username,
+        name: myEntry.name,
+        initials: myEntry.initials,
+        role: myEntry.role,
+      }
+    : null
 
   return {
     visibleEntries,

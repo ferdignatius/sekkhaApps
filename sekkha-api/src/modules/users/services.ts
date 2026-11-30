@@ -377,25 +377,33 @@ export const userServices = {
 
   async getServiceRoles(userId: string, now = new Date()) {
     const { periods: [semester, annual] } = activeSeasonPeriods(now, null)
-    const attendances = await prisma.attendance.findMany({
-      where: {
-        userId,
-        isFinalized: true,
-        badgeActivityId: { not: null },
-        event: {
-          status: "closed",
-          eventDate: { gte: new Date(annual.start_date), lte: new Date(annual.end_date) },
+    const [activeBadges, attendances] = await Promise.all([
+      prisma.badgeActivity.findMany({
+        where: { isActive: true },
+        select: { id: true, label: true },
+      }),
+      prisma.attendance.findMany({
+        where: {
+          userId,
+          isFinalized: true,
+          badgeActivityId: { not: null },
+          event: {
+            status: "closed",
+            eventDate: { gte: new Date(annual.start_date), lte: new Date(annual.end_date) },
+          },
         },
-      },
-      select: {
-        event: { select: { eventDate: true } },
-        badgeActivity: { select: { id: true, label: true } },
-      },
-    })
+        select: {
+          event: { select: { eventDate: true } },
+          badgeActivity: { select: { id: true, label: true } },
+        },
+      }),
+    ])
     return [annual, semester].map(({ id, key, name, start_date, end_date }) => {
       const start = new Date(start_date)
       const end = new Date(end_date)
-      const counts = new Map<string, { id: string; label: string; count: number }>()
+      const counts = new Map<string, { id: string; label: string; count: number }>(
+        activeBadges.map((badge) => [badge.id, { ...badge, count: 0 }])
+      )
       for (const { event, badgeActivity } of attendances) {
         if (!badgeActivity || event.eventDate < start || event.eventDate > end) continue
         const current = counts.get(badgeActivity.id)

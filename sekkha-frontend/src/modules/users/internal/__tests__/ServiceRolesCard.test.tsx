@@ -1,8 +1,8 @@
 import {
   cleanup,
-  fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from "@testing-library/react"
 import { afterEach, expect, it, vi } from "vitest"
@@ -34,7 +34,7 @@ function mockPeriods(
   ])
 }
 
-it("draws the same five annual axes for both series and ranks each active period independently", async () => {
+it("draws the same five annual axes for both series with legend only and no ranking list", async () => {
   HTMLElement.prototype.scrollIntoView ??= vi.fn()
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
     x: 0,
@@ -60,14 +60,20 @@ it("draws the same five annual axes for both series and ranks each active period
     { ...annual[0], count: 2 },
   ])
   const { container } = render(<ServiceRolesCard />)
-  const select = await screen.findByRole("combobox", { name: "Ranking period" })
-  expect(select.textContent).toContain("This Year")
-  expect(screen.getByText("This Year includes This Semester")).toBeTruthy()
-  const polygons = container.querySelectorAll(".recharts-radar-polygon")
-  expect(polygons).toHaveLength(2)
-  expect(polygons[0].querySelector("path")?.getAttribute("d")).not.toBe(
-    polygons[1].querySelector("path")?.getAttribute("d")
-  )
+  expect(await screen.findByText("This Year")).toBeTruthy()
+  expect(screen.getByText("This Semester")).toBeTruthy()
+  expect(screen.queryByRole("combobox")).toBeNull()
+  expect(
+    screen.queryByRole("list", { name: "Service role rankings" })
+  ).toBeNull()
+
+  await waitFor(() => {
+    const polygons = container.querySelectorAll(".recharts-radar-polygon")
+    expect(polygons).toHaveLength(2)
+    expect(polygons[0].querySelector("path")?.getAttribute("d")).not.toBe(
+      polygons[1].querySelector("path")?.getAttribute("d")
+    )
+  })
   const ticks = container.querySelectorAll(
     ".recharts-polar-angle-axis-tick-value"
   )
@@ -78,19 +84,6 @@ it("draws the same five annual axes for both series and ranks each active period
     "Audio Ope…",
     "MC",
   ])
-  const ranking = () =>
-    within(screen.getByRole("list", { name: "Service role rankings" }))
-  expect(ranking().getAllByRole("listitem")).toHaveLength(3)
-  fireEvent.click(screen.getByRole("button", { name: "View all" }))
-  expect(ranking().getAllByRole("listitem")).toHaveLength(6)
-  fireEvent.keyDown(select, { key: "Enter" })
-  fireEvent.click(await screen.findByRole("option", { name: "This Semester" }))
-  expect(
-    ranking()
-      .getAllByRole("listitem")
-      .map((row) => row.textContent)
-  ).toEqual(["Setup4×", "Instrumentalist2×"])
-  expect(container.querySelectorAll(".recharts-radar-polygon")).toHaveLength(2)
 })
 
 it.each([1, 2])("shows a compact comparison for %i role(s)", async (count) => {

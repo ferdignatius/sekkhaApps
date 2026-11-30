@@ -4,6 +4,12 @@ All notable changes to Sekkha Apps. Semver (`MAJOR.MINOR.PATCH`); newest on top.
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-11-30
+
+### Changed
+- **iOS-Style Month Swipe Calendar (`EventCalendar`)**: Added a 3-panel horizontal swipe pager (`Prev | Current | Next`) with `overflow-hidden` clipping, live drag peeking, smooth slide transitions (`prefers-reduced-motion` aware), and desktop-only (`sm:flex`) prev/next month buttons.
+- **Leaderboard Top 10 Ranks & Podium `AvatarGroup` (`LeaderboardPage`, `LeaderboardPodium`)**: Raised fetch limit to `50` and capped display at `MAX_DISPLAY_RANK = 10` so Rank `#4`–`#10` stay visible even with large ties on the podium, and grouped tied podium avatars into `AvatarGroup` (max 3 avatars prioritizing `YOU`) + `AvatarGroupCount` (`+N`).
+
 ## [1.4.1] - 2026-11-30
 
 ### Fixed

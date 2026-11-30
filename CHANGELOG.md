@@ -4,6 +4,18 @@ All notable changes to Sekkha Apps. Semver (`MAJOR.MINOR.PATCH`); newest on top.
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-11-30
+
+### Added
+- **WebAuthn / Passkey Biometric Authentication**: Added Face ID / Touch ID / Fingerprint sign-in and enrollment (`PasskeyCredential` Prisma migration, Redis single-use challenge store, `@simplewebauthn/server` & `@simplewebauthn/browser`, `LoginPage` Passkey button + conditional autofill, post-login enrollment prompt, `ProfileSettingsView` device management, and PRD `passkey-biometric-auth.md`).
+- **Badge-First Service Role Assignment Sheet (`ServiceRoleAssignmentSheet`)**: Added responsive Drawer/Dialog sheet allowing organizers and admins to assign multiple attendees per service role badge while enforcing 1 role per attendee per event, plus nested `z-[120]` stacking and post-close service role corrections (`corrected_attendance_id`).
+- **PWA App Identity & Link Handling (`manifest.json`, `__root.tsx`)**: Updated default PWA name to `Sekkha Apps` and added `launch_handler` (`navigate-existing`) + `handle_links: "preferred"`.
+
+### Changed
+- **Service Roles Radar Chart (`ServiceRolesCard` & `getServiceRoles`)**: Included all active `BadgeActivity` types (`count: 0` if unused) so the 2-series Radar Chart (`This Year` in Clay Ochre vs `This Semester` in Clay Teal) renders by default, normalized to `0–100%` scale with raw `N×` counts shown in tooltips and legend-only layout.
+- **Leaderboard Page & Filter Drawer (`LeaderboardPage`, `LeaderboardHeader`, `CommunityGoalWidget`)**: Moved `Filter` trigger to `PageBreadcrumb` `actions`, replaced mobile `Dialog` with responsive `Drawer` (including drag handle in `DrawerContent`), single-row `Groups` toggle pills, collapsible `Archived periods`, sleek Hero Card with integrated mobile `Community goal` progress strip, and excluded zero-point/zero-checkin users from the podium (`No rank`).
+- **Docker & DB/Redis Resource Tuning (`docker-compose.yml`, `docker-compose.prod.yml`)**: Added PostgreSQL memory tuning, Redis `maxmemory 256mb` (`volatile-lru`), container resource limits (`768M` for `sekkha-api`), and log rotation.
+
 ## [1.3.3] - 2026-11-27
 
 ### Added

@@ -54,7 +54,7 @@ export interface AuthContextValue {
     email: string
   ) => Promise<{ success: boolean; message: string }>
   /** Clears the session and sets auth state to unauthenticated. */
-  logout: () => void
+  logout: () => void | Promise<void>
   /** Updates the in-memory authenticated user info (name, role, email). */
   updateUser: (
     user: Partial<{
@@ -304,8 +304,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     [authService]
   )
 
-  const logout = useCallback((): void => {
-    authService.logout()
+  const logout = useCallback(async (): Promise<void> => {
+    await authService.logout()
     if (typeof window !== "undefined" && window.location.pathname !== "/") {
       window.location.href = "/"
     }

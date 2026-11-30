@@ -3,7 +3,11 @@
 // Requirements: 2.1, 2.8–2.13
 
 import { useEffect, useState } from "react"
-import { browserSupportsWebAuthn, browserSupportsWebAuthnAutofill, WebAuthnAbortService } from "@simplewebauthn/browser"
+import {
+  browserSupportsWebAuthn,
+  browserSupportsWebAuthnAutofill,
+  WebAuthnAbortService,
+} from "@simplewebauthn/browser"
 import { useNavigate, useSearch } from "@tanstack/react-router"
 import { useAuth } from "../hooks/useAuth"
 import { useLoginForm } from "../hooks/useLoginForm"
@@ -13,11 +17,16 @@ import { AuthForm } from "./AuthForm"
 import { AuthError } from "../context/authReducer"
 
 function isPasskeyCancellation(error: unknown) {
-  return error instanceof Error && ["AbortError", "NotAllowedError"].includes(error.name)
+  return (
+    error instanceof Error &&
+    ["AbortError", "NotAllowedError"].includes(error.name)
+  )
 }
 
 function passkeyErrorMessage(error: unknown) {
-  return error instanceof AuthError ? error.message : "Passkey sign-in could not be completed. Please try again."
+  return error instanceof AuthError
+    ? error.message
+    : "Passkey sign-in could not be completed. Please try again."
 }
 
 /**
@@ -55,20 +64,26 @@ export function LoginPage() {
         navigateToSafeRedirect(navigate, search.redirectTo, "/home")
       }
     }
-  }, [authState.status, authState.onboardingCompleted, navigate, search.redirectTo])
+  }, [
+    authState.status,
+    authState.onboardingCompleted,
+    navigate,
+    search.redirectTo,
+  ])
 
   useEffect(() => {
     if (authState.status === "authenticated") return
     let active = true
     let ceremonyStarted = false
-    void browserSupportsWebAuthnAutofill().then((supported) => {
-      if (!supported || !active) return
-      ceremonyStarted = true
-      void loginWithPasskey(true).catch((error: unknown) => {
-        if (!active || isPasskeyCancellation(error)) return
-        setPasskeyError(passkeyErrorMessage(error))
+    void browserSupportsWebAuthnAutofill()
+      .then((supported) => {
+        if (!supported || !active) return
+        ceremonyStarted = true
+        void loginWithPasskey(true).catch(() => {
+          // Opportunistic autofill failures (abort/conflict/network) must not surface as user errors
+        })
       })
-    }).catch(() => {})
+      .catch(() => {})
     return () => {
       active = false
       if (ceremonyStarted) WebAuthnAbortService.cancelCeremony()
@@ -93,19 +108,31 @@ export function LoginPage() {
           onSubmit={handlePasswordSubmit}
           isLoading={isLoading}
           apiError={passkeyError || apiError}
-          onInputChange={() => { setPasskeyError(null); dismissApiError() }}
-          {...(browserSupportsWebAuthn() ? {
-            onPasskeySignIn: () => {
-              WebAuthnAbortService.cancelCeremony()
-              setPasskeyLoading(true)
-              setPasskeyError(null)
-              dismissApiError()
-              void loginWithPasskey(false).catch((error: unknown) => {
-                if (!isPasskeyCancellation(error)) setPasskeyError(passkeyErrorMessage(error))
-              }).finally(() => setPasskeyLoading(false))
-            },
-            passkeyLoading,
-          } : {})}
+          onInputChange={() => {
+            setPasskeyError(null)
+            dismissApiError()
+          }}
+          {...(browserSupportsWebAuthn()
+            ? {
+                onPasskeySignIn: async () => {
+                  WebAuthnAbortService.cancelCeremony()
+                  setPasskeyLoading(true)
+                  setPasskeyError(null)
+                  dismissApiError()
+                  await Promise.resolve()
+                  try {
+                    await loginWithPasskey(false)
+                  } catch (error: unknown) {
+                    if (!isPasskeyCancellation(error)) {
+                      setPasskeyError(passkeyErrorMessage(error))
+                    }
+                  } finally {
+                    setPasskeyLoading(false)
+                  }
+                },
+                passkeyLoading,
+              }
+            : {})}
           fields={fields}
           errors={errors}
           onFieldChange={handleChange}

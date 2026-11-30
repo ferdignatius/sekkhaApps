@@ -179,7 +179,7 @@ export function LeaderboardPodium({
               <div
                 className={`flex w-full items-center justify-center rounded-t-xl border-x border-t text-lg font-bold text-ink sm:text-2xl ${cfg.pillar}`}
               >
-                #{rank}
+                {rank}
               </div>
             </li>
           )

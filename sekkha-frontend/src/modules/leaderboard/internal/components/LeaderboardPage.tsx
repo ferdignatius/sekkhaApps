@@ -87,6 +87,11 @@ export function LeaderboardPage() {
   const [reloadToken, setReloadToken] = useState(0)
 
   useEffect(() => {
+    if (authState.status !== "authenticated") {
+      setIsLoading(authState.status === "loading")
+      setLoadError(false)
+      return
+    }
     const controller = new AbortController()
     setIsLoading(true)
     setLoadError(false)
@@ -105,8 +110,13 @@ export function LeaderboardPage() {
       .then((response) => {
         if (!controller.signal.aborted) setData(response)
       })
-      .catch(() => {
-        if (!controller.signal.aborted) setLoadError(true)
+      .catch((err: unknown) => {
+        if (
+          !controller.signal.aborted &&
+          !(err instanceof Error && err.name === "AbortError")
+        ) {
+          setLoadError(true)
+        }
       })
       .finally(() => {
         if (!controller.signal.aborted) setIsLoading(false)

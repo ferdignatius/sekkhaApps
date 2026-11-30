@@ -77,7 +77,7 @@ function LeaderboardRow({
           isMe ? "text-ink" : "text-text-muted"
         }`}
       >
-        {entry.rank > 0 && entry.value > 0 ? `#${entry.rank}` : "No rank"}
+        {entry.rank > 0 && entry.value > 0 ? entry.rank : "No rank"}
       </span>
 
       <div
@@ -176,7 +176,7 @@ function GroupedLeaderboardRow({
             hasMe ? "text-ink" : "text-text-muted"
           }`}
         >
-          {first.rank > 0 && first.value > 0 ? `#${first.rank}` : "No rank"}
+          {first.rank > 0 && first.value > 0 ? first.rank : "No rank"}
         </span>
 
         <AvatarGroup className="shrink-0">

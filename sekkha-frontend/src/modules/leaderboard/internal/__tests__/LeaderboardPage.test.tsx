@@ -187,7 +187,7 @@ describe("LeaderboardPage Top 10, Bottom Self-Rank (>10) & Visual Role/Self Sepa
     expect(screen.queryByLabelText("Your ranking quick view")).toBeNull()
 
     const outsideSection = screen.getByLabelText("Your ranking outside Top 10")
-    expect(outsideSection.textContent).toContain("#15")
+    expect(outsideSection.textContent).toContain("15")
     expect(outsideSection.textContent).toContain("@current_member")
     expect(outsideSection.textContent).toContain("40")
 
@@ -644,7 +644,7 @@ describe("LeaderboardPage Top 10, Bottom Self-Rank (>10) & Visual Role/Self Sepa
     )
     expect(personalRank.getByText("50")).toBeTruthy()
     expect(personalRank.getByText("points")).toBeTruthy()
-    expect(personalRank.getByText("#1")).toBeTruthy()
+    expect(personalRank.getByText("1")).toBeTruthy()
     expect(screen.getAllByTestId("self-you-badge")).toHaveLength(1)
   })
 
@@ -686,7 +686,7 @@ describe("LeaderboardPage Top 10, Bottom Self-Rank (>10) & Visual Role/Self Sepa
     renderLeaderboard({ entries, my_rank: { rank: 4, value: 100, is_in_top: true } })
     await screen.findByRole("region", { name: "Podium" })
     expect(screen.getByText("@rank4_user")).toBeTruthy()
-    expect(screen.getByText("#4")).toBeTruthy()
+    expect(screen.getByText("4")).toBeTruthy()
   })
 
   it("groups tied Rank 4+ entries with AvatarGroup + count and expands tied members on tap", async () => {
@@ -710,11 +710,29 @@ describe("LeaderboardPage Top 10, Bottom Self-Rank (>10) & Visual Role/Self Sepa
 
     const groupToggle = screen.getByRole("button", { name: /@current_member & 4 others/i })
     expect(within(groupToggle).getByText("+2")).toBeTruthy()
-    expect(within(groupToggle).getByText("#4")).toBeTruthy()
+    expect(within(groupToggle).getByText("4")).toBeTruthy()
     expect(screen.queryByRole("list", { name: "Rank 4 tied members" })).toBeNull()
 
     fireEvent.click(groupToggle)
     const expandedList = screen.getByRole("list", { name: "Rank 4 tied members" })
     expect(within(expandedList).getAllByRole("listitem")).toHaveLength(5)
+  })
+
+  it("does not fetch /leaderboard or flash an error while authState is loading or unauthenticated", () => {
+    const getSpy = vi.spyOn(api, "get")
+    for (const status of ["loading", "unauthenticated"] as const) {
+      cleanup()
+      const authState: AuthState = {
+        ...initialAuthState,
+        status,
+      }
+      render(
+        <AuthContext.Provider value={{ authState } as any}>
+          <LeaderboardPage />
+        </AuthContext.Provider>
+      )
+      expect(getSpy).not.toHaveBeenCalled()
+      expect(screen.queryByRole("alert")).toBeNull()
+    }
   })
 })

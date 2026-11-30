@@ -425,24 +425,31 @@ export function createAuthService(dispatch: Dispatch<AuthAction>) {
    *
    * Requirements: 4.6
    */
-  function logout(): void {
+  function logout(): Promise<void> {
     const token = safeStorage.getItem(STORAGE_KEY)
+    clearApiCache()
+    safeStorage.removeItem(STORAGE_KEY)
+    safeStorage.removeItem(PASSKEY_PROMPT_PENDING_KEY)
+    broadcastLogout()
+    dispatch({ type: "AUTH_LOGOUT" })
     try {
-      fetch(`${API_BASE_URL}/auth/logout`, {
+      const request = fetch(`${API_BASE_URL}/auth/logout`, {
         method: "POST",
         credentials: "include",
+        keepalive: true,
         headers: {
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
           "Content-Type": "application/json",
           "X-Requested-With": "fetch",
         },
       }).catch(() => {})
-    } catch {}
-    clearApiCache()
-    safeStorage.removeItem(STORAGE_KEY)
-    safeStorage.removeItem(PASSKEY_PROMPT_PENDING_KEY)
-    broadcastLogout()
-    dispatch({ type: "AUTH_LOGOUT" })
+      return Promise.race([
+        request.then(() => undefined),
+        new Promise<void>((resolve) => setTimeout(resolve, 800)),
+      ])
+    } catch {
+      return Promise.resolve()
+    }
   }
 
   return {

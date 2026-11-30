@@ -4,6 +4,11 @@ All notable changes to Sekkha Apps. Semver (`MAJOR.MINOR.PATCH`); newest on top.
 
 ## [Unreleased]
 
+## [1.4.4] - 2026-11-30
+
+### Fixed
+- **Root `AuthProvider` Wrapping & HMR Context Stability (`__root.tsx`, `AuthContext.tsx`)**: Moved `<AuthProvider>` into `RootDocument` (`shellComponent`) so error/not-found boundaries and all routes remain wrapped, and preserved `AuthContext` identity across Vite HMR reloads.
+
 ## [1.4.3] - 2026-11-30
 
 ### Changed

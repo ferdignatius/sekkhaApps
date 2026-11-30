@@ -4,6 +4,11 @@ All notable changes to Sekkha Apps. Semver (`MAJOR.MINOR.PATCH`); newest on top.
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-11-30
+
+### Fixed
+- **Reverse Proxy `TRUST_PROXY` & Rate-Limit Validation (`app.ts`, `.env.example`)**: Added `parseTrustProxy` to parse numeric proxy hop counts (e.g. `TRUST_PROXY=2` for Cloudflare → Nginx → container API) and booleans properly for Express, disabled false-positive `forwardedHeader` validation in `express-rate-limit`, and documented `TRUST_PROXY=2` in `.env.example`.
+
 ## [1.4.0] - 2026-11-30
 
 ### Added

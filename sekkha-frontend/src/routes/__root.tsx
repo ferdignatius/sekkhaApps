@@ -164,11 +164,10 @@ function RootComponent() {
   }, [])
 
   return (
-    <AuthProvider>
+    <>
       <RouterAuthSync />
       <Outlet />
-      <Toaster />
-    </AuthProvider>
+    </>
   )
 }
 
@@ -183,7 +182,10 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body style={{ backgroundColor: "#fffaf0", color: "#0a0a0a" }}>
-        {children}
+        <AuthProvider>
+          {children}
+          <Toaster />
+        </AuthProvider>
         {import.meta.env.DEV && (
           <TanStackDevtools
             config={{

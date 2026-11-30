@@ -72,7 +72,15 @@ export interface AuthContextValue {
 
 // ─── Context ───────────────────────────────────────────────────────────────────
 
-export const AuthContext = createContext<AuthContextValue | null>(null)
+const globalForAuth = globalThis as typeof globalThis & {
+  __sekkhaAuthContext?: React.Context<AuthContextValue | null>
+}
+
+export const AuthContext: React.Context<AuthContextValue | null> =
+  import.meta.hot
+    ? (globalForAuth.__sekkhaAuthContext ??=
+        createContext<AuthContextValue | null>(null))
+    : createContext<AuthContextValue | null>(null)
 
 // ─── AuthProvider ──────────────────────────────────────────────────────────────
 

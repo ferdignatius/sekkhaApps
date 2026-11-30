@@ -3,8 +3,9 @@ import { FingerprintIcon } from "lucide-react"
 import { browserSupportsWebAuthn } from "@simplewebauthn/browser"
 import { Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/base"
 import { useAuth } from "../hooks/useAuth"
+import { PASSKEY_PROMPT_PENDING_KEY } from "../api/authService"
+import { safeStorage } from "@/lib/storage"
 
-const PENDING_KEY = "sekkha:passkey-prompt-pending"
 const DISMISSED_KEY = "sekkha:passkey-prompt-dismissed"
 
 function deviceLabel() {
@@ -23,16 +24,16 @@ export function PasskeyEnrollDialog() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (authState.status !== "authenticated" || localStorage.getItem(PENDING_KEY) !== "true") return
-    if (!browserSupportsWebAuthn() || localStorage.getItem(DISMISSED_KEY) === "true") {
-      localStorage.removeItem(PENDING_KEY)
+    if (authState.status !== "authenticated" || safeStorage.getItem(PASSKEY_PROMPT_PENDING_KEY) !== "true") return
+    if (!browserSupportsWebAuthn() || safeStorage.getItem(DISMISSED_KEY) === "true") {
+      safeStorage.removeItem(PASSKEY_PROMPT_PENDING_KEY)
       return
     }
     let active = true
     void listPasskeys().then((passkeys) => {
-      if (active && passkeys.length === 0 && localStorage.getItem(DISMISSED_KEY) !== "true") setOpen(true)
+      if (active && passkeys.length === 0 && safeStorage.getItem(DISMISSED_KEY) !== "true") setOpen(true)
     }).catch(() => {}).finally(() => {
-      if (active) localStorage.removeItem(PENDING_KEY)
+      if (active) safeStorage.removeItem(PASSKEY_PROMPT_PENDING_KEY)
     })
     return () => { active = false }
   }, [authState.status, listPasskeys])
@@ -49,7 +50,7 @@ export function PasskeyEnrollDialog() {
   }
 
   function dismiss() {
-    localStorage.setItem(DISMISSED_KEY, "true")
+    safeStorage.setItem(DISMISSED_KEY, "true")
     setOpen(false)
   }
 

@@ -22,6 +22,7 @@ import {
 } from "@/components/base"
 import { InstallAppGuideDialog } from "@/components/common/InstallAppPrompt"
 import { usePwaInstall } from "@/hooks/usePwaInstall"
+import { version } from "../../../../../package.json"
 import { DeleteAccountDialog } from "./DeleteAccountDialog"
 import { PasskeyManagementDialog } from "./PasskeyManagementDialog"
 
@@ -293,7 +294,7 @@ export function ProfileSettingsView({
             </div>
             <div className="flex items-center justify-between">
               <span className="text-text-muted">Version</span>
-              <span className="font-mono font-bold text-ink">v1.0</span>
+              <span className="font-mono font-bold text-ink">v{version}</span>
             </div>
           </div>
         </DialogContent>

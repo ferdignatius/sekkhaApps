@@ -238,7 +238,7 @@ export async function requestRegisterOtp(input: RequestRegisterOtpInput) {
 /**
  * Verifies 6-digit OTP and creates the user account in database.
  */
-export async function verifyRegisterOtp(input: VerifyRegisterOtpInput): Promise<AuthResult> {
+export async function verifyRegisterOtp(input: VerifyRegisterOtpInput): Promise<AuthResult & { passwordVersion: number | null }> {
   const normalizedEmail = input.email.toLowerCase().trim()
   const payload = requireOtp(await consumeRegistrationOtp(normalizedEmail, input.otp))
 
@@ -295,7 +295,7 @@ export async function verifyRegisterOtp(input: VerifyRegisterOtpInput): Promise<
     name: user.name,
   })
 
-  return buildAuthResult(user, token, refreshToken)
+  return { ...buildAuthResult(user, token, refreshToken), passwordVersion: user.passwordChangedAt?.getTime() ?? null }
 }
 
 /**

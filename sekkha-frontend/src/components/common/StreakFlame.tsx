@@ -15,9 +15,10 @@ export interface StreakFlameMeta {
 }
 
 type RgbTriplet = [number, number, number]
+type StreakFlamePalette = StreakFlameTier | "rising-deep"
 
 const TIER_GRADIENT_PALETTES: Record<
-  StreakFlameTier,
+  StreakFlamePalette,
   { innerCore: RgbTriplet[]; outerFlame: RgbTriplet[] }
 > = {
   // Abu-abu: belum aktif / menunggu interaksi / paused
@@ -56,6 +57,17 @@ const TIER_GRADIENT_PALETTES: Record<
       [248, 113, 113],
     ],
   },
+  "rising-deep": {
+    innerCore: [
+      [255, 237, 213],
+      [251, 146, 132],
+    ],
+    outerFlame: [
+      [153, 27, 27],
+      [190, 24, 36],
+      [239, 68, 68],
+    ],
+  },
   // Ungu: pencapaian milestone lanjutan (4+ minggu)
   milestone: {
     innerCore: [
@@ -70,10 +82,11 @@ const TIER_GRADIENT_PALETTES: Record<
   },
 }
 
-const TIER_FALLBACK_COLOR: Record<StreakFlameTier, string> = {
+const TIER_FALLBACK_COLOR: Record<StreakFlamePalette, string> = {
   dormant: "text-[#9c927d]",
   starter: "text-[#f59e0b]",
   rising: "text-[#ef4444]",
+  "rising-deep": "text-[#be1824]",
   milestone: "text-[#8b5cf6]",
 }
 
@@ -106,37 +119,34 @@ function fetchAnimationJson(assetPath: string): Promise<object | null> {
  */
 export function recolorStreakAnimationData<T extends object>(
   baseData: T,
-  tier: StreakFlameTier
+  variant: StreakFlamePalette
 ): T {
   const cloned = JSON.parse(JSON.stringify(baseData)) as T
-  const palette = TIER_GRADIENT_PALETTES[tier]
-  let gradientIndex = 0
+  const palette = TIER_GRADIENT_PALETTES[variant]
 
   function applyPalette(node: unknown) {
     if (!node || typeof node !== "object") return
-    const record = node as Record<string, unknown>
+    const record = node as { ty?: string; g?: { p?: number; k?: { k?: number[] } } }
+    const colorCount = record.g?.p ?? 0
+    const gradient = record.g?.k?.k
 
     if (
-      record.ty === "gf" &&
-      record.g &&
-      typeof record.g === "object" &&
-      (record.g as { k?: { k?: unknown } }).k?.k &&
-      Array.isArray((record.g as { k: { k: unknown[] } }).k.k)
+      (record.ty === "gf" || record.ty === "gs") &&
+      Number.isInteger(colorCount) && colorCount > 0 &&
+      Array.isArray(gradient) && gradient.length >= colorCount * 4
     ) {
-      const stops =
-        gradientIndex === 0 ? palette.innerCore : palette.outerFlame
-      const colorArray = (record.g as { k: { k: number[] } }).k.k
-      for (
-        let i = 0;
-        i + 3 < colorArray.length && Math.floor(i / 4) < stops.length;
-        i += 4
-      ) {
-        const [r, g, b] = stops[Math.floor(i / 4)]
-        colorArray[i + 1] = Number((r / 255).toFixed(4))
-        colorArray[i + 2] = Number((g / 255).toFixed(4))
-        colorArray[i + 3] = Number((b / 255).toFixed(4))
+      // ponytail: the Big Fire core has five color stops. Use layer names if the source artwork changes.
+      const stops = colorCount === 5 ? palette.innerCore : palette.outerFlame
+      for (let i = 0; i < colorCount; i++) {
+        const position = (i / Math.max(1, colorCount - 1)) * (stops.length - 1)
+        const start = Math.floor(position)
+        const from = stops[start]
+        const to = stops[Math.min(start + 1, stops.length - 1)]
+        for (let channel = 0; channel < 3; channel++) {
+          const color = from[channel] + (to[channel] - from[channel]) * (position - start)
+          gradient[i * 4 + channel + 1] = Number((color / 255).toFixed(4))
+        }
       }
-      gradientIndex++
     }
 
     for (const value of Object.values(record)) {
@@ -213,6 +223,7 @@ export interface StreakFlameProps {
  */
 export function StreakFlame({ count, status, className }: StreakFlameProps) {
   const meta = resolveStreakFlameMeta(count, status)
+  const palette = meta.tier === "rising" && count === 3 ? "rising-deep" : meta.tier
   const containerRef = useRef<HTMLDivElement>(null)
   const stopTimerRef = useRef<number | null>(null)
   const animRef = useRef<{
@@ -222,8 +233,8 @@ export function StreakFlame({ count, status, className }: StreakFlameProps) {
     pause: () => void
     play: () => void
   } | null>(null)
-  const [loadedTier, setLoadedTier] = useState<StreakFlameTier | null>(null)
-  const lottieReady = loadedTier === meta.tier
+  const [loadedPalette, setLoadedPalette] = useState<StreakFlamePalette | null>(null)
+  const lottieReady = loadedPalette === palette
   const isStaticTier = meta.tier === "dormant"
   const isMilestoneTier = meta.tier === "milestone"
 
@@ -273,7 +284,7 @@ export function StreakFlame({ count, status, className }: StreakFlameProps) {
         const lottie = lottieModule.default ?? lottieModule
         if (typeof lottie?.loadAnimation !== "function") return
 
-        const themedData = recolorStreakAnimationData(baseAnimationData, meta.tier)
+        const themedData = recolorStreakAnimationData(baseAnimationData, palette)
         const anim = lottie.loadAnimation({
           container,
           renderer: "svg",
@@ -292,7 +303,7 @@ export function StreakFlame({ count, status, className }: StreakFlameProps) {
         } else {
           scheduleStopTimer(anim)
         }
-        setLoadedTier(meta.tier)
+        setLoadedPalette(palette)
       } catch {
         // Keep accessible vector fallback if Lottie player is unavailable
       }
@@ -307,7 +318,7 @@ export function StreakFlame({ count, status, className }: StreakFlameProps) {
         animRef.current = null
       }
     }
-  }, [meta.assetPath, meta.tier, isStaticTier])
+  }, [meta.assetPath, palette, isStaticTier])
 
   function handleReplay() {
     if (isStaticTier || !animRef.current) return
@@ -361,7 +372,7 @@ export function StreakFlame({ count, status, className }: StreakFlameProps) {
         <FlameIcon
           className={cn(
             "absolute inset-0 m-auto size-9 sm:size-11",
-            TIER_FALLBACK_COLOR[meta.tier]
+            TIER_FALLBACK_COLOR[palette]
           )}
         />
       )}

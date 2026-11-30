@@ -12,6 +12,7 @@ import { initialAuthState } from "@/modules/auth/internal/context/authReducer"
 import type { AuthState } from "@/modules/auth/internal/context/authReducer"
 import { ProfilePage } from "../components/ProfilePage"
 import { userApi } from "../api/userApi"
+import { version } from "../../../../../package.json"
 import type {
   PointTransactionDto,
   UserProfileDto,
@@ -421,6 +422,11 @@ describe("ProfilePage UI/UX, Layout & Behavioral Improvements", () => {
     expect(within(settingsView).getByText(/About Sekkha/i)).toBeDefined()
     expect(within(settingsView).getByText(/Privacy Policy/i)).toBeDefined()
     expect(within(settingsView).getByRole("button", { name: /Delete Account/i })).toBeDefined()
+
+    fireEvent.click(within(settingsView).getByRole("button", { name: /About Sekkha/i }))
+    const about = await screen.findByRole("dialog", { name: "About Sekkha" })
+    expect(within(about).getByText(`v${version}`)).toBeDefined()
+    fireEvent.click(within(about).getByRole("button", { name: /close/i }))
 
     // Navigate into Security sub-view and verify Change Account Password is shown without duplicate Delete Zone
     fireEvent.click(within(settingsView).getByText(/Password & Email Security/i))

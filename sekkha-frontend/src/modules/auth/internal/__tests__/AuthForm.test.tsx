@@ -447,6 +447,19 @@ describe("AuthForm — unit tests (task 7.2)", () => {
     unmount()
   })
 
+  it("lets users agree without opening the privacy policy and keeps the policy available", () => {
+    const onFieldChange = vi.fn()
+    render(<AuthForm {...defaultFormProps} mode="sign-up" onFieldChange={onFieldChange} />)
+
+    fireEvent.click(screen.getByRole("checkbox", { name: /agree to the Sekkha Privacy Policy/i }))
+
+    expect(onFieldChange).toHaveBeenCalledWith("agreeToPrivacy", true)
+    expect(screen.queryByRole("dialog")).toBeNull()
+    const policy = screen.getByRole("link", { name: /read the policy/i })
+    expect(policy.getAttribute("href")).toBe("/privacy")
+    expect(policy.getAttribute("target")).toBe("_blank")
+  })
+
   /**
    * Test mode "login" → 2 fields rendered (email, password)
    * Validates: Requirements 2.2

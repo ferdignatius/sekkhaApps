@@ -14,6 +14,7 @@ import type { PublicKeyCredentialRequestOptionsJSON, PublicKeyCredentialCreation
 // ─── Constants ─────────────────────────────────────────────────────────────────
 
 export const STORAGE_KEY = "sekkha_access_token" as const
+export const PASSKEY_PROMPT_PENDING_KEY = "sekkha:passkey-prompt-pending"
 
 // ─── Backend Response Types ────────────────────────────────────────────────────
 
@@ -33,6 +34,7 @@ export interface VerifyUserResponse {
 
 interface AuthSuccessResponse {
   accessToken: string
+  passkey_enrollment_available?: boolean
   user: {
     id: string
     email: string
@@ -187,6 +189,11 @@ export function createAuthService(dispatch: Dispatch<AuthAction>) {
     const onboardingCompleted = data.user?.onboarding_completed
     clearApiCache()
     safeStorage.setItem(STORAGE_KEY, data.accessToken)
+    if (data.passkey_enrollment_available === true) {
+      safeStorage.setItem(PASSKEY_PROMPT_PENDING_KEY, "true")
+    } else {
+      safeStorage.removeItem(PASSKEY_PROMPT_PENDING_KEY)
+    }
     dispatch({
       type: "AUTH_SUCCESS",
       payload: {
@@ -244,9 +251,7 @@ export function createAuthService(dispatch: Dispatch<AuthAction>) {
     const data = unwrap<AuthSuccessResponse>(await postAuth(
       "/login", { identifier, password }, "Could not sign in. Please try again.", "login"
     ))
-    const result = applyAuthResult(data)
-    safeStorage.setItem("sekkha:passkey-prompt-pending", "true")
-    return result
+    return applyAuthResult(data)
   }
 
   async function requestRegisterOtp(email: string, password: string, name?: string) {
@@ -435,6 +440,7 @@ export function createAuthService(dispatch: Dispatch<AuthAction>) {
     } catch {}
     clearApiCache()
     safeStorage.removeItem(STORAGE_KEY)
+    safeStorage.removeItem(PASSKEY_PROMPT_PENDING_KEY)
     broadcastLogout()
     dispatch({ type: "AUTH_LOGOUT" })
   }

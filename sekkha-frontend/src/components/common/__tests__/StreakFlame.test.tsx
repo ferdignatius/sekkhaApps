@@ -67,6 +67,29 @@ describe("StreakFlame", () => {
     expect(JSON.stringify(rising)).not.toBe(JSON.stringify(milestone))
   })
 
+  it("recolors every fill and outline stop while preserving stop positions and opacity", () => {
+    const stopData = [
+      0, 1, 0, 1,
+      0.45, 1, 0, 1,
+      0.89, 1, 0, 1,
+      0.92, 1, 0, 1,
+      1, 1, 0, 1,
+      0, 0.3, 1, 0.8,
+    ]
+    const gradient = (ty: "gf" | "gs") => ({ ty, g: { p: 5, k: { k: stopData } } })
+    const artwork = [gradient("gs"), gradient("gf")]
+    const dormant = recolorStreakAnimationData(artwork, "dormant")
+    const rising = recolorStreakAnimationData(artwork, "rising")
+    const [outline, fill] = dormant.map(({ g }) => g.k.k)
+
+    expect(outline).toEqual(fill)
+    expect(fill.slice(17, 20)).toEqual([0.9059, 0.898, 0.8941])
+    expect(fill.filter((_, index) => index < 20 && index % 4 === 0)).toEqual([0, 0.45, 0.89, 0.92, 1])
+    expect(fill.slice(20)).toEqual(stopData.slice(20))
+    expect(recolorStreakAnimationData(artwork, "rising-deep")).not.toEqual(rising)
+    expect(artwork[0].g.k.k[19]).toBe(1)
+  })
+
   it("mounts animated SVG from /streak-pack/streak-big.json for both milestone and static dormant states", async () => {
     const bigJsonRaw = readFileSync(
       resolve(process.cwd(), "public/streak-pack/streak-big.json"),

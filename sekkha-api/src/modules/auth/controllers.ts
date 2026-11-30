@@ -21,6 +21,19 @@ function publicAuthResult(result: service.AuthResult) {
   return publicResult
 }
 
+async function authResultWithPasskeyOffer({ passwordVersion, ...result }: service.AuthResult & { passwordVersion: number | null }) {
+  let available = false
+  if (result.is_claimed && result.refreshToken) {
+    try {
+      await passkeys.allowPasskeyEnrollment(result.accessToken, result.refreshToken, passwordVersion)
+      available = true
+    } catch {
+      console.warn("[Auth] Could not grant passkey enrollment")
+    }
+  }
+  return { ...publicAuthResult(result), passkey_enrollment_available: available }
+}
+
 // ─── Handlers ────────────────────────────────────────────────────────────────
 // Thin request handlers. Parse input → delegate to service → send response.
 
@@ -77,7 +90,7 @@ export async function handleRegisterVerifyOtp(req: Request, res: Response, next:
     const body = VerifyRegisterOtpSchema.parse(req.body)
     const result = await service.verifyRegisterOtp(body)
     setRefreshCookie(res, result.refreshToken)
-    apiSuccess(res, 201, "Registration successful", publicAuthResult(result))
+    apiSuccess(res, 201, "Registration successful", await authResultWithPasskeyOffer(result))
   } catch (err) {
     next(err)
   }
@@ -109,14 +122,9 @@ export async function handleRegister(_req: Request, _res: Response, next: NextFu
 export async function handleLogin(req: Request, res: Response, next: NextFunction) {
   try {
     const body = LoginSchema.parse(req.body)
-    const { passwordVersion, ...result } = await service.loginUser(body)
-    if (result.is_claimed && result.refreshToken) {
-      await passkeys.allowPasskeyEnrollment(result.accessToken, result.refreshToken, passwordVersion).catch(() => {
-        console.warn("[Auth] Could not grant enrollment after password sign-in")
-      })
-    }
+    const result = await service.loginUser(body)
     setRefreshCookie(res, result.refreshToken)
-    apiSuccess(res, 200, "Login successful", publicAuthResult(result))
+    apiSuccess(res, 200, "Login successful", await authResultWithPasskeyOffer(result))
   } catch (err) {
     next(err)
   }

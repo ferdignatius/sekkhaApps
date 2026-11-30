@@ -84,8 +84,8 @@ Semua endpoint menggunakan response envelope standar Sekkha.
 - **Passkey Autofill (Conditional UI)**: Input identifier pada `AuthForm` menggunakan `autoComplete="username webauthn"` dan memanggil `startAuthentication({ optionsJSON, useBrowserAutofill: true })` secara pasif saat `browserSupportsWebAuthnAutofill()` bernilai `true` (dengan `AbortController` bersih saat unmount atau manual submit).
 - Setelah verifikasi sukses, `AuthContext` diperbarui dan user diarahkan sesuai `?redirectTo=` (atau `/onboarding` / `/home`), identik dengan login password.
 
-### 4.2 Prompt Ringan Pasca-Login Password
-- Setelah user berhasil login menggunakan password di perangkat yang mendukung WebAuthn dan belum memiliki Passkey (serta belum pernah menekan dismiss di perangkat tersebut via `localStorage`), tampilkan dialog ringan **1 kali**:
+### 4.2 Prompt Ringan Setelah Daftar atau Login Password
+- Setelah user menyelesaikan pendaftaran lewat OTP atau berhasil login dengan password, server dapat menawarkan pendaftaran passkey lewat `data.passkey_enrollment_available`. Tampilkan dialog ringan jika izin tersedia, perangkat mendukung WebAuthn, akun belum memiliki passkey, dan user belum pernah menutup prompt di browser tersebut:
   - Judul: `"Enable Face ID / Fingerprint?"`
   - Deskripsi: `"Sign in faster next time using your device biometrics without typing your password."`
   - Tombol: `"Enable Now"` (langsung memicu registrasi Passkey) dan `"Maybe Later"`.

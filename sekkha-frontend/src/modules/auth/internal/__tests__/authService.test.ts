@@ -455,6 +455,20 @@ describe("Property 5 — Token Round-Trip ke localStorage", () => {
 })
 
 
+describe("passkey enrollment after signup", () => {
+  it("queues the prompt after OTP verification when the server grants enrollment", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(makeFetchResponse(201, {
+      status: "success", code: 201, message: "Registered",
+      data: { accessToken: "signup-token", user: { id: "new-member" }, passkey_enrollment_available: true },
+    })))
+
+    await service.verifyRegisterOtp("member@gmail.com", "123456")
+
+    expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "AUTH_SUCCESS" }))
+    expect(localStorage.getItem("sekkha:passkey-prompt-pending")).toBe("true")
+  })
+})
+
 describe("auth rate-limit feedback", () => {
   it("shows how long to wait after the server limits password sign-in", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(

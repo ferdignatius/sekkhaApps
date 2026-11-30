@@ -1,9 +1,7 @@
-import { useState } from "react"
 import { Link } from "@tanstack/react-router"
 import { ArrowRightIcon, FingerprintIcon } from "lucide-react"
 import { AuthErrorBanner } from "./AuthErrorBanner"
 import { AuthFormField } from "./AuthFormField"
-import { PrivacyPolicyModal } from "./PrivacyPolicyModal"
 import { Button } from "@/components/base/Button"
 
 type AuthFormMode = "sign-up" | "login"
@@ -50,7 +48,6 @@ export function AuthForm({
   onFieldBlur,
 }: AuthFormProps) {
   const isSignUp = mode === "sign-up"
-  const [showPrivacyModal, setShowPrivacyModal] = useState(false)
 
   function handleChange(field: string, value: string | boolean) {
     onFieldChange(field, value)
@@ -63,7 +60,6 @@ export function AuthForm({
   }
 
   return (
-    <>
       <form
         onSubmit={handleSubmit}
         noValidate
@@ -172,49 +168,36 @@ export function AuthForm({
             />
           )}
 
-          {/* Privacy Policy Checkbox & Trigger — Sign Up only (Mandatory) */}
           {isSignUp && (
-            <div className="flex flex-col gap-1.5 pt-1 text-left">
-              <label
-                htmlFor="agreeToPrivacy"
-                className="flex cursor-pointer items-start gap-2.5 text-xs text-[#3a3a3a] select-none"
-              >
-                <input
-                  type="checkbox"
-                  id="agreeToPrivacy"
-                  checked={Boolean(fields.agreeToPrivacy)}
-                  onChange={(e) => {
-                    if (e.target.checked && !fields.agreeToPrivacy) {
-                      // Open modal so user scrolls through policy
-                      setShowPrivacyModal(true)
-                    } else {
-                      handleChange("agreeToPrivacy", e.target.checked)
-                    }
-                  }}
-                  className="mt-0.5 size-4 shrink-0 cursor-pointer rounded-[4px] border border-[#e5e5e5] bg-[#fffaf0] accent-[#0a0a0a]"
-                />
-                <span className="leading-relaxed">
-                  I have read and agree to the{" "}
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.preventDefault()
-                      e.stopPropagation()
-                      setShowPrivacyModal(true)
-                    }}
-                    className="inline cursor-pointer font-bold text-[#0a0a0a] underline underline-offset-2 hover:text-[#1a3a3a]"
-                  >
-                    Sekkha Privacy Policy
-                  </button>
-                  <span className="ml-0.5 text-[#ef4444]">*</span>
-                </span>
-              </label>
-
-              {errors.agreeToPrivacy && (
-                <p className="animate-in pl-6.5 text-xs font-medium text-[#ef4444] fade-in">
-                  {errors.agreeToPrivacy}
-                </p>
-              )}
+            <div className="flex items-start gap-2.5 pt-1 text-left text-xs text-ink">
+              <input
+                type="checkbox"
+                id="agreeToPrivacy"
+                required
+                checked={Boolean(fields.agreeToPrivacy)}
+                aria-invalid={Boolean(errors.agreeToPrivacy)}
+                aria-describedby={errors.agreeToPrivacy ? "agreeToPrivacy-error" : undefined}
+                onChange={(event) => handleChange("agreeToPrivacy", event.target.checked)}
+                className="mt-0.5 size-4 shrink-0 cursor-pointer accent-ink"
+              />
+              <div className="space-y-1 leading-relaxed">
+                <label htmlFor="agreeToPrivacy" className="cursor-pointer">
+                  I agree to the Sekkha Privacy Policy.
+                </label>{" "}
+                <Link
+                  to="/privacy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold underline underline-offset-2"
+                >
+                  Read the policy<span className="sr-only"> (opens in a new tab)</span>
+                </Link>
+                {errors.agreeToPrivacy && (
+                  <p id="agreeToPrivacy-error" className="font-medium text-red-700">
+                    {errors.agreeToPrivacy}
+                  </p>
+                )}
+              </div>
             </div>
           )}
         </div>
@@ -290,15 +273,5 @@ export function AuthForm({
           Cancel
         </Link>
       </form>
-
-      {/* Privacy Policy Modal with Scroll-to-bottom agreement */}
-      <PrivacyPolicyModal
-        isOpen={showPrivacyModal}
-        onClose={() => setShowPrivacyModal(false)}
-        onAgree={() => {
-          handleChange("agreeToPrivacy", true)
-        }}
-      />
-    </>
   )
 }

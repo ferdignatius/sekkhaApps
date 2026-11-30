@@ -25,7 +25,8 @@ import { LeaderboardPodium } from "./LeaderboardPodium"
 import { LeaderboardList } from "./LeaderboardList"
 import { CommunityGoalWidget } from "./CommunityGoalWidget"
 
-const LEADERBOARD_LIMIT = 10
+const LEADERBOARD_LIMIT = 50
+const MAX_DISPLAY_RANK = 10
 const DEFAULT_GOAL = {
   current: 0,
   target: 500,
@@ -114,7 +115,10 @@ export function LeaderboardPage() {
   }, [metric, filters.period, reloadToken, roleScope, authState.status, myId])
 
   const entries = (data.entries ?? [])
-    .filter((entry) => entry.value > 0 && entry.rank > 0)
+    .filter(
+      (entry) =>
+        entry.value > 0 && entry.rank > 0 && entry.rank <= MAX_DISPLAY_RANK
+    )
     .slice(0, LEADERBOARD_LIMIT)
   const podium = entries.filter(({ rank }) => rank <= 3)
   const rest = entries.filter(({ rank }) => rank > 3)

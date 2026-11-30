@@ -1,6 +1,14 @@
 import { CrownIcon } from "lucide-react"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarGroup,
+  AvatarGroupCount,
+  AvatarImage,
+} from "@/components/ui/avatar"
 import type { LeaderboardEntry } from "../types"
+
+const MAX_PODIUM_AVATARS = 3
 
 const PODIUM_CONFIG = {
   1: {
@@ -119,17 +127,45 @@ export function LeaderboardPodium({
                   aria-hidden="true"
                 />
               )}
-              <div className="flex w-full flex-wrap justify-center gap-x-1 gap-y-3 pb-1 sm:gap-x-2">
-                {entries.map((entry) => (
+              {entries.length === 1 ? (
+                <div className="flex w-full justify-center pb-1">
                   <PodiumAvatar
-                    key={entry.user_id}
-                    entry={entry}
-                    large={entries.length === 1}
-                    isMe={entry.user_id === myId}
+                    entry={first}
+                    large
+                    isMe={first.user_id === myId}
                     style={cfg.avatar}
                   />
-                ))}
-              </div>
+                </div>
+              ) : (
+                (() => {
+                  const ordered = myId
+                    ? [
+                        ...entries.filter((e) => e.user_id === myId),
+                        ...entries.filter((e) => e.user_id !== myId),
+                      ]
+                    : entries
+                  const visible = ordered.slice(0, MAX_PODIUM_AVATARS)
+                  const overflowCount = Math.max(0, groupSize - visible.length)
+                  return (
+                    <AvatarGroup className="justify-center pb-1">
+                      {visible.map((entry) => (
+                        <PodiumAvatar
+                          key={entry.user_id}
+                          entry={entry}
+                          large={false}
+                          isMe={entry.user_id === myId}
+                          style={cfg.avatar}
+                        />
+                      ))}
+                      {overflowCount > 0 && (
+                        <AvatarGroupCount className="size-7 border border-hairline bg-surface-card text-[10px] font-bold text-ink sm:size-9 sm:text-xs">
+                          +{overflowCount}
+                        </AvatarGroupCount>
+                      )}
+                    </AvatarGroup>
+                  )
+                })()
+              )}
               {groupSize === 1 && (
                 <p className="w-full truncate text-xs font-bold text-ink">
                   {formatDisplayHandle(first.username, first.name)}
@@ -140,11 +176,6 @@ export function LeaderboardPodium({
                   ? "No points"
                   : `${first.value.toLocaleString("en-US")} ${metricUnit}`}
               </p>
-              {entries.length < groupSize && (
-                <p className="text-xs break-words text-text-muted">
-                  Showing {entries.length} of {groupSize}
-                </p>
-              )}
               <div
                 className={`flex w-full items-center justify-center rounded-t-xl border-x border-t text-lg font-bold text-ink sm:text-2xl ${cfg.pillar}`}
               >

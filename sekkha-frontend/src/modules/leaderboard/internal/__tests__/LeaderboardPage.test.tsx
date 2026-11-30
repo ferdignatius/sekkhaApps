@@ -134,7 +134,7 @@ describe("LeaderboardPage Top 10, Bottom Self-Rank (>10) & Visual Role/Self Sepa
       expect(screen.getByText("@current_member")).toBeTruthy()
     })
 
-    expect(getSpy.mock.calls[0]?.[0]).toMatch(/&limit=10(&|$)/)
+    expect(getSpy.mock.calls[0]?.[0]).toMatch(/&limit=50(&|$)/)
 
     // No floating bottom bar & no redundant static mobile card above podium
     expect(screen.queryByLabelText("Your ranking quick view")).toBeNull()
@@ -609,7 +609,10 @@ describe("LeaderboardPage Top 10, Bottom Self-Rank (>10) & Visual Role/Self Sepa
       const pillar = within(
         podium.getByRole("listitem", { name: `Rank ${rank}` })
       )
-      expect(pillar.getAllByRole("img")).toHaveLength(count)
+      expect(pillar.getAllByRole("img")).toHaveLength(Math.min(3, count))
+      if (count > 3) {
+        expect(pillar.getByText(`+${count - 3}`)).toBeTruthy()
+      }
       expect(pillar.getAllByText(`${250 - 10 * rank} points`)).toHaveLength(1)
     }
     expect(
@@ -633,8 +636,8 @@ describe("LeaderboardPage Top 10, Bottom Self-Rank (>10) & Visual Role/Self Sepa
     const pillar = within(
       await screen.findByRole("listitem", { name: "Rank 1" })
     )
-    expect(pillar.getAllByRole("img")).toHaveLength(10)
-    expect(pillar.getByText("Showing 10 of 11")).toBeTruthy()
+    expect(pillar.getAllByRole("img")).toHaveLength(3)
+    expect(pillar.getByText("+8")).toBeTruthy()
     expect(pillar.getByText("50 points")).toBeTruthy()
     const personalRank = within(
       screen.getByRole("region", { name: "Your ranking outside Top 10" })
@@ -667,5 +670,22 @@ describe("LeaderboardPage Top 10, Bottom Self-Rank (>10) & Visual Role/Self Sepa
     renderLeaderboard({ entries: makeEntries(5), my_rank: null })
     await screen.findByRole("region", { name: "Podium" })
     expect(screen.queryByTestId("self-you-badge")).toBeNull()
+  })
+
+  it("shows Rank 4+ entries even when ties at Ranks 1-3 exceed 10 people", async () => {
+    const entries: LeaderboardEntry[] = [
+      { user_id: "u1", username: "top1", name: "Top 1", initials: "T1", rank: 1, value: 195, label: "195 points", role: "member" },
+      ...Array.from({ length: 6 }, (_, i) => ({
+        user_id: `u2_${i}`, username: `tie2_${i}`, name: `Tie2 ${i}`, initials: "T2", rank: 2, value: 180, label: "180 points", role: "member" as const,
+      })),
+      ...Array.from({ length: 12 }, (_, i) => ({
+        user_id: `u3_${i}`, username: `tie3_${i}`, name: `Tie3 ${i}`, initials: "T3", rank: 3, value: 150, label: "150 points", role: "member" as const,
+      })),
+      { user_id: "u4", username: "rank4_user", name: "Rank 4", initials: "R4", rank: 4, value: 100, label: "100 points", role: "member" },
+    ]
+    renderLeaderboard({ entries, my_rank: { rank: 4, value: 100, is_in_top: true } })
+    await screen.findByRole("region", { name: "Podium" })
+    expect(screen.getByText("@rank4_user")).toBeTruthy()
+    expect(screen.getByText("#4")).toBeTruthy()
   })
 })

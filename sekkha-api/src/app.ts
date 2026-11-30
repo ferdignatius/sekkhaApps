@@ -245,11 +245,19 @@ export function validateCookieCsrfMiddleware(rawOrigins: string[]) {
   }
 }
 
+export function parseTrustProxy(raw?: string): boolean | number | string {
+  const value = raw?.trim()
+  if (!value || value === "false") return false
+  if (value === "true") return true
+  if (/^\d+$/.test(value)) return Number(value)
+  return value
+}
+
 export function createApp(): Application {
   const app = express()
 
   // Trust forwarded client addresses only from explicitly configured proxies.
-  app.set("trust proxy", process.env.TRUST_PROXY?.trim() || false)
+  app.set("trust proxy", parseTrustProxy(process.env.TRUST_PROXY))
 
   // ─── Security & Core Middleware ──────────────────────────────────────────────
 
@@ -312,7 +320,7 @@ export function createApp(): Application {
     store: createRateLimitStore("global"),
     passOnStoreError: true,
     skip: skipPreflight,
-    validate: { singleCount: false },
+    validate: { singleCount: false, forwardedHeader: false },
     handler: rateLimitHandler("Too many requests from this IP. Please try again later."),
   })
   app.use(globalLimiter)
@@ -342,7 +350,7 @@ export function createApp(): Application {
     store: createRateLimitStore("auth"),
     passOnStoreError: true,
     skip: skipPreflight,
-    validate: { singleCount: false },
+    validate: { singleCount: false, forwardedHeader: false },
     handler: rateLimitHandler("Too many authentication attempts. Please try again after 15 minutes."),
   })
   const authIpLimiter = rateLimit({
@@ -353,7 +361,7 @@ export function createApp(): Application {
     store: createRateLimitStore("auth_ip"),
     passOnStoreError: true,
     skip: skipPreflight,
-    validate: { singleCount: false },
+    validate: { singleCount: false, forwardedHeader: false },
     handler: rateLimitHandler("Too many authentication attempts from this network. Please try again after 15 minutes."),
   })
   const authRateLimitPaths = [
@@ -381,7 +389,7 @@ export function createApp(): Application {
     store: createRateLimitStore("auth_refresh"),
     passOnStoreError: true,
     skip: skipPreflight,
-    validate: { singleCount: false },
+    validate: { singleCount: false, forwardedHeader: false },
     handler: rateLimitHandler("Too many session refresh requests. Please try again shortly."),
   })
   const refreshIpLimiter = rateLimit({
@@ -392,7 +400,7 @@ export function createApp(): Application {
     store: createRateLimitStore("auth_refresh_ip"),
     passOnStoreError: true,
     skip: skipPreflight,
-    validate: { singleCount: false },
+    validate: { singleCount: false, forwardedHeader: false },
     handler: rateLimitHandler("Too many session refresh requests from this network. Please try again shortly."),
   })
   app.use("/api/auth/refresh", refreshIpLimiter, refreshLimiter)
@@ -412,7 +420,7 @@ export function createApp(): Application {
     store: createRateLimitStore("otp"),
     passOnStoreError: true,
     skip: skipPreflight,
-    validate: { singleCount: false },
+    validate: { singleCount: false, forwardedHeader: false },
     handler: rateLimitHandler("Too many OTP requests for this account. Please try again after 15 minutes."),
   })
   const otpIpLimiter = rateLimit({
@@ -423,7 +431,7 @@ export function createApp(): Application {
     store: createRateLimitStore("otp_ip"),
     passOnStoreError: true,
     skip: skipPreflight,
-    validate: { singleCount: false },
+    validate: { singleCount: false, forwardedHeader: false },
     handler: rateLimitHandler("Too many OTP requests from this IP. Please try again after 15 minutes."),
   })
   const otpRateLimitPaths = [
@@ -448,7 +456,7 @@ export function createApp(): Application {
     store: createRateLimitStore("schools"),
     passOnStoreError: true,
     skip: skipPreflight,
-    validate: { singleCount: false },
+    validate: { singleCount: false, forwardedHeader: false },
     handler: rateLimitHandler("Too many requests for school statistics. Please try again in a moment."),
   })
   app.use("/api/schools/stats", schoolStatsLimiter)

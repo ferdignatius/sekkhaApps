@@ -38,3 +38,6 @@ pnpm-debug.log*
 # Cloned skill repositories
 agent-skills/
 todo.md
+
+# Lighthouse CI output
+.lighthouseci/

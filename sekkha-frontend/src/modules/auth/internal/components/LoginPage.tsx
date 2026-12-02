@@ -2,7 +2,7 @@
 // LoginPage — /login route component.
 // Requirements: 2.1, 2.8–2.13
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useSyncExternalStore } from "react"
 import {
   browserSupportsWebAuthn,
   browserSupportsWebAuthnAutofill,
@@ -15,6 +15,9 @@ import { navigateToSafeRedirect } from "../utils/routeGuards"
 import { AuthLayout } from "./AuthLayout"
 import { AuthForm } from "./AuthForm"
 import { AuthError } from "../context/authReducer"
+
+const noopSubscribe = () => () => {}
+const getServerPasskeySupport = () => false
 
 function isPasskeyCancellation(error: unknown) {
   return (
@@ -39,6 +42,12 @@ function passkeyErrorMessage(error: unknown) {
  */
 export function LoginPage() {
   const { authState, loginWithPasskey } = useAuth()
+  // Browser capabilities are available only after hydrating the server markup.
+  const supportsPasskeys = useSyncExternalStore(
+    noopSubscribe,
+    browserSupportsWebAuthn,
+    getServerPasskeySupport
+  )
   const [passkeyLoading, setPasskeyLoading] = useState(false)
   const [passkeyError, setPasskeyError] = useState<string | null>(null)
   const navigate = useNavigate()
@@ -112,7 +121,7 @@ export function LoginPage() {
             setPasskeyError(null)
             dismissApiError()
           }}
-          {...(browserSupportsWebAuthn()
+          {...(supportsPasskeys
             ? {
                 onPasskeySignIn: async () => {
                   WebAuthnAbortService.cancelCeremony()

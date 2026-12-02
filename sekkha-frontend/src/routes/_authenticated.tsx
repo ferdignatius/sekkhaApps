@@ -18,6 +18,7 @@ import { AppSidebar } from "@/components/app-sidebar"
 import { MobileDock } from "@/components/common/MobileDock"
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar"
 import { TooltipProvider } from "@/components/ui/tooltip"
+import authenticatedCss from "../authenticated.css?url"
 
 // ─── Skeleton ─────────────────────────────────────────────────────────────────
 
@@ -62,6 +63,9 @@ function AuthenticatedSkeleton() {
 // ─── Route ────────────────────────────────────────────────────────────────────
 
 export const Route = createFileRoute("/_authenticated")({
+  head: () => ({
+    links: [{ rel: "stylesheet", href: authenticatedCss }],
+  }),
   beforeLoad: async ({ context, location }) => {
     await routeGuardBeforeLoad(context as RouterContext, location.href)
   },

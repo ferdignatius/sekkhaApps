@@ -89,7 +89,7 @@ export function ServiceRolesCard() {
 
   return (
     <Card variant="outlined" className="space-y-1.5 p-4 sm:p-5">
-      <h3 className="text-lg font-semibold text-ink">Service Roles</h3>
+      <h2 className="text-lg font-semibold text-ink">Service Roles</h2>
       {error ? (
         <div className="space-y-2">
           <p role="alert" className="text-sm text-muted-foreground">

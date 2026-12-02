@@ -4,12 +4,12 @@ import {
   CalendarIcon,
   CheckCircle2Icon,
   ChevronRightIcon,
+  FlameIcon,
   HeartHandshakeIcon,
   ScanLineIcon,
   SparklesIcon,
   TrophyIcon,
 } from "lucide-react"
-import { StreakFlame } from "@/components/common/StreakFlame"
 import { truncateDescription } from "../utils/truncateDescription"
 import type { FeatureCardColor } from "../utils/getFeatureCardColor"
 
@@ -87,7 +87,7 @@ function MiniQrIllustration() {
   )
 }
 
-/** Zoomed UI confirmation screen echoing StreakFlame + Karma Points feedback */
+/** Zoomed UI confirmation screen for streak and Karma Points feedback */
 function MiniStreakKarmaIllustration() {
   return (
     <div
@@ -98,7 +98,7 @@ function MiniStreakKarmaIllustration() {
         {/* Streak Header */}
         <div className="mb-2.5 flex items-center justify-between rounded-xl border border-[#e5dec9] bg-white px-2.5 py-1.5">
           <div className="flex items-center gap-2">
-            <StreakFlame count={5} status="active" className="h-8 w-6 shrink-0" />
+            <FlameIcon aria-hidden="true" className="h-8 w-6 shrink-0 text-violet-500" />
             <div className="text-left">
               <p className="text-xs leading-tight font-extrabold text-sekkha-ink">
                 5 Weeks

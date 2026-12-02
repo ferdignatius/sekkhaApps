@@ -9,7 +9,6 @@ import {
 import { useAuth } from "@/modules/auth"
 import { api } from "@/lib/api"
 import { PageBreadcrumb } from "@/components/common/PageBreadcrumb"
-import { Tabs, TabsList, TabsTrigger } from "@/components/base"
 import type { LeaderboardMetric, LeaderboardEntry, MyRank } from "../types"
 import {
   LeaderboardHeader,
@@ -176,25 +175,33 @@ export function LeaderboardPage() {
             communityGoal={communityGoal}
           />
 
-          <Tabs
-            className="w-full sm:w-auto"
-            value={metric}
-            onValueChange={(value) => setMetric(value as LeaderboardMetric)}
-            variant="pill"
+          <div
+            role="tablist"
+            aria-label="Leaderboard metric"
+            className="inline-flex w-full items-center gap-1 rounded-full border border-black/[0.06] bg-[#faf5e8]/85 p-1 shadow-2xs ring-1 ring-white/60 backdrop-blur-xl sm:w-auto"
           >
-            <TabsList aria-label="Leaderboard metric" className="w-full">
-              {METRIC_OPTIONS.map(({ value, label, Icon }) => (
-                <TabsTrigger
+            {METRIC_OPTIONS.map(({ value, label, Icon }) => {
+              const isSelected = metric === value
+              return (
+                <button
                   key={value}
-                  value={value}
-                  className="min-h-11 flex-1 gap-1.5 px-3 text-xs sm:px-4 sm:text-sm"
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => setMetric(value)}
+                  className={
+                    "inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all outline-none select-none sm:px-4 sm:text-sm " +
+                    (isSelected
+                      ? "bg-[#0a0a0a] text-white shadow-xs"
+                      : "text-[#6a6a6a] hover:bg-[#fffaf0]/60 hover:text-[#0a0a0a]")
+                  }
                 >
                   <Icon className="size-4" aria-hidden="true" />
                   {label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
+                </button>
+              )
+            })}
+          </div>
 
           {/* ── Responsive Two-Column Layout (Top 10 + Bottom Self Rank) ── */}
           <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-12 lg:gap-6">

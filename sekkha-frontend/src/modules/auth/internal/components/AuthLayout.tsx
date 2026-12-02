@@ -6,20 +6,13 @@ interface AuthLayoutProps {
 
 /**
  * Clay-themed responsive layout wrapper for Sign Up and Login pages.
- * Apple HIG + DESIGN.md: warm cream canvas floor (#fffaf0),
- * Apple HIG Material Thick for card container, Clay brand colors.
+ * Warm cream canvas and solid card surface from DESIGN.md.
  */
 export function AuthLayout({ children }: AuthLayoutProps) {
   return (
-    <div className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-[#fffaf0] px-4 py-8 font-sans selection:bg-[#f5f0e0] selection:text-[#0a0a0a] sm:py-12">
-      {/* Subtle warm decorative ambient shapes (Clay pastel accents) */}
-      <div className="pointer-events-none absolute -top-32 -left-32 size-96 rounded-full bg-[#faf5e8] opacity-80 blur-3xl" />
-      <div className="pointer-events-none absolute -right-32 -bottom-32 size-96 rounded-full bg-[#f5f0e0] opacity-70 blur-3xl" />
-      <div className="pointer-events-none absolute top-1/2 -right-24 size-64 rounded-full bg-[#ffb084]/10 blur-3xl" />
-      <div className="pointer-events-none absolute bottom-1/4 -left-24 size-64 rounded-full bg-[#b8a4ed]/10 blur-3xl" />
-
+    <div className="flex min-h-screen flex-col justify-between bg-[#fffaf0] px-4 py-8 font-sans selection:bg-[#f5f0e0] selection:text-[#0a0a0a] sm:py-12">
       {/* Main Centered Container */}
-      <div className="relative z-10 mx-auto my-auto w-full max-w-[440px] space-y-6">
+      <div className="mx-auto my-auto w-full max-w-[440px] space-y-6">
         {/* Brand Header */}
         <div className="space-y-2.5 text-center">
           <div className="mx-auto flex size-14 items-center justify-center transition-transform hover:scale-105">
@@ -39,14 +32,13 @@ export function AuthLayout({ children }: AuthLayoutProps) {
           </div>
         </div>
 
-        {/* Card Container - Apple HIG Material Thick */}
-        <div className="rounded-[28px] border border-white/70 bg-white/90 p-6 shadow-[0_2px_6px_rgba(0,0,0,0.06),0_8px_16px_-4px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.02] backdrop-blur-[40px] transition-all sm:p-8">
+        <div className="rounded-3xl border border-[#e5dec9] bg-white p-6 sm:p-8">
           {children}
         </div>
       </div>
 
       {/* Subtle Warm Footer */}
-      <footer className="relative z-10 py-4 text-center text-xs font-medium text-[#6a6a6a]">
+      <footer className="py-4 text-center text-xs font-medium text-[#6a6a6a]">
         &copy; {new Date().getFullYear()} Sekkha Apps. All rights reserved.
       </footer>
     </div>

@@ -5,8 +5,8 @@ import {
   CheckCircle2Icon,
   QrCodeIcon,
   CalendarCheck2Icon,
+  FlameIcon,
 } from "lucide-react"
-import { StreakFlame } from "@/components/common/StreakFlame"
 
 interface SimulationItem {
   id: number
@@ -103,7 +103,7 @@ export function DashboardMockup() {
           {/* Live Streak + Karma Points Highlight Strip */}
           <div className="relative z-10 mt-4 grid grid-cols-2 gap-2.5">
             <div className="flex items-center gap-2.5 rounded-2xl border border-[#e5dec9] bg-white/90 px-3 py-2.5 shadow-xs backdrop-blur-sm">
-              <StreakFlame count={5} status="active" className="h-10 w-8 shrink-0" />
+              <FlameIcon aria-hidden="true" className="h-10 w-8 shrink-0 text-violet-500" />
               <div className="min-w-0">
                 <span className="block truncate text-sm leading-tight font-extrabold text-sekkha-ink">
                   5 Weeks

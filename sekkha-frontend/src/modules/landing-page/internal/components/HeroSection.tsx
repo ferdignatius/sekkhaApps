@@ -37,6 +37,14 @@ export function HeroSection({ headline, subheadline }: HeroSectionProps) {
         rel="preload"
         as="image"
         href="/background/profile-backgorund.webp"
+        media="(width >= 40rem)"
+        fetchPriority="high"
+      />
+      <link
+        rel="preload"
+        as="image"
+        href="/background/landing-hero-mobile.webp"
+        media="(width < 40rem)"
         fetchPriority="high"
       />
       {/* Warm Sekkha Sunrise backdrop + subtle sanctuary pavilion silhouette */}
@@ -44,16 +52,23 @@ export function HeroSection({ headline, subheadline }: HeroSectionProps) {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-20 bg-gradient-to-b from-[#FFE0C2]/45 via-[#FAF0DF]/40 to-sekkha-canvas"
       />
-      <img
-        src="/background/profile-backgorund.webp"
-        alt=""
-        aria-hidden="true"
-        width={1280}
-        height={720}
-        fetchPriority="high"
-        decoding="async"
-        className="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover object-center opacity-20 mix-blend-multiply select-none"
-      />
+      <picture aria-hidden="true">
+        <source
+          media="(width < 40rem)"
+          srcSet="/background/landing-hero-mobile.webp"
+          width={640}
+          height={1600}
+        />
+        <img
+          src="/background/profile-backgorund.webp"
+          alt=""
+          width={1280}
+          height={720}
+          fetchPriority="high"
+          decoding="async"
+          className="pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover object-center select-none sm:opacity-20 sm:mix-blend-multiply"
+        />
+      </picture>
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-t from-sekkha-canvas to-transparent"

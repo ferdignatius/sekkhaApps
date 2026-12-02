@@ -493,7 +493,7 @@ export function HomePage() {
               className="pointer-events-none hidden right-1/3 -bottom-12 size-44 rounded-full bg-[#ff4d8b]/10 blur-3xl md:absolute md:block"
             />
 
-            <div className="relative z-10 space-y-5">
+            <div className="relative z-10 min-h-[176px] space-y-5 sm:min-h-[192px]">
               {error && (
                 <div
                   role="alert"

@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from "@testing-library/react"
-import { describe, it, expect } from "vitest"
+import { describe, it, expect, vi } from "vitest"
 import { DashboardMockup } from "./DashboardMockup"
 
 describe("DashboardMockup (Sekkha v1.3.0 Floating App Card)", () => {
@@ -27,6 +27,21 @@ describe("DashboardMockup (Sekkha v1.3.0 Floating App Card)", () => {
     const bgImg = container.querySelector('img[src="/background/home-background.webp"]')
     expect(bgImg).not.toBeNull()
     expect(bgImg?.getAttribute("alt")).toBe("")
+  })
+
+  it("renders the landing streak without requesting the animation asset", () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch")
+
+    try {
+      const { container } = render(<DashboardMockup />)
+
+      expect(screen.getByText("5 Weeks")).toBeDefined()
+      expect(container.querySelector("svg.lucide-flame")).not.toBeNull()
+      expect(container.querySelector("[data-streak-asset]")).toBeNull()
+      expect(fetchSpy).not.toHaveBeenCalled()
+    } finally {
+      fetchSpy.mockRestore()
+    }
   })
 
   it("updates simulated Karma Points interactively when toggling attendance or Seva service duties", () => {

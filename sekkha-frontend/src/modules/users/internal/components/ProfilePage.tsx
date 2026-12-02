@@ -337,6 +337,7 @@ export function ProfilePage() {
                       {getInitials(displayName, "M")}
                     </div>
                     <span
+                      role="img"
                       className={`absolute -right-0.5 -bottom-0.5 flex size-7 items-center justify-center rounded-full border-2 border-[#fffaf0] text-white shadow-xs ${
                         isAccountVerified ? "bg-emerald-600" : "bg-amber-500"
                       }`}

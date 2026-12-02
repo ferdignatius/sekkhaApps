@@ -459,6 +459,7 @@ export function MemberDetailPage({
                     {initials}
                   </div>
                   <span
+                    role="img"
                     className={`absolute -right-0.5 -bottom-0.5 flex size-7 items-center justify-center rounded-full border-2 border-[#fffaf0] text-white shadow-xs ${member.is_claimed ? "bg-emerald-600" : "bg-amber-500"
                       }`}
                     title={member.is_claimed ? "Claimed Account" : "Unclaimed Account"}

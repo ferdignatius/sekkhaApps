@@ -22,7 +22,7 @@ export const Route = createRootRoute({
       {
         name: "viewport",
         content:
-          "width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content",
+          "width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content",
       },
       {
         title: "Sekkha Vihara Community App",
@@ -78,12 +78,7 @@ export const Route = createRootRoute({
       {
         rel: "icon",
         type: "image/svg+xml",
-        href: "/sekkha_logo.svg?v=3",
-      },
-      {
-        rel: "alternate icon",
-        type: "image/svg+xml",
-        href: "/sekkha_logo.svg?v=3",
+        href: "/sekkha_logo.svg",
       },
       {
         rel: "apple-touch-icon",

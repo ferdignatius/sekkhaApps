@@ -860,7 +860,7 @@ export function HomePage() {
                           <span>
                             Attendance: {totalAttendances} / {targetAttendance}
                           </span>
-                          <span className="font-bold text-[#c28e20]">
+                          <span className="font-bold text-amber-800">
                             {currentStreak}w Streak
                           </span>
                         </div>

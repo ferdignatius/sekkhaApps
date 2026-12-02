@@ -19,7 +19,7 @@ export function LandingFooter({ navColumns }: LandingFooterProps) {
   return (
     <footer
       role="contentinfo"
-      className="w-full border-t border-sekkha-hairline bg-sekkha-surface py-16 text-sekkha-ink md:py-20"
+      className="w-full border-t border-sekkha-hairline bg-sekkha-surface py-16 text-sekkha-ink [content-visibility:auto] [contain-intrinsic-size:auto_380px] md:py-20 md:[contain-intrinsic-size:auto_300px]"
     >
       <div className="mx-auto w-full max-w-[1280px] px-4 md:px-8">
         <motion.div

@@ -1,4 +1,9 @@
 @layer utilities {
+  /* Adjacent-month dates are selectable, so keep their muted text legible. */
+  .events-calendar button.font-normal[aria-pressed="false"]:not(:disabled) {
+    color: var(--color-sekkha-slate);
+  }
+
   @keyframes qr-scan-sweep {
     0%, 100% {
       top: 10%;

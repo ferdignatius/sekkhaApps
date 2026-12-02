@@ -120,14 +120,14 @@ export function MobileDock() {
               )} */}
 
               <Icon
-                className={`size-[22px] transition-all duration-200 ${item.isActive ? "scale-105 text-[#0a0a0a]" : "text-[#8a8a8a]"
+                className={`size-[22px] transition-all duration-200 ${item.isActive ? "scale-105 text-[#0a0a0a]" : "text-sekkha-slate"
                   }`}
                 strokeWidth={item.isActive ? 2.25 : 1.75}
               />
               <span
                 className={`text-[10px] tracking-tight transition-colors duration-200 ${item.isActive
                   ? "font-bold text-[#0a0a0a]"
-                  : "font-medium text-[#8a8a8a]"
+                  : "font-medium text-sekkha-slate"
                   }`}
               >
                 {item.label}

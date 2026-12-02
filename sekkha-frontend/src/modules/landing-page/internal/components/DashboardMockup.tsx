@@ -208,7 +208,7 @@ export function DashboardMockup() {
                     className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold tabular-nums ${
                       activity.done
                         ? "bg-clay-teal text-white"
-                        : "bg-[#FAF0DF] text-[#9a6b0d]"
+                        : "bg-[#FAF0DF] text-amber-800"
                     }`}
                   >
                     {!activity.done && <Bolt className="size-3" />}

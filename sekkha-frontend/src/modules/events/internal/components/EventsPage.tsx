@@ -1438,7 +1438,7 @@ export function EventsPage() {
               </div>
 
               {/* ── Mobile-Only: Bordered Full-Month Calendar on Unified Canvas Backdrop ── */}
-              <div className="w-full rounded-[22px] border border-[#e5dec9] bg-[#faf5e8] p-2 shadow-2xs lg:hidden">
+              <div className="events-calendar w-full rounded-[22px] border border-[#e5dec9] bg-[#faf5e8] p-2 shadow-2xs lg:hidden">
                 <EventCalendar
                   dots={dotMap}
                   selected={selectedDate}
@@ -1498,7 +1498,7 @@ export function EventsPage() {
             <Card
               variant="soft"
               glass
-              className="relative sticky top-16 space-y-3 rounded-[26px] border border-[#e6decb]/80 bg-[#faf5e8]/80 p-4 shadow-xs ring-1 ring-black/[0.04] backdrop-blur-xl sm:rounded-[28px] sm:p-5"
+              className="events-calendar relative sticky top-16 space-y-3 rounded-[26px] border border-[#e6decb]/80 bg-[#faf5e8]/80 p-4 shadow-xs ring-1 ring-black/[0.04] backdrop-blur-xl sm:rounded-[28px] sm:p-5"
             >
               <div className="flex items-center justify-between border-b border-black/[0.06] pb-2.5">
                 <span className="text-xs font-bold tracking-tight text-[#0a0a0a] sm:text-sm">

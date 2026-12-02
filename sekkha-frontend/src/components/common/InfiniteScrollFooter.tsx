@@ -75,7 +75,7 @@ export function InfiniteScrollFooter({
           </p>
         )
       ) : loadedCount > 5 ? (
-        <p className={cn("text-[10px] font-medium opacity-75", mutedText)}>
+        <p className={cn("text-[10px] font-medium", mutedText)}>
           All {loadedCount} {itemLabel} loaded
         </p>
       ) : null}

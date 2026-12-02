@@ -420,7 +420,7 @@ export function ProfilePage() {
                     <span className="font-extrabold text-amber-950 tabular-nums">
                       {currentStreak}
                     </span>
-                    <span className="text-amber-800/80">Weekly Streak</span>
+                    <span className="text-amber-800">Weekly Streak</span>
                   </div>
                 </div>
               </section>

@@ -26,7 +26,7 @@ const sekkhaBadgeVariants = cva(
         blue: "border-transparent bg-[#1a3a3a] text-white",
         yellow: "border border-[#e8b94a]/40 bg-[#e8b94a] text-[#0a0a0a]",
         coral: "border-transparent bg-[#ff6b5a] text-white",
-        emerald: "border-transparent bg-[#22c55e] text-white",
+        emerald: "border-transparent bg-[#22c55e] text-sekkha-ink",
         purple: "border border-[#b8a4ed]/40 bg-[#b8a4ed] text-[#0a0a0a]",
         outline: "border border-[#e5e5e5] bg-transparent text-[#0a0a0a]",
         destructive: "border-transparent bg-[#ef4444] text-white",

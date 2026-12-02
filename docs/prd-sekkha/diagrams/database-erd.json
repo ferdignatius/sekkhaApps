@@ -1,0 +1,967 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Sekkha Apps database schema",
+    "output": "docs/prd-sekkha/diagrams/database-erd.html",
+    "repository": {
+      "url": "https://github.com/ferdignatius/sekkhaApps.git",
+      "revision": "fc0fce772f40bf09a6adce8e31a7778cc45f6474"
+    },
+    "quality_profile": "standard"
+  },
+  "layout": {
+    "mode": "grid",
+    "gapX": 90,
+    "gapY": 45
+  },
+  "entities": [
+    {
+      "id": "users",
+      "label": "users",
+      "tag": "Identity",
+      "row": 0,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "user_number",
+          "type": "bigint NULL",
+          "key": "uk"
+        },
+        {
+          "name": "username",
+          "type": "text NULL",
+          "key": "uk"
+        },
+        {
+          "name": "email",
+          "type": "text NULL"
+        },
+        {
+          "name": "email_bindex",
+          "type": "text NULL",
+          "key": "uk"
+        },
+        {
+          "name": "email_verified_at",
+          "type": "timestamp(3) NULL"
+        },
+        {
+          "name": "password",
+          "type": "text NULL"
+        },
+        {
+          "name": "role",
+          "type": "Role"
+        },
+        {
+          "name": "is_claimed",
+          "type": "boolean"
+        },
+        {
+          "name": "onboarding_completed",
+          "type": "boolean"
+        },
+        {
+          "name": "claimed_at",
+          "type": "timestamp(3) NULL"
+        },
+        {
+          "name": "password_changed_by_user",
+          "type": "boolean"
+        },
+        {
+          "name": "password_changed_at",
+          "type": "timestamp(3) NULL"
+        },
+        {
+          "name": "last_active_at",
+          "type": "timestamp(3) NULL"
+        },
+        {
+          "name": "anonymized_at",
+          "type": "timestamp(3) NULL"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp(3)"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp(3)"
+        }
+      ],
+      "sources": [
+        {
+          "path": "sekkha-api/prisma/schema.prisma",
+          "line": 48,
+          "end_line": 83
+        }
+      ]
+    },
+    {
+      "id": "passkey_credentials",
+      "label": "passkey_credentials",
+      "tag": "Identity",
+      "row": 2,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "user_id",
+          "type": "text",
+          "references": "users.id",
+          "key": "fk"
+        },
+        {
+          "name": "credential_id",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "public_key",
+          "type": "bytea"
+        },
+        {
+          "name": "counter",
+          "type": "integer"
+        },
+        {
+          "name": "device_type",
+          "type": "text"
+        },
+        {
+          "name": "backed_up",
+          "type": "boolean"
+        },
+        {
+          "name": "transports",
+          "type": "text[]"
+        },
+        {
+          "name": "label",
+          "type": "text NULL"
+        },
+        {
+          "name": "last_used_at",
+          "type": "timestamp(3) NULL"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp(3)"
+        }
+      ],
+      "sources": [
+        {
+          "path": "sekkha-api/prisma/schema.prisma",
+          "line": 87,
+          "end_line": 104
+        }
+      ]
+    },
+    {
+      "id": "user_profiles",
+      "label": "user_profiles",
+      "tag": "Identity",
+      "row": 1,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "user_id",
+          "type": "text",
+          "references": "users.id",
+          "key": [
+            "pk",
+            "fk"
+          ]
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "school_id",
+          "type": "text NULL",
+          "references": "schools.id",
+          "key": "fk"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp(3)"
+        }
+      ],
+      "sources": [
+        {
+          "path": "sekkha-api/prisma/schema.prisma",
+          "line": 106,
+          "end_line": 118
+        }
+      ]
+    },
+    {
+      "id": "user_stats",
+      "label": "user_stats",
+      "tag": "Identity",
+      "row": 3,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "user_id",
+          "type": "text",
+          "references": "users.id",
+          "key": [
+            "pk",
+            "fk"
+          ]
+        },
+        {
+          "name": "points",
+          "type": "integer"
+        },
+        {
+          "name": "last_activity_at",
+          "type": "timestamp(3) NULL"
+        },
+        {
+          "name": "total_attendances",
+          "type": "integer"
+        },
+        {
+          "name": "current_streak",
+          "type": "integer"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp(3)"
+        }
+      ],
+      "sources": [
+        {
+          "path": "sekkha-api/prisma/schema.prisma",
+          "line": 122,
+          "end_line": 134
+        }
+      ]
+    },
+    {
+      "id": "schools",
+      "label": "schools",
+      "tag": "Catalog",
+      "row": 0,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "type",
+          "type": "text NULL"
+        },
+        {
+          "name": "status",
+          "type": "SchoolStatus"
+        },
+        {
+          "name": "is_active",
+          "type": "boolean"
+        },
+        {
+          "name": "requested_by",
+          "type": "text NULL",
+          "references": "users.id",
+          "key": "fk"
+        },
+        {
+          "name": "reviewed_by",
+          "type": "text NULL",
+          "references": "users.id",
+          "key": "fk"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp(3)"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp(3)"
+        }
+      ],
+      "sources": [
+        {
+          "path": "sekkha-api/prisma/schema.prisma",
+          "line": 144,
+          "end_line": 163
+        }
+      ]
+    },
+    {
+      "id": "event_types",
+      "label": "event_types",
+      "tag": "Catalog",
+      "row": 1,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "label",
+          "type": "text"
+        },
+        {
+          "name": "description",
+          "type": "text NULL"
+        },
+        {
+          "name": "default_point_reward",
+          "type": "integer"
+        },
+        {
+          "name": "apply_late_penalty",
+          "type": "boolean"
+        },
+        {
+          "name": "default_max_late_minutes",
+          "type": "integer NULL"
+        },
+        {
+          "name": "default_late_penalty_points",
+          "type": "integer NULL"
+        },
+        {
+          "name": "default_visibility",
+          "type": "EventVisibility"
+        },
+        {
+          "name": "default_target_roles",
+          "type": "Role[]"
+        },
+        {
+          "name": "counts_toward_streak",
+          "type": "boolean"
+        },
+        {
+          "name": "is_active",
+          "type": "boolean"
+        },
+        {
+          "name": "color",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp(3)"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp(3)"
+        }
+      ],
+      "sources": [
+        {
+          "path": "sekkha-api/prisma/schema.prisma",
+          "line": 167,
+          "end_line": 187
+        }
+      ]
+    },
+    {
+      "id": "seasons",
+      "label": "seasons",
+      "tag": "Points",
+      "row": 0,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "code",
+          "type": "text NULL",
+          "key": "uk"
+        },
+        {
+          "name": "start_date",
+          "type": "timestamp(3)"
+        },
+        {
+          "name": "end_date",
+          "type": "timestamp(3)"
+        },
+        {
+          "name": "is_active",
+          "type": "boolean"
+        },
+        {
+          "name": "target_attendance",
+          "type": "integer"
+        },
+        {
+          "name": "description",
+          "type": "text NULL"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp(3)"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp(3)"
+        }
+      ],
+      "sources": [
+        {
+          "path": "sekkha-api/prisma/schema.prisma",
+          "line": 191,
+          "end_line": 208
+        }
+      ]
+    },
+    {
+      "id": "events",
+      "label": "events",
+      "tag": "Events",
+      "row": 0,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "description",
+          "type": "text NULL"
+        },
+        {
+          "name": "location",
+          "type": "text"
+        },
+        {
+          "name": "event_date",
+          "type": "timestamp(3)"
+        },
+        {
+          "name": "event_type_id",
+          "type": "text NULL",
+          "references": "event_types.id",
+          "key": "fk"
+        },
+        {
+          "name": "season_id",
+          "type": "text NULL",
+          "references": "seasons.id",
+          "key": "fk"
+        },
+        {
+          "name": "status",
+          "type": "EventStatus"
+        },
+        {
+          "name": "visibility",
+          "type": "EventVisibility"
+        },
+        {
+          "name": "target_roles",
+          "type": "Role[]"
+        },
+        {
+          "name": "counts_toward_streak",
+          "type": "boolean"
+        },
+        {
+          "name": "point_reward",
+          "type": "integer"
+        },
+        {
+          "name": "max_late_minutes",
+          "type": "integer NULL"
+        },
+        {
+          "name": "late_penalty_points",
+          "type": "integer NULL"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp(3)"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp(3)"
+        }
+      ],
+      "sources": [
+        {
+          "path": "sekkha-api/prisma/schema.prisma",
+          "line": 212,
+          "end_line": 244
+        }
+      ]
+    },
+    {
+      "id": "attendances",
+      "label": "attendances",
+      "tag": "Events",
+      "row": 1,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "user_id",
+          "type": "text",
+          "references": "users.id",
+          "key": "fk"
+        },
+        {
+          "name": "event_id",
+          "type": "text",
+          "references": "events.id",
+          "key": "fk"
+        },
+        {
+          "name": "method",
+          "type": "AttendanceMethod"
+        },
+        {
+          "name": "points_earned",
+          "type": "integer"
+        },
+        {
+          "name": "is_late",
+          "type": "boolean"
+        },
+        {
+          "name": "late_penalty_applied",
+          "type": "integer"
+        },
+        {
+          "name": "badge_activity_id",
+          "type": "text NULL",
+          "references": "badge_activities.id",
+          "key": "fk"
+        },
+        {
+          "name": "badge_bonus_points",
+          "type": "integer"
+        },
+        {
+          "name": "is_finalized",
+          "type": "boolean"
+        },
+        {
+          "name": "scanned_at",
+          "type": "timestamp(3)"
+        }
+      ],
+      "sources": [
+        {
+          "path": "sekkha-api/prisma/schema.prisma",
+          "line": 248,
+          "end_line": 271
+        }
+      ]
+    },
+    {
+      "id": "badge_activities",
+      "label": "badge_activities",
+      "tag": "Catalog",
+      "row": 2,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "label",
+          "type": "text"
+        },
+        {
+          "name": "description",
+          "type": "text NULL"
+        },
+        {
+          "name": "bonus_points",
+          "type": "integer"
+        },
+        {
+          "name": "is_active",
+          "type": "boolean"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp(3)"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp(3)"
+        }
+      ],
+      "sources": [
+        {
+          "path": "sekkha-api/prisma/schema.prisma",
+          "line": 275,
+          "end_line": 289
+        }
+      ]
+    },
+    {
+      "id": "point_rules",
+      "label": "point_rules",
+      "tag": "Points",
+      "row": 2,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "code",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "label",
+          "type": "text"
+        },
+        {
+          "name": "points",
+          "type": "integer"
+        },
+        {
+          "name": "description",
+          "type": "text NULL"
+        },
+        {
+          "name": "category",
+          "type": "text"
+        },
+        {
+          "name": "is_active",
+          "type": "boolean"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp(3)"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp(3)"
+        }
+      ],
+      "sources": [
+        {
+          "path": "sekkha-api/prisma/schema.prisma",
+          "line": 293,
+          "end_line": 308
+        }
+      ]
+    },
+    {
+      "id": "point_transactions",
+      "label": "point_transactions",
+      "tag": "Points",
+      "row": 1,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "user_id",
+          "type": "text",
+          "references": "users.id",
+          "key": "fk"
+        },
+        {
+          "name": "rule_id",
+          "type": "text NULL",
+          "references": "point_rules.id",
+          "key": "fk"
+        },
+        {
+          "name": "amount",
+          "type": "integer"
+        },
+        {
+          "name": "type",
+          "type": "PointTransactionType"
+        },
+        {
+          "name": "description",
+          "type": "text NULL"
+        },
+        {
+          "name": "reference_id",
+          "type": "text NULL"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp(3)"
+        },
+        {
+          "name": "effective_at",
+          "type": "timestamp(3) NULL"
+        },
+        {
+          "name": "corrected_attendance_id",
+          "type": "text NULL"
+        }
+      ],
+      "sources": [
+        {
+          "path": "sekkha-api/prisma/schema.prisma",
+          "line": 312,
+          "end_line": 336
+        }
+      ]
+    },
+    {
+      "id": "service_role_corrections",
+      "label": "service_role_corrections",
+      "tag": "Events",
+      "row": 2,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "event_id",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "request_id",
+          "type": "text",
+          "key": "pk"
+        },
+        {
+          "name": "actor_id",
+          "type": "text"
+        },
+        {
+          "name": "reason",
+          "type": "text"
+        },
+        {
+          "name": "changes",
+          "type": "jsonb"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp(3)"
+        }
+      ],
+      "sources": [
+        {
+          "path": "sekkha-api/prisma/schema.prisma",
+          "line": 338,
+          "end_line": 348
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "passkey_credentials_user_id",
+      "from": "passkey_credentials",
+      "to": "users",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one",
+      "toOptional": false,
+      "identifying": false
+    },
+    {
+      "id": "user_profiles_user_id",
+      "from": "user_profiles",
+      "to": "users",
+      "fromCardinality": "one",
+      "fromOptional": true,
+      "toCardinality": "one",
+      "toOptional": false,
+      "identifying": true
+    },
+    {
+      "id": "user_profiles_school_id",
+      "from": "user_profiles",
+      "to": "schools",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one",
+      "toOptional": true,
+      "identifying": false
+    },
+    {
+      "id": "user_stats_user_id",
+      "from": "user_stats",
+      "to": "users",
+      "fromCardinality": "one",
+      "fromOptional": true,
+      "toCardinality": "one",
+      "toOptional": false,
+      "identifying": true
+    },
+    {
+      "id": "schools_requested_by",
+      "from": "schools",
+      "to": "users",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one",
+      "toOptional": true,
+      "identifying": false
+    },
+    {
+      "id": "schools_reviewed_by",
+      "from": "schools",
+      "to": "users",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one",
+      "toOptional": true,
+      "identifying": false
+    },
+    {
+      "id": "events_event_type_id",
+      "from": "events",
+      "to": "event_types",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one",
+      "toOptional": true,
+      "identifying": false
+    },
+    {
+      "id": "events_season_id",
+      "from": "events",
+      "to": "seasons",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one",
+      "toOptional": true,
+      "identifying": false
+    },
+    {
+      "id": "attendances_user_id",
+      "from": "attendances",
+      "to": "users",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one",
+      "toOptional": false,
+      "identifying": false
+    },
+    {
+      "id": "attendances_event_id",
+      "from": "attendances",
+      "to": "events",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one",
+      "toOptional": false,
+      "identifying": false
+    },
+    {
+      "id": "attendances_badge_activity_id",
+      "from": "attendances",
+      "to": "badge_activities",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one",
+      "toOptional": true,
+      "identifying": false
+    },
+    {
+      "id": "point_transactions_user_id",
+      "from": "point_transactions",
+      "to": "users",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one",
+      "toOptional": false,
+      "identifying": false
+    },
+    {
+      "id": "point_transactions_rule_id",
+      "from": "point_transactions",
+      "to": "point_rules",
+      "fromCardinality": "many",
+      "fromOptional": true,
+      "toCardinality": "one",
+      "toOptional": true,
+      "identifying": false
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Column notes",
+      "items": [
+        "users.email — Tier 2: AES-256-GCM ciphertext",
+        "users.email_bindex — Tier 2: HMAC-SHA256 Blind Index for O(1) lookup & unique constraint",
+        "schools.type — \"SMP\" | \"SMA/SMK\" | \"Universitas\" | \"Umum\"",
+        "seasons.name — e.g. \"Season 1 - Q1 2026\", \"Season Vassa 2026\"",
+        "seasons.code — e.g. \"S2026-Q1\"",
+        "attendances — UNIQUE (user_id, event_id)",
+        "point_rules.code — e.g. \"attendance_rutin\", \"attendance_special\", \"streak_bonus\""
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Constraints and column notes",
+      "items": [
+        "point_rules.category — \"attendance\" | \"streak\" | \"general\"",
+        "point_transactions.amount — e.g. +50, +100, -50",
+        "point_transactions.reference_id — e.g. attendanceId or eventId",
+        "point_transactions — UNIQUE (user_id, reference_id, type)",
+        "service_role_corrections — PRIMARY KEY (event_id, request_id)"
+      ]
+    }
+  ]
+}

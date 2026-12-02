@@ -221,4 +221,4 @@ Response 201:
 - `prd-sekkha/configure/masterdata/schools.md` — spesifikasi direktori sekolah
 - `prd-sekkha/configure/pointRules.md` — spesifikasi aturan poin
 - `prd-sekkha/configure/seasons.md` — spesifikasi season leaderboard
-- `prd-sekkha/api-contract.md` — Master API Contract
+- `docs/prd-sekkha/openapi.yaml` — Master API Contract

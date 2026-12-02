@@ -101,7 +101,7 @@ Folder ini sedang dalam proses migrasi dari **Radix UI** ke **Base UI** sebagai 
 
 ## Backend Reference
 
-Kontrak API ada di `../sekkha-api-contract.md` (sumber kebenaran untuk endpoint, payload, response).
+Kontrak API ada di [OpenAPI](../docs/prd-sekkha/openapi.yaml) (sumber kebenaran untuk endpoint, payload, response).
 
 ---
 

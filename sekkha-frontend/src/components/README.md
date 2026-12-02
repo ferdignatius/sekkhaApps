@@ -52,4 +52,4 @@ import { Button } from "@/components/base/Button"   // ← yang ini
 import { Button } from "@/components/ui/button"     // ← shadcn mentah, tidak sesuai design
 ```
 
-Lihat `sekkha-frontend/sekkha-api-contract.md` dan `DESIGN.md` di root repo untuk konteks desain.
+Lihat [OpenAPI](../../../docs/prd-sekkha/openapi.yaml) dan `DESIGN.md` di root repo untuk konteks desain.

@@ -1,0 +1,4066 @@
+# Sekkha Apps API contract. OpenAPI Specification 3.1.
+openapi: "3.1.0"
+info:
+  title: "Sekkha Apps API"
+  version: "1.0.0"
+  description: "Migrasi kontrak REST dari dokumen master. Skema payload mengikuti contoh terdokumentasi. Deskripsi operasi memuat aturan dan pengecualian."
+servers:
+  -
+    url: "/"
+  -
+    url: "http://localhost:4000"
+    description: "Backend lokal untuk pengembangan"
+security:
+  -
+    bearerAuth: []
+tags:
+  -
+    name: "Auth"
+    description: "Registrasi, OTP, login, sesi, dan pemulihan akun."
+  -
+    name: "Users"
+    description: "Profil, riwayat aktivitas, dan keamanan akun."
+  -
+    name: "Home"
+    description: "Ringkasan beranda anggota."
+  -
+    name: "Events"
+    description: "Jadwal, siklus acara, dan presensi."
+  -
+    name: "Leaderboard"
+    description: "Peringkat komunitas dan snapshot."
+  -
+    name: "People"
+    description: "Direktori jemaat dan akun yang disiapkan pengurus."
+  -
+    name: "Pengurus"
+    description: "Analitik kehadiran dan retensi jemaat."
+  -
+    name: "Schools"
+    description: "Master data sekolah dan statistik."
+  -
+    name: "Configure"
+    description: "Kategori acara, peran pelayanan, ambang batas, musim, dan aturan poin."
+paths:
+  "/api/auth/register-request":
+    post:
+      operationId: "postAuthRegisterRequest"
+      tags:
+        - "Auth"
+      summary: "Mengirimkan 6 digit kode OTP registrasi ke email calon pengguna."
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "object"
+                        properties:
+                          expires_in_seconds:
+                            type: "integer"
+              example:
+                status: "success"
+                code: 200
+                message: "Kode OTP registrasi telah dikirim ke email Anda"
+                data:
+                  expires_in_seconds: 600
+      security: []
+      requestBody:
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                email:
+                  type: "string"
+                password:
+                  type: "string"
+                name:
+                  type: "string"
+            example:
+              email: "budi@example.com"
+              password: "Password123!"
+              name: "Budi Santoso"
+      description: "Mengirimkan 6 digit kode OTP registrasi ke email calon pengguna.\n- **Akses**: Publik\n\n  *(Catatan: `username` dan `user_number` tidak dikirim client. Keduanya di-generate sistem setelah OTP terverifikasi.)*"
+  "/api/auth/register-verify-otp":
+    post:
+      operationId: "postAuthRegisterVerifyOtp"
+      tags:
+        - "Auth"
+      summary: "Memverifikasi kode OTP registrasi, membuat akun pengguna baru di database dengan role default `member`, dan langsung menerbit"
+      responses:
+        "201":
+          description: "HTTP 201"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "object"
+                        properties:
+                          accessToken:
+                            type: "string"
+                          expiresInSeconds:
+                            type: "integer"
+                          onboarding_completed:
+                            type: "boolean"
+                          user:
+                            type: "object"
+                            properties:
+                              id:
+                                type: "string"
+                              user_number:
+                                type: "integer"
+                              email:
+                                type: "string"
+                              username:
+                                type: "string"
+                              name:
+                                type: "string"
+                              role:
+                                type: "string"
+              example:
+                status: "success"
+                code: 201
+                message: "Registrasi akun berhasil"
+                data:
+                  accessToken: "eyJhbGciOiJIUzI1NiIsIn..."
+                  expiresInSeconds: 900
+                  onboarding_completed: false
+                  user:
+                    id: "usr_abc123"
+                    user_number: 2026102301
+                    email: "budi@example.com"
+                    username: "budi48291"
+                    name: "Budi Santoso"
+                    role: "member"
+      security: []
+      requestBody:
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                email:
+                  type: "string"
+                otp:
+                  type: "string"
+            example:
+              email: "budi@example.com"
+              otp: "123456"
+      description: "Memverifikasi kode OTP registrasi, membuat akun pengguna baru di database dengan role default `member`, dan langsung menerbitkan sesi aktif.\n- **Akses**: Publik"
+  "/api/auth/resend-otp":
+    post:
+      operationId: "postAuthResendOtp"
+      tags:
+        - "Auth"
+      summary: "Mengirim ulang OTP registrasi jika kode kedaluwarsa atau belum diterima."
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "object"
+                        properties:
+                          expires_in_seconds:
+                            type: "integer"
+              example:
+                status: "success"
+                code: 200
+                message: "Kode OTP registrasi telah dikirim ke email Anda"
+                data:
+                  expires_in_seconds: 600
+      security: []
+      requestBody:
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                email:
+                  type: "string"
+            example:
+              email: "budi@example.com"
+      description: "Mengirim ulang OTP registrasi jika kode kedaluwarsa atau belum diterima.\n- **Akses**: Publik\n\n- **Aturan**: Wajib menunggu cooldown 60 detik antar permintaan resend (`429 OTP_RESEND_COOLDOWN`) dan memiliki sesi OTP registrasi yang aktif (jika sudah terdaftar atau tidak ada sesi aktif, mengembalikan `400 REGISTRATION_SESSION_EXPIRED`).\n- **Response (200 OK)**: Sama seperti `POST /register-request`."
+  "/api/auth/login":
+    post:
+      operationId: "postAuthLogin"
+      tags:
+        - "Auth"
+      summary: "Masuk dengan kredensial password."
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "object"
+                        properties:
+                          accessToken:
+                            type: "string"
+                          expiresInSeconds:
+                            type: "integer"
+                          onboarding_completed:
+                            type: "boolean"
+                          requires_password_change:
+                            type: "boolean"
+                          user:
+                            type: "object"
+                            properties:
+                              id:
+                                type: "string"
+                              user_number:
+                                type: "integer"
+                              email:
+                                type: "string"
+                              username:
+                                type: "string"
+                              name:
+                                type: "string"
+                              role:
+                                type: "string"
+              example:
+                status: "success"
+                code: 200
+                message: "Login berhasil"
+                data:
+                  accessToken: "eyJhbGciOiJIUzI1NiIsIn..."
+                  expiresInSeconds: 900
+                  onboarding_completed: true
+                  requires_password_change: false
+                  user:
+                    id: "usr_abc123"
+                    user_number: 2026102301
+                    email: "budi@example.com"
+                    username: "budi48291"
+                    name: "Budi Santoso"
+                    role: "member"
+      security: []
+      requestBody:
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                identifier:
+                  type: "string"
+                password:
+                  type: "string"
+            example:
+              identifier: "budi@example.com"
+              password: "Password123!"
+      description: "Masuk dengan kredensial password.\n- **Akses**: Publik\n\n  *(Catatan: `identifier` menerima `username`, `userNumber` 10-digit, atau `email` yang sudah terverifikasi).*\n\n  *(Header set-cookie: `sekkha_refresh_token=...; HttpOnly; SameSite=Lax`)*\n\n  Untuk akun pre-provisioning yang belum claim (`is_claimed: false`) dan masih memakai password dummy, response berisi `requires_password_change: true` dan token onboarding terbatas yang hanya boleh mengakses `POST /api/users/change-password`, `POST /api/users/email-verification/*`, dan `PATCH /api/users/me/onboarding`."
+  "/api/auth/refresh":
+    post:
+      operationId: "postAuthRefresh"
+      tags:
+        - "Auth"
+      summary: "Memperbarui Access Token menggunakan token dari HttpOnly cookie."
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "object"
+                        properties:
+                          accessToken:
+                            type: "string"
+                          expiresInSeconds:
+                            type: "integer"
+                          user:
+                            type: "object"
+                            properties:
+                              id:
+                                type: "string"
+                              user_number:
+                                type: "integer"
+                              email:
+                                type: "string"
+                              username:
+                                type: "string"
+                              name:
+                                type: "string"
+                              role:
+                                type: "string"
+                              onboarding_completed:
+                                type: "boolean"
+              example:
+                status: "success"
+                code: 200
+                message: "Sesi token berhasil diperbarui"
+                data:
+                  accessToken: "eyJhbGciOiJIUzI1NiIsIn..."
+                  expiresInSeconds: 900
+                  user:
+                    id: "usr_abc123"
+                    user_number: 2026102301
+                    email: "budi@example.com"
+                    username: "budi48291"
+                    name: "Budi Santoso"
+                    role: "member"
+                    onboarding_completed: true
+      security:
+        -
+          refreshCookie: []
+      description: "Memperbarui Access Token menggunakan token dari HttpOnly cookie.\n- **Akses**: Publik (memerlukan cookie `sekkha_refresh_token`)"
+  "/api/auth/logout":
+    post:
+      operationId: "postAuthLogout"
+      tags:
+        - "Auth"
+      summary: "Mencabut sesi saat ini dan menghapus cookie refresh token."
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "null"
+              example:
+                status: "success"
+                code: 200
+                message: "Logout berhasil"
+                data: null
+      description: "Mencabut sesi saat ini dan menghapus cookie refresh token.\n- **Akses**: Terautentikasi (`requireAuth`)\n- **Headers**: `Authorization: Bearer <accessToken>`"
+  "/api/auth/verify":
+    get:
+      operationId: "getAuthVerify"
+      tags:
+        - "Auth"
+      summary: "Memverifikasi keabsahan JWT saat booting aplikasi web."
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "object"
+                        properties:
+                          user:
+                            type: "object"
+                            properties:
+                              id:
+                                type: "string"
+                              user_number:
+                                type: "integer"
+                              email:
+                                type: "string"
+                              username:
+                                type: "string"
+                              name:
+                                type: "string"
+                              role:
+                                type: "string"
+                          onboarding_completed:
+                            type: "boolean"
+              example:
+                status: "success"
+                code: 200
+                message: "Sesi valid"
+                data:
+                  user:
+                    id: "usr_abc123"
+                    user_number: 2026102301
+                    email: "budi@example.com"
+                    username: "budi48291"
+                    name: "Budi Santoso"
+                    role: "member"
+                  onboarding_completed: true
+      description: "Memverifikasi keabsahan JWT saat booting aplikasi web.\n- **Akses**: Terautentikasi (`requireAuth`)"
+  "/api/auth/forgot-password/request":
+    post:
+      operationId: "postAuthForgotPasswordRequest"
+      tags:
+        - "Auth"
+      summary: "Meminta pengiriman OTP reset kata sandi (Anti Email-Enumeration: selalu mengembalikan respons sukses meskipun email belum ter"
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "null"
+              example:
+                status: "success"
+                code: 200
+                message: "Jika email terdaftar, instruksi dan kode OTP reset password telah dikirim"
+                data: null
+      security: []
+      requestBody:
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                email:
+                  type: "string"
+            example:
+              email: "budi@example.com"
+      description: "Meminta pengiriman OTP reset kata sandi (Anti Email-Enumeration: selalu mengembalikan respons sukses meskipun email belum terdaftar).\n- **Akses**: Publik"
+  "/api/auth/forgot-password/verify-otp":
+    post:
+      operationId: "postAuthForgotPasswordVerifyOtp"
+      tags:
+        - "Auth"
+      summary: "Memvalidasi OTP reset password dan mendapatkan `reset_token`."
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "object"
+                        properties:
+                          reset_token:
+                            type: "string"
+                          expires_in_seconds:
+                            type: "integer"
+              example:
+                status: "success"
+                code: 200
+                message: "OTP valid"
+                data:
+                  reset_token: "rst_token_string_here"
+                  expires_in_seconds: 600
+      security: []
+      requestBody:
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                email:
+                  type: "string"
+                otp:
+                  type: "string"
+            example:
+              email: "budi@example.com"
+              otp: "654321"
+      description: "Memvalidasi OTP reset password dan mendapatkan `reset_token`.\n- **Akses**: Publik"
+  "/api/auth/forgot-password/reset":
+    post:
+      operationId: "postAuthForgotPasswordReset"
+      tags:
+        - "Auth"
+      summary: "Menetapkan password baru menggunakan `reset_token`. Seluruh sesi login lama otomatis dibatalkan."
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "null"
+              example:
+                status: "success"
+                code: 200
+                message: "Password berhasil diperbarui. Silakan login kembali."
+                data: null
+      security: []
+      requestBody:
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                email:
+                  type: "string"
+                reset_token:
+                  type: "string"
+                newPassword:
+                  type: "string"
+            example:
+              email: "budi@example.com"
+              reset_token: "rst_token_string_here"
+              newPassword: "NewStrongPassword123!"
+      description: "Menetapkan password baru menggunakan `reset_token`. Seluruh sesi login lama otomatis dibatalkan.\n- **Akses**: Publik"
+  "/api/users/me":
+    get:
+      operationId: "getUsersMe"
+      tags:
+        - "Users"
+      summary: "Mengambil detail profil akun yang sedang login."
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "object"
+                        properties:
+                          id:
+                            type: "string"
+                          user_number:
+                            type: "integer"
+                          username:
+                            type: "string"
+                          name:
+                            type: "string"
+                          email:
+                            type: "string"
+                          email_verified:
+                            type: "boolean"
+                          pending_email: {}
+                          role:
+                            type: "string"
+                          is_claimed:
+                            type: "boolean"
+                          onboarding_completed:
+                            type: "boolean"
+                          school_id:
+                            type: "string"
+                          school:
+                            type: "string"
+                          class_grade:
+                            type: "string"
+                          points:
+                            type: "integer"
+                          joined_at:
+                            type: "string"
+              example:
+                status: "success"
+                code: 200
+                message: "Request completed successfully"
+                data:
+                  id: "usr_abc123"
+                  user_number: 2026102301
+                  username: "budi48291"
+                  name: "Budi Santoso"
+                  email: "budi@example.com"
+                  email_verified: true
+                  pending_email: null
+                  role: "member"
+                  is_claimed: true
+                  onboarding_completed: true
+                  school_id: "sch_12345"
+                  school: "SMA Negeri 1 Jakarta"
+                  class_grade: "11"
+                  points: 350
+                  joined_at: "2026-10-23T00:00:00.000Z"
+      description: "Mengambil detail profil akun yang sedang login.\n- **Akses**: Terautentikasi (`requireAuth`)"
+    patch:
+      operationId: "patchUsersMe"
+      tags:
+        - "Users"
+      summary: "Memperbarui profil mandiri pengguna."
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "object"
+                        properties:
+                          id:
+                            type: "string"
+                          user_number:
+                            type: "integer"
+                          username:
+                            type: "string"
+                          name:
+                            type: "string"
+                          email:
+                            type: "string"
+                          email_verified:
+                            type: "boolean"
+                          pending_email: {}
+                          role:
+                            type: "string"
+                          is_claimed:
+                            type: "boolean"
+                          onboarding_completed:
+                            type: "boolean"
+                          school_id:
+                            type: "string"
+                          school:
+                            type: "string"
+                          class_grade:
+                            type: "string"
+                          points:
+                            type: "integer"
+                          joined_at:
+                            type: "string"
+              example:
+                status: "success"
+                code: 200
+                message: "Request completed successfully"
+                data:
+                  id: "usr_abc123"
+                  user_number: 2026102301
+                  username: "budi48291"
+                  name: "Budi Santoso"
+                  email: "budi@example.com"
+                  email_verified: true
+                  pending_email: null
+                  role: "member"
+                  is_claimed: true
+                  onboarding_completed: true
+                  school_id: "sch_12345"
+                  school: "SMA Negeri 1 Jakarta"
+                  class_grade: "11"
+                  points: 350
+                  joined_at: "2026-10-23T00:00:00.000Z"
+      requestBody:
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                name:
+                  type: "string"
+                username:
+                  type: "string"
+                school_id:
+                  type: "string"
+                class_grade:
+                  type: "string"
+            example:
+              name: "Budi Santoso"
+              username: "budi.santoso"
+              school_id: "sch_12345"
+              class_grade: "11"
+      description: "Memperbarui profil mandiri pengguna.\n- **Akses**: Terautentikasi (`requireAuth`)\n- **Request Body** *(semua opsional)*:\n\n  *(Catatan: `email`, `user_number`, dan `role` tidak dapat diubah lewat endpoint ini. Email diubah lewat `POST /api/users/email-verification/request`.)*\n- **Response (200 OK)**: Envelope standar dengan `data` berbentuk sama seperti `GET /api/users/me`."
+  "/api/users/me/onboarding":
+    patch:
+      operationId: "patchUsersMeOnboarding"
+      tags:
+        - "Users"
+      summary: "Menyelesaikan tahap awal perkenalan/onboarding profil pengguna."
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "object"
+                        properties:
+                          onboarding_completed:
+                            type: "boolean"
+              example:
+                status: "success"
+                code: 200
+                message: "Onboarding completed"
+                data:
+                  onboarding_completed: true
+      description: "Menyelesaikan tahap awal perkenalan/onboarding profil pengguna.\n- **Akses**: Terautentikasi (`requireAuth`)"
+  "/api/users/me/streak":
+    get:
+      operationId: "getUsersMeStreak"
+      tags:
+        - "Users"
+      summary: "Mengambil status keaktifan beruntun mingguan (*weekly attendance streak*)."
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "object"
+                        properties:
+                          current_streak:
+                            type: "integer"
+                          longest_streak:
+                            type: "integer"
+                          last_attended:
+                            type: "string"
+              example:
+                status: "success"
+                code: 200
+                message: "Request completed successfully"
+                data:
+                  current_streak: 4
+                  longest_streak: 12
+                  last_attended: "2026-09-13T09:30:00.000Z"
+      description: "Mengambil status keaktifan beruntun mingguan (*weekly attendance streak*).\n- **Akses**: Terautentikasi (`requireAuth`)"
+  "/api/users/me/attendances":
+    get:
+      operationId: "getUsersMeAttendances"
+      tags:
+        - "Users"
+      summary: "Mengambil riwayat absensi acara yang pernah dihadiri."
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "object"
+                        properties:
+                          items:
+                            type: "array"
+                            items:
+                              type: "object"
+                              properties:
+                                id:
+                                  type: "string"
+                                event_id:
+                                  type: "string"
+                                event_title:
+                                  type: "string"
+                                event_date:
+                                  type: "string"
+                                method:
+                                  type: "string"
+                                points_earned:
+                                  type: "integer"
+                                scanned_at:
+                                  type: "string"
+                          pagination:
+                            type: "object"
+                            properties:
+                              next_cursor: {}
+                              total:
+                                type: "integer"
+              example:
+                status: "success"
+                code: 200
+                message: "Request completed successfully"
+                data:
+                  items:
+                    -
+                      id: "att_123"
+                      event_id: "evt_456"
+                      event_title: "Kebaktian Remaja"
+                      event_date: "2026-09-13T09:00:00.000Z"
+                      method: "qr"
+                      points_earned: 25
+                      scanned_at: "2026-09-13T09:15:22.000Z"
+                  pagination:
+                    next_cursor: null
+                    total: 42
+      parameters:
+        -
+          name: "limit"
+          in: "query"
+          required: false
+          description: "(default: 10, max: 50)"
+          schema:
+            type: "integer"
+            maximum: 50
+            default: 10
+        -
+          name: "cursor"
+          in: "query"
+          required: false
+          description: "(opsional)"
+          schema:
+            type: "string"
+      description: "Mengambil riwayat absensi acara yang pernah dihadiri.\n- **Akses**: Terautentikasi (`requireAuth`)\n- **Query Parameters**: `limit` (default: 10, max: 50), `cursor` (opsional)"
+  "/api/users/me/point-transactions":
+    get:
+      operationId: "getUsersMePointTransactions"
+      tags:
+        - "Users"
+      summary: "Mengambil riwayat mutasi penambahan/pengurangan poin."
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "object"
+                        properties:
+                          items:
+                            type: "array"
+                            items:
+                              type: "object"
+                              properties:
+                                id:
+                                  type: "string"
+                                points:
+                                  type: "integer"
+                                type:
+                                  type: "string"
+                                description:
+                                  type: "string"
+                                created_at:
+                                  type: "string"
+              example:
+                status: "success"
+                code: 200
+                message: "Request completed successfully"
+                data:
+                  items:
+                    -
+                      id: "tx_789"
+                      points: 50
+                      type: "event_attendance"
+                      description: "Presensi Acara: Kebaktian Remaja"
+                      created_at: "2026-09-13T09:15:22.000Z"
+      description: "Mengambil riwayat mutasi penambahan/pengurangan poin.\n- **Akses**: Terautentikasi (`requireAuth`)"
+  "/api/users/change-password":
+    post:
+      operationId: "postUsersChangePassword"
+      tags:
+        - "Users"
+      summary: "Mengubah kata sandi akun secara mandiri. Untuk akun pre-provisioning yang belum claim, `currentPassword` adalah password dumm"
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "object"
+                        properties:
+                          password_changed_by_user:
+                            type: "boolean"
+                          is_claimed:
+                            type: "boolean"
+              example:
+                status: "success"
+                code: 200
+                message: "Password berhasil diubah. Seluruh sesi lain telah dikeluarkan."
+                data:
+                  password_changed_by_user: true
+                  is_claimed: false
+      requestBody:
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                currentPassword:
+                  type: "string"
+                newPassword:
+                  type: "string"
+            example:
+              currentPassword: "OldPassword123!"
+              newPassword: "NewStrongPassword456!"
+      description: "Mengubah kata sandi akun secara mandiri. Untuk akun pre-provisioning yang belum claim, `currentPassword` adalah password dummy dan endpoint ini menjadi langkah wajib claim account.\n- **Akses**: Terautentikasi (`requireAuth`)\n\n  *(Catatan: `is_claimed` menjadi `true` hanya setelah password baru dan email verified selesai.)*"
+  "/api/users/email-verification/request":
+    post:
+      operationId: "postUsersEmailVerificationRequest"
+      tags:
+        - "Users"
+      summary: "Meminta kode verifikasi 6 digit untuk email baru (claim account maupun ganti email). Email baru disimpan sebagai `pending_ema"
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "object"
+                        properties:
+                          expires_in_seconds:
+                            type: "integer"
+                          resend_after_seconds:
+                            type: "integer"
+              example:
+                status: "success"
+                code: 200
+                message: "Verification code sent if the email is available"
+                data:
+                  expires_in_seconds: 600
+                  resend_after_seconds: 60
+      requestBody:
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                email:
+                  type: "string"
+            example:
+              email: "baru@example.com"
+      description: "Meminta kode verifikasi 6 digit untuk email baru (claim account maupun ganti email). Email baru disimpan sebagai `pending_email`, email lama tetap aktif sampai kode valid.\n- **Akses**: Terautentikasi (`requireAuth`, termasuk token onboarding)\n- **Rate Limit**: 5 request per 15 menit per user dan per IP. Cooldown kirim ulang 60 detik.\n\n- **Response (200 OK)** *(generik, tidak membocorkan apakah email sudah dipakai)*:"
+  "/api/users/email-verification/confirm":
+    post:
+      operationId: "postUsersEmailVerificationConfirm"
+      tags:
+        - "Users"
+      summary: "Mengonfirmasi kode verifikasi email. Kode kedaluwarsa 10 menit dan maksimal 5 percobaan."
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "object"
+                        properties:
+                          email:
+                            type: "string"
+                          email_verified:
+                            type: "boolean"
+                          is_claimed:
+                            type: "boolean"
+              example:
+                status: "success"
+                code: 200
+                message: "Email verified"
+                data:
+                  email: "baru@example.com"
+                  email_verified: true
+                  is_claimed: true
+        "400":
+          description: "HTTP 400"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Envelope"
+        "429":
+          description: "HTTP 429"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Envelope"
+      requestBody:
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                code:
+                  type: "string"
+            example:
+              code: "123456"
+      description: "Mengonfirmasi kode verifikasi email. Kode kedaluwarsa 10 menit dan maksimal 5 percobaan.\n- **Akses**: Terautentikasi (`requireAuth`, termasuk token onboarding)\n\n- **Error Khusus**:\n  - `400 Bad Request`: Kode salah, kedaluwarsa, atau challenge dibatalkan setelah 5 percobaan.\n  - `429 Too Many Requests`: Melebihi rate limit."
+  "/api/users/me/export":
+    get:
+      operationId: "getUsersMeExport"
+      tags:
+        - "Users"
+      summary: "Mengunduh salinan arsip data pribadi dalam format JSON terenkripsi/terbaca."
+      responses:
+        "200":
+          description: "HTTP 200"
+      description: "Mengunduh salinan arsip data pribadi dalam format JSON terenkripsi/terbaca.\n- **Akses**: Terautentikasi (`requireAuth`)\n- **Response (200 OK)**: Seluruh metadata profil, relasi kehadiran, dan poin."
+  "/api/users/me/delete-account":
+    post:
+      operationId: "postUsersMeDeleteAccount"
+      tags:
+        - "Users"
+      summary: "Menghapus permanen akun atas permintaan mandiri."
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "null"
+              example:
+                status: "success"
+                code: 200
+                message: "Akun Anda telah berhasil dihapus secara permanen."
+                data: null
+      requestBody:
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                password:
+                  type: "string"
+                confirmation:
+                  type: "string"
+            example:
+              password: "Password123!"
+              confirmation: "DELETE"
+      description: "Menghapus permanen akun atas permintaan mandiri.\n- **Akses**: Terautentikasi (`requireAuth`)"
+  "/api/home":
+    get:
+      operationId: "getHome"
+      tags:
+        - "Home"
+      summary: "GET /api/home"
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  profile:
+                    type: "object"
+                    properties:
+                      id:
+                        type: "string"
+                      name:
+                        type: "string"
+                      role:
+                        type: "string"
+                      user_number:
+                        type: "integer"
+                      points:
+                        type: "integer"
+                  streak:
+                    type: "object"
+                    properties:
+                      current_streak:
+                        type: "integer"
+                      longest_streak:
+                        type: "integer"
+                      last_attended:
+                        type: "string"
+                  events:
+                    type: "array"
+                    items:
+                      type: "object"
+                      properties:
+                        id:
+                          type: "string"
+                        title:
+                          type: "string"
+                        location:
+                          type: "string"
+                        event_date:
+                          type: "string"
+                        event_type:
+                          type: "string"
+                  activities:
+                    type: "array"
+                    items:
+                      type: "object"
+                      properties:
+                        event_id:
+                          type: "string"
+                        event_title:
+                          type: "string"
+                        scanned_at:
+                          type: "string"
+                        points:
+                          type: "integer"
+              example:
+                profile:
+                  id: "usr_abc123"
+                  name: "Budi Santoso"
+                  role: "member"
+                  user_number: 2026102301
+                  points: 350
+                streak:
+                  current_streak: 4
+                  longest_streak: 12
+                  last_attended: "2026-09-13T09:30:00.000Z"
+                events:
+                  -
+                    id: "evt_sunday_01"
+                    title: "Kebaktian Remaja Minggu Pagi"
+                    location: "Dhammasala Utama"
+                    event_date: "2026-09-20T09:00:00.000Z"
+                    event_type: "rutin"
+                activities:
+                  -
+                    event_id: "evt_sunday_prev"
+                    event_title: "Kebaktian Remaja Minggu Lalu"
+                    scanned_at: "2026-09-13T09:15:22.000Z"
+                    points: 50
+      description: "- **Akses**: Terautentikasi (`requireAuth`)"
+  "/api/events":
+    get:
+      operationId: "getEvents"
+      tags:
+        - "Events"
+      summary: "Mengambil daftar acara. Member hanya melihat acara dengan visibilitas `all` / `member`."
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "array"
+                        items:
+                          type: "object"
+                          properties:
+                            id:
+                              type: "string"
+                            title:
+                              type: "string"
+                            description:
+                              type: "string"
+                            location:
+                              type: "string"
+                            event_date:
+                              type: "string"
+                            event_type_id:
+                              type: "string"
+                            season_id:
+                              type: "string"
+                            status:
+                              type: "string"
+                            visibility:
+                              type: "string"
+                            target_roles:
+                              type: "array"
+                              items:
+                                type: "string"
+                            counts_toward_streak:
+                              type: "boolean"
+                            point_reward:
+                              type: "integer"
+                            max_late_minutes:
+                              type: "integer"
+                            late_penalty_points:
+                              type: "integer"
+              example:
+                status: "success"
+                code: 200
+                message: "Daftar acara berhasil diambil"
+                data:
+                  -
+                    id: "evt_sunday_01"
+                    title: "Kebaktian Remaja Minggu Pagi"
+                    description: "Kebaktian rutin mingguan dan sharing dhamma."
+                    location: "Dhammasala Utama"
+                    event_date: "2026-10-25T09:00:00.000Z"
+                    event_type_id: "typ_rutin_01"
+                    season_id: "sea_2026_q3"
+                    status: "scheduled"
+                    visibility: "all"
+                    target_roles:
+                      - "member"
+                      - "activist"
+                      - "organizer"
+                    counts_toward_streak: true
+                    point_reward: 50
+                    max_late_minutes: 30
+                    late_penalty_points: 15
+      parameters:
+        -
+          name: "page"
+          in: "query"
+          required: false
+          description: "(number, default: 1)"
+          schema:
+            type: "integer"
+            default: 1
+        -
+          name: "limit"
+          in: "query"
+          required: false
+          description: "(number, default: 20, max: 50)"
+          schema:
+            type: "integer"
+            maximum: 50
+            default: 20
+        -
+          name: "status"
+          in: "query"
+          required: false
+          description: "(string, opsional: `scheduled`, `active`, `closed`, `cancel`)"
+          schema:
+            type: "string"
+        -
+          name: "event_type_id"
+          in: "query"
+          required: false
+          description: "(string, opsional)"
+          schema:
+            type: "string"
+      description: "Mengambil daftar acara. Member hanya melihat acara dengan visibilitas `all` / `member`.\n- **Akses**: Terautentikasi (`requireAuth`)\n- **Query Parameters**:\n  - `page` (number, default: 1)\n  - `limit` (number, default: 20, max: 50)\n  - `status` (string, opsional: `scheduled`, `active`, `closed`, `cancel`)\n  - `event_type_id` (string, opsional)"
+    post:
+      operationId: "postEvents"
+      tags:
+        - "Events"
+      summary: "Membuat acara baru."
+      responses:
+        "201":
+          description: "HTTP 201"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "object"
+                        properties:
+                          id:
+                            type: "string"
+                          status:
+                            type: "string"
+              example:
+                status: "success"
+                code: 201
+                message: "Event berhasil dibuat"
+                data:
+                  id: "evt_new_01"
+                  status: "scheduled"
+        "400":
+          description: "HTTP 400"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  status:
+                    type: "string"
+                  code:
+                    type: "integer"
+                  message:
+                    type: "string"
+              example:
+                status: "error"
+                code: 400
+                message: "Event date cannot be in the past"
+      x-roles:
+        - "organizer"
+        - "admin"
+      requestBody:
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                title:
+                  type: "string"
+                description:
+                  type: "string"
+                location:
+                  type: "string"
+                event_date:
+                  type: "string"
+                event_type_id:
+                  type: "string"
+                season_id:
+                  type: "string"
+                visibility:
+                  type: "string"
+                counts_toward_streak:
+                  type: "boolean"
+                point_reward:
+                  type: "integer"
+                max_late_minutes:
+                  type: "integer"
+                late_penalty_points:
+                  type: "integer"
+            example:
+              title: "Pekan Penghayatan Dhamma 2026"
+              description: "Retreat meditasi dan pendalaman sutta 3 hari."
+              location: "Bhavana Center"
+              event_date: "2026-11-15T08:00:00.000Z"
+              event_type_id: "typ_khusus_02"
+              season_id: "sea_2026_q4"
+              visibility: "all"
+              counts_toward_streak: true
+              point_reward: 100
+              max_late_minutes: 30
+              late_penalty_points: 15
+      description: "Membuat acara baru.\n- **Akses**: Organizer & Admin (`requireRole(\"organizer\", \"admin\")`)\n- **Validasi Server-Side**:\n  - `event_date`: Wajib DateTime ISO dan harus **`event_date >= current date`** (waktu server saat request diterima). Jika lampau, menolak dengan `400 Bad Request`.\n\n- **Error (400 Bad Request)**:"
+  "/api/events/{id}":
+    get:
+      operationId: "getEventsId"
+      tags:
+        - "Events"
+      summary: "Mengambil detail satu acara secara lengkap."
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "object"
+                        properties:
+                          id:
+                            type: "string"
+                          title:
+                            type: "string"
+                          description:
+                            type: "string"
+                          location:
+                            type: "string"
+                          event_date:
+                            type: "string"
+                          event_type_id:
+                            type: "string"
+                          season_id:
+                            type: "string"
+                          status:
+                            type: "string"
+                          visibility:
+                            type: "string"
+                          counts_toward_streak:
+                            type: "boolean"
+                          point_reward:
+                            type: "integer"
+                          max_late_minutes:
+                            type: "integer"
+                          late_penalty_points:
+                            type: "integer"
+              example:
+                status: "success"
+                code: 200
+                message: "Detail event berhasil diambil"
+                data:
+                  id: "evt_sunday_01"
+                  title: "Kebaktian Remaja Minggu Pagi"
+                  description: "Kebaktian rutin mingguan dan sharing dhamma."
+                  location: "Dhammasala Utama"
+                  event_date: "2026-10-25T09:00:00.000Z"
+                  event_type_id: "typ_rutin_01"
+                  season_id: "sea_2026_q3"
+                  status: "scheduled"
+                  visibility: "all"
+                  counts_toward_streak: true
+                  point_reward: 50
+                  max_late_minutes: 30
+                  late_penalty_points: 15
+        "404":
+          description: "HTTP 404"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Envelope"
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+      description: "Mengambil detail satu acara secara lengkap.\n- **Akses**: Terautentikasi (`requireAuth`, dengan server-side visibility guard: `404 Not Found` jika role tidak berhak)"
+    put:
+      operationId: "putEventsId"
+      tags:
+        - "Events"
+      summary: "Memperbarui informasi acara yang telah ada (tidak dapat mengubah status acara)."
+      responses:
+        "200":
+          description: "HTTP 200"
+      x-roles:
+        - "organizer"
+        - "admin"
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+      description: "Memperbarui informasi acara yang telah ada (tidak dapat mengubah status acara).\n- **Akses**: Organizer & Admin (`requireRole(\"organizer\", \"admin\")`)\n- **Response (200 OK)**: Objek acara yang diperbarui."
+    delete:
+      operationId: "deleteEventsId"
+      tags:
+        - "Events"
+      summary: "Menghapus acara secara permanen dari sistem."
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  status:
+                    type: "string"
+                  code:
+                    type: "integer"
+                  message:
+                    type: "string"
+              example:
+                status: "success"
+                code: 200
+                message: "Event berhasil dihapus"
+      x-roles:
+        - "organizer"
+        - "admin"
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+      description: "Menghapus acara secara permanen dari sistem.\n- **Akses**: Organizer & Admin (`requireRole(\"organizer\", \"admin\")`)"
+  "/api/events/{id}/status":
+    patch:
+      operationId: "patchEventsIdStatus"
+      tags:
+        - "Events"
+      summary: "Memperbarui status siklus acara secara aman: `scheduled` → `active` → `closed`, `cancel`, atau reschedule dari `cancel` $\\rig"
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                anyOf:
+                  -
+                    allOf:
+                      -
+                        $ref: "#/components/schemas/Envelope"
+                      -
+                        type: "object"
+                        properties:
+                          data:
+                            type: "object"
+                            properties:
+                              id:
+                                type: "string"
+                              status:
+                                type: "string"
+                  -
+                    allOf:
+                      -
+                        $ref: "#/components/schemas/Envelope"
+                      -
+                        type: "object"
+                        properties:
+                          data:
+                            type: "object"
+                            properties:
+                              id:
+                                type: "string"
+                              status:
+                                type: "string"
+                              total_attendees:
+                                type: "integer"
+                              points_distributed:
+                                type: "boolean"
+                  -
+                    allOf:
+                      -
+                        $ref: "#/components/schemas/Envelope"
+                      -
+                        type: "object"
+                        properties:
+                          data:
+                            type: "object"
+                            properties:
+                              id:
+                                type: "string"
+                              status:
+                                type: "string"
+                              event_date:
+                                type: "string"
+              examples:
+                variant1:
+                  summary: "Response (200 OK - Start Event)"
+                  value:
+                    status: "success"
+                    code: 200
+                    message: "Event started successfully and attendance session is now active"
+                    data:
+                      id: "evt_sunday_01"
+                      status: "active"
+                variant2:
+                  summary: "Response (200 OK - Close & Finalize Event)"
+                  value:
+                    status: "success"
+                    code: 200
+                    message: "Event closed successfully and attendance points distributed"
+                    data:
+                      id: "evt_sunday_01"
+                      status: "closed"
+                      total_attendees: 42
+                      points_distributed: true
+                variant3:
+                  summary: "Response (200 OK - Reschedule Event)"
+                  value:
+                    status: "success"
+                    code: 200
+                    message: "Event rescheduled successfully"
+                    data:
+                      id: "evt_sunday_01"
+                      status: "scheduled"
+                      event_date: "2026-11-20T09:00:00.000Z"
+        "400":
+          description: "HTTP 400"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  status:
+                    type: "string"
+                  code:
+                    type: "integer"
+                  message:
+                    type: "string"
+              example:
+                status: "error"
+                code: 400
+                message: "Event cannot be activated because its scheduled date has already passed"
+      x-roles:
+        - "organizer"
+        - "admin"
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+      requestBody:
+        content:
+          "application/json":
+            schema:
+              anyOf:
+                -
+                  type: "object"
+                  properties:
+                    status:
+                      type: "string"
+                -
+                  type: "object"
+                  properties:
+                    status:
+                      type: "string"
+                    event_date:
+                      type: "string"
+            examples:
+              variant1:
+                summary: "Request Body (Mulai Acara)"
+                value:
+                  status: "active"
+              variant2:
+                summary: "Request Body (Reschedule Event dari `cancel` ke `scheduled`)"
+                value:
+                  status: "scheduled"
+                  event_date: "2026-11-20T09:00:00.000Z"
+      description: "Memperbarui status siklus acara secara aman: `scheduled` → `active` → `closed`, `cancel`, atau reschedule dari `cancel` $\\rightarrow$ `scheduled`.\n- **Akses**: Organizer & Admin (`requireRole(\"organizer\", \"admin\")`)\n\n  *(Validasi Mulai Acara: Event tidak boleh diaktifkan jika tanggal saat ini sudah melewati tanggal pelaksanaan event (`current date > event.event_date`); aktivasi diizinkan selama `current date <= event.event_date`).*\n\n  *(Validasi Reschedule: `event_date` wajib disertakan dan harus `>= current date`).*\n\n- **Error (400 Bad Request - Event Kadaluwarsa / Tanggal Terlewati)**:"
+  "/api/events/{id}/attendances":
+    post:
+      operationId: "postEventsIdAttendances"
+      tags:
+        - "Events"
+      summary: "Mencatat presensi jemaat oleh panitia di lokasi (via scan QR statis kartu jemaat atau input nomor anggota `userNumber` manual"
+      responses:
+        "201":
+          description: "HTTP 201"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "object"
+                        properties:
+                          attendance_id:
+                            type: "string"
+                          user_id:
+                            type: "string"
+                          name:
+                            type: "string"
+                          user_number:
+                            type: "string"
+                          is_late:
+                            type: "boolean"
+                          late_penalty_applied:
+                            type: "integer"
+                          points_earned:
+                            type: "integer"
+                          is_finalized:
+                            type: "boolean"
+                          scanned_at:
+                            type: "string"
+              example:
+                status: "success"
+                code: 201
+                message: "Attendance drafted successfully"
+                data:
+                  attendance_id: "att_001"
+                  user_id: "usr_abc123"
+                  name: "Budi Santoso"
+                  user_number: "202610230001"
+                  is_late: false
+                  late_penalty_applied: 0
+                  points_earned: 50
+                  is_finalized: false
+                  scanned_at: "2026-10-25T09:12:45.000Z"
+        "404":
+          description: "HTTP 404"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  status:
+                    type: "string"
+                  code:
+                    type: "integer"
+                  message:
+                    type: "string"
+              example:
+                status: "error"
+                code: 404
+                message: "User with specified user number not found"
+        "409":
+          description: "HTTP 409"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  status:
+                    type: "string"
+                  code:
+                    type: "integer"
+                  message:
+                    type: "string"
+              example:
+                status: "error"
+                code: 409
+                message: "Peserta sudah tercatat hadir"
+      x-roles:
+        - "organizer"
+        - "admin"
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+      requestBody:
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                user_number:
+                  type: "string"
+                method:
+                  type: "string"
+            example:
+              user_number: "202610230001"
+              method: "qr"
+      description: "Mencatat presensi jemaat oleh panitia di lokasi (via scan QR statis kartu jemaat atau input nomor anggota `userNumber` manual).\n- **Akses**: **Eksklusif Organizer & Admin** (`requireRole(\"organizer\", \"admin\")`) — *activist dilarang*.\n- **Aturan**: Acara harus berstatus `active`. Poin jemaat belum bertambah (`is_finalized: false`).\n\n- **Error (409 Conflict)**:\n\n- **Error (404 Not Found)**:"
+    get:
+      operationId: "getEventsIdAttendances"
+      tags:
+        - "Events"
+      summary: "Mengambil rekap dan daftar seluruh peserta yang hadir pada acara tertentu."
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "object"
+                        properties:
+                          event_id:
+                            type: "string"
+                          total_attended:
+                            type: "integer"
+                          is_finalized:
+                            type: "boolean"
+                          attendances:
+                            type: "array"
+                            items:
+                              type: "object"
+                              properties:
+                                attendance_id:
+                                  type: "string"
+                                user_id:
+                                  type: "string"
+                                name:
+                                  type: "string"
+                                user_number:
+                                  type: "string"
+                                role:
+                                  type: "string"
+                                school:
+                                  type: "string"
+                                method:
+                                  type: "string"
+                                is_late:
+                                  type: "boolean"
+                                badge_activity:
+                                  type: "string"
+                                scanned_at:
+                                  type: "string"
+              example:
+                status: "success"
+                code: 200
+                message: "Daftar kehadiran berhasil diambil"
+                data:
+                  event_id: "evt_sunday_01"
+                  total_attended: 42
+                  is_finalized: false
+                  attendances:
+                    -
+                      attendance_id: "att_001"
+                      user_id: "usr_abc123"
+                      name: "Budi Santoso"
+                      user_number: "202610230001"
+                      role: "member"
+                      school: "SMA Negeri 1 Jakarta"
+                      method: "qr"
+                      is_late: false
+                      badge_activity: "MC"
+                      scanned_at: "2026-10-25T09:12:45.000Z"
+      x-roles:
+        - "organizer"
+        - "admin"
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+        -
+          name: "page"
+          in: "query"
+          required: false
+          description: "(default: 1)"
+          schema:
+            type: "integer"
+            default: 1
+        -
+          name: "limit"
+          in: "query"
+          required: false
+          description: "(default: 50, max: 100)"
+          schema:
+            type: "integer"
+            maximum: 100
+            default: 50
+      description: "Mengambil rekap dan daftar seluruh peserta yang hadir pada acara tertentu.\n- **Akses**: **Hanya Organizer & Admin** (`requireRole(\"organizer\", \"admin\")`) — *activist dilarang*.\n- **Query Parameters**: `page` (default: 1), `limit` (default: 50, max: 100)"
+  "/api/events/{id}/attendances/{userId}":
+    delete:
+      operationId: "deleteEventsIdAttendancesUserId"
+      tags:
+        - "Events"
+      summary: "Membatalkan / menghapus catatan presensi peserta tertentu dari event yang sedang berjalan (sebelum `closed`)."
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "object"
+                        properties:
+                          user_id:
+                            type: "string"
+              example:
+                status: "success"
+                code: 200
+                message: "Presensi peserta berhasil dibatalkan"
+                data:
+                  user_id: "usr_abc123"
+      x-roles:
+        - "organizer"
+        - "admin"
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+        -
+          name: "userId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+      description: "Membatalkan / menghapus catatan presensi peserta tertentu dari event yang sedang berjalan (sebelum `closed`).\n- **Akses**: Organizer & Admin (`requireRole(\"organizer\", \"admin\")`)"
+  "/api/events/{id}/attendances/{userId}/waive-late":
+    patch:
+      operationId: "patchEventsIdAttendancesUserIdWaiveLate"
+      tags:
+        - "Events"
+      summary: "Menghapus status terlambat (*waive late penalty*) pada presensi draft sebelum event difinalisasi (`!isClosed`)."
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "object"
+                        properties:
+                          attendance_id:
+                            type: "string"
+                          user_id:
+                            type: "string"
+                          is_late:
+                            type: "boolean"
+                          late_penalty_applied:
+                            type: "integer"
+                          points_earned:
+                            type: "integer"
+              example:
+                status: "success"
+                code: 200
+                message: "Late status removed and penalty restored"
+                data:
+                  attendance_id: "att_001"
+                  user_id: "usr_abc123"
+                  is_late: false
+                  late_penalty_applied: 0
+                  points_earned: 50
+      x-roles:
+        - "admin"
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+        -
+          name: "userId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+      description: "Menghapus status terlambat (*waive late penalty*) pada presensi draft sebelum event difinalisasi (`!isClosed`).\n- **Akses**: **Eksklusif Admin** (`requireRole(\"admin\")`)"
+  "/api/leaderboard":
+    get:
+      operationId: "getLeaderboard"
+      tags:
+        - "Leaderboard"
+      summary: "Mengambil data papan peringkat komunitas berdasarkan metrik dan periode tertentu (default Top 10: podium `#1–#3` dan list `#4"
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  entries:
+                    type: "array"
+                    items:
+                      type: "object"
+                      properties:
+                        rank:
+                          type: "integer"
+                        user_id:
+                          type: "string"
+                        username:
+                          type: "string"
+                        name:
+                          type: "string"
+                        initials:
+                          type: "string"
+                        user_number:
+                          type: "integer"
+                        role:
+                          type: "string"
+                        value:
+                          type: "integer"
+                  my_rank:
+                    type: "object"
+                    properties:
+                      rank:
+                        type: "integer"
+                      value:
+                        type: "integer"
+                      is_in_top:
+                        type: "boolean"
+                      username:
+                        type: "string"
+                      name:
+                        type: "string"
+                      initials:
+                        type: "string"
+                      role:
+                        type: "string"
+                  season:
+                    type: "object"
+                    properties:
+                      id:
+                        type: "string"
+                      name:
+                        type: "string"
+                      start_date:
+                        type: "string"
+                      end_date:
+                        type: "string"
+                      target_attendance:
+                        type: "integer"
+                  available_periods:
+                    type: "array"
+                    items:
+                      type: "object"
+                      properties:
+                        id:
+                          type: "string"
+                        key:
+                          type: "string"
+                        name:
+                          type: "string"
+                        code:
+                          type: "string"
+                        start_date:
+                          type: "string"
+                        end_date:
+                          type: "string"
+                        days_left:
+                          type: "integer"
+                        target_attendance:
+                          type: "integer"
+                        is_active:
+                          type: "boolean"
+                        is_custom:
+                          type: "boolean"
+                  archived_periods:
+                    type: "array"
+                    items:
+                      type: "object"
+                      properties:
+                        id:
+                          type: "string"
+                        key:
+                          type: "string"
+                        name:
+                          type: "string"
+                        code:
+                          type: "string"
+                        start_date:
+                          type: "string"
+                        end_date:
+                          type: "string"
+                        days_left:
+                          type: "integer"
+                        target_attendance:
+                          type: "integer"
+                        is_active:
+                          type: "boolean"
+                        is_custom:
+                          type: "boolean"
+                        is_archived:
+                          type: "boolean"
+                  active_period:
+                    type: "object"
+                    properties:
+                      id:
+                        type: "string"
+                      key:
+                        type: "string"
+                      name:
+                        type: "string"
+                      code:
+                        type: "string"
+                      start_date:
+                        type: "string"
+                      end_date:
+                        type: "string"
+                      days_left:
+                        type: "integer"
+                      target_attendance:
+                        type: "integer"
+                      is_active:
+                        type: "boolean"
+                      is_custom:
+                        type: "boolean"
+                  community_goal:
+                    type: "object"
+                    properties:
+                      current:
+                        type: "integer"
+                      target:
+                        type: "integer"
+                      label:
+                        type: "string"
+                  calculated_at:
+                    type: "string"
+              example:
+                entries:
+                  -
+                    rank: 1
+                    user_id: "usr_abc123"
+                    username: "budi_santoso"
+                    name: "Budi Santoso"
+                    initials: "BS"
+                    user_number: 2026102301
+                    role: "member"
+                    value: 450
+                my_rank:
+                  rank: 15
+                  value: 120
+                  is_in_top: false
+                  username: "siti_rahma"
+                  name: "Siti Rahma"
+                  initials: "SR"
+                  role: "member"
+                season:
+                  id: "sea_2026_q3"
+                  name: "Musim Vassa 2026"
+                  start_date: "2026-07-01T00:00:00.000Z"
+                  end_date: "2026-09-30T23:59:59.000Z"
+                  target_attendance: 500
+                available_periods:
+                  -
+                    id: "sea_2026_q3"
+                    key: "custom"
+                    name: "Musim Vassa 2026"
+                    code: "VASSA-2026"
+                    start_date: "2026-07-01T00:00:00.000Z"
+                    end_date: "2026-09-30T23:59:59.000Z"
+                    days_left: 18
+                    target_attendance: 500
+                    is_active: true
+                    is_custom: true
+                archived_periods:
+                  -
+                    id: "sea_2025_vassa"
+                    key: "custom"
+                    name: "Vassa Retreat 2025"
+                    code: "VASSA-2025"
+                    start_date: "2025-07-01T00:00:00.000Z"
+                    end_date: "2025-09-30T23:59:59.000Z"
+                    days_left: 0
+                    target_attendance: 250
+                    is_active: false
+                    is_custom: true
+                    is_archived: true
+                active_period:
+                  id: "sea_2026_q3"
+                  key: "custom"
+                  name: "Musim Vassa 2026"
+                  code: "VASSA-2026"
+                  start_date: "2026-07-01T00:00:00.000Z"
+                  end_date: "2026-09-30T23:59:59.000Z"
+                  days_left: 18
+                  target_attendance: 500
+                  is_active: true
+                  is_custom: true
+                community_goal:
+                  current: 385
+                  target: 500
+                  label: "Target Absensi Komunitas Vihara"
+                calculated_at: "2026-09-13T20:00:00.000Z"
+      security:
+        - {}
+        -
+          bearerAuth: []
+      parameters:
+        -
+          name: "metric"
+          in: "query"
+          required: false
+          description: "(`points` | `attendance`, default: `points`)"
+          schema:
+            type: "string"
+            default: "points"
+            enum:
+              - "points"
+              - "attendance"
+        -
+          name: "period"
+          in: "query"
+          required: false
+          description: "(`custom` | `semester` | `annual` atau `id`/`code` musim arsip, opsional)"
+          schema:
+            type: "string"
+        -
+          name: "roles"
+          in: "query"
+          required: false
+          description: "(comma-separated: `umat,aktivis,pengurus`, opsional)"
+          schema:
+            type: "string"
+        -
+          name: "limit"
+          in: "query"
+          required: false
+          description: "(number, default: `10`, max: `100`)"
+          schema:
+            type: "integer"
+            maximum: 100
+            default: 10
+        -
+          name: "refresh"
+          in: "query"
+          required: false
+          description: "(`true` | `false`, opsional): Khusus pengurus/admin untuk memicu kalkulasi ulang snapshot secara paksa."
+          schema:
+            type: "boolean"
+      description: "Mengambil data papan peringkat komunitas berdasarkan metrik dan periode tertentu (default Top 10: podium `#1–#3` dan list `#4–#10`; jika peringkat user `> 10`, dirender di bagian bawah setelah rank `#10` via `my_rank`).\n- **Akses**: Opsional / Terautentikasi (`optionalAuth` / `requireAuth`)\n- **Query Parameters**:\n  - `metric` (`points` | `attendance`, default: `points`)\n  - `period` (`custom` | `semester` | `annual` atau `id`/`code` musim arsip, opsional)\n  - `roles` (comma-separated: `umat,aktivis,pengurus`, opsional)\n  - `limit` (number, default: `10`, max: `100`)\n  - `refresh` (`true` | `false`, opsional): Khusus pengurus/admin untuk memicu kalkulasi ulang snapshot secara paksa."
+  "/api/leaderboard/debug":
+    get:
+      operationId: "getLeaderboardDebug"
+      tags:
+        - "Leaderboard"
+      summary: "Melihat status agregasi database pengguna dan cache snapshot (Khusus audit sistem)."
+      responses:
+        "200":
+          description: "HTTP 200"
+      x-roles:
+        - "admin"
+      description: "Melihat status agregasi database pengguna dan cache snapshot (Khusus audit sistem).\n- **Akses**: Khusus Super Administrator (`requireRole(\"admin\")`)\n- **Response (200 OK)**: Status dump penghitungan leaderboard."
+  "/api/people/members":
+    get:
+      operationId: "getPeopleMembers"
+      tags:
+        - "People"
+      summary: "Mencari dan menampilkan daftar anggota jemaat komunitas."
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  data:
+                    type: "array"
+                    items:
+                      type: "object"
+                      properties:
+                        id:
+                          type: "string"
+                        name:
+                          type: "string"
+                        username:
+                          type: "string"
+                        user_number:
+                          type: "integer"
+                        role:
+                          type: "string"
+                        school:
+                          type: "string"
+                        class_grade:
+                          type: "string"
+                        is_claimed:
+                          type: "boolean"
+                        points:
+                          type: "integer"
+                        streak:
+                          type: "integer"
+                        created_at:
+                          type: "string"
+                  pagination:
+                    type: "object"
+                    properties:
+                      page:
+                        type: "integer"
+                      limit:
+                        type: "integer"
+                      total:
+                        type: "integer"
+                      total_pages:
+                        type: "integer"
+                      has_more:
+                        type: "boolean"
+                      next_cursor:
+                        type: "string"
+                  has_more:
+                    type: "boolean"
+                  next_cursor:
+                    type: "string"
+              example:
+                data:
+                  -
+                    id: "usr_abc123"
+                    name: "Budi Santoso"
+                    username: "budi48291"
+                    user_number: 2026102301
+                    role: "member"
+                    school: "SMA Negeri 1 Jakarta"
+                    class_grade: "11"
+                    is_claimed: true
+                    points: 350
+                    streak: 4
+                    created_at: "2026-10-23T10:00:00.000Z"
+                pagination:
+                  page: 1
+                  limit: 20
+                  total: 142
+                  total_pages: 8
+                  has_more: true
+                  next_cursor: "usr_abc123"
+                has_more: true
+                next_cursor: "usr_abc123"
+      x-roles:
+        - "organizer"
+        - "admin"
+      parameters:
+        -
+          name: "search"
+          in: "query"
+          required: false
+          description: "(string): Pencarian nama, username, nomor anggota (`yyyymmddnn`), sekolah, atau email."
+          schema:
+            type: "string"
+        -
+          name: "claimed_status"
+          in: "query"
+          required: false
+          description: "(`all` | `claimed` | `unclaimed`, default: `all`)"
+          schema:
+            type: "string"
+            default: "all"
+            enum:
+              - "all"
+              - "claimed"
+              - "unclaimed"
+        -
+          name: "role"
+          in: "query"
+          required: false
+          description: "(`all` | `member` | `activist` | `organizer` | `admin`, default: `all`)"
+          schema:
+            type: "string"
+            default: "all"
+            enum:
+              - "all"
+              - "member"
+              - "activist"
+              - "organizer"
+              - "admin"
+        -
+          name: "cursor"
+          in: "query"
+          required: false
+          description: "(string, optional): ID member terakhir untuk cursor-based infinite scroll (lebih efisien untuk halaman dalam; saat diisi, query `countByRole`/`countByClaimStatus` dilewati)."
+          schema:
+            type: "string"
+        -
+          name: "page"
+          in: "query"
+          required: false
+          description: "(number, default: 1, diabaikan saat `cursor` diisi)"
+          schema:
+            type: "integer"
+            default: 1
+        -
+          name: "limit"
+          in: "query"
+          required: false
+          description: "(number, default: 20, max: 100)"
+          schema:
+            type: "integer"
+            maximum: 100
+            default: 20
+      description: "Mencari dan menampilkan daftar anggota jemaat komunitas.\n- **Akses**: Organizer & Admin (`requireRole(\"organizer\", \"admin\")`)\n- **Query Parameters**:\n  - `search` (string): Pencarian nama, username, nomor anggota (`yyyymmddnn`), sekolah, atau email.\n  - `claimed_status` (`all` | `claimed` | `unclaimed`, default: `all`)\n  - `role` (`all` | `member` | `activist` | `organizer` | `admin`, default: `all`)\n  - `cursor` (string, optional): ID member terakhir untuk cursor-based infinite scroll (lebih efisien untuk halaman dalam; saat diisi, query `countByRole`/`countByClaimStatus` dilewati).\n  - `page` (number, default: 1, diabaikan saat `cursor` diisi)\n  - `limit` (number, default: 20, max: 100)"
+    post:
+      operationId: "postPeopleMembers"
+      tags:
+        - "People"
+      summary: "Menambahkan data profil jemaat baru secara pra-registrasi (*pre-provisioning*) oleh organizer/admin. Sistem otomatis menetapk"
+      responses:
+        "201":
+          description: "HTTP 201"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "object"
+                        properties:
+                          id:
+                            type: "string"
+                          user_number:
+                            type: "integer"
+                          username:
+                            type: "string"
+                          temporary_password:
+                            type: "string"
+                          email: {}
+                          role:
+                            type: "string"
+                          is_claimed:
+                            type: "boolean"
+              example:
+                status: "success"
+                code: 201
+                message: "People created"
+                data:
+                  id: "usr_def456"
+                  user_number: 2026102302
+                  username: "siti73104"
+                  temporary_password: "sekkha73104puggala"
+                  email: null
+                  role: "member"
+                  is_claimed: false
+      x-roles:
+        - "organizer"
+        - "admin"
+      requestBody:
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                name:
+                  type: "string"
+                school_id:
+                  type: "string"
+            example:
+              name: "Siti Rahma"
+              school_id: "sch_12345"
+      description: "Menambahkan data profil jemaat baru secara pra-registrasi (*pre-provisioning*) oleh organizer/admin. Sistem otomatis menetapkan `role: \"member\"` sebagai default, memvalidasi `school_id` ke Master Data Schools aktif, serta men-generate `user_number` (`yyyymmddnum`), `username` (nama normalized + angka random), dan password dummy (`sekkha` + 5 angka random + `puggala`, disimpan hashed).\n- **Akses**: Organizer & Admin (`requireRole(\"organizer\", \"admin\")`)\n\n- **Response (201 Created)** *(satu-satunya response yang memuat `temporary_password`, tidak dapat diambil ulang)*:"
+  "/api/people/members/{id}":
+    get:
+      operationId: "getPeopleMembersId"
+      tags:
+        - "People"
+      summary: "Mengambil rekam jejak mendalam dari salah satu jemaat secara **lazy (on-click)** saat membuka halaman detail (`/people/:id`)."
+      responses:
+        "200":
+          description: "HTTP 200"
+      x-roles:
+        - "organizer"
+        - "admin"
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+      description: "Mengambil rekam jejak mendalam dari salah satu jemaat secara **lazy (on-click)** saat membuka halaman detail (`/people/:id`). Endpoint listing (`GET /api/people/members`) tidak memuat PII sensitif, poin, maupun riwayat absensi.\n- **Akses**: Organizer & Admin (`requireRole(\"organizer\", \"admin\")`)\n- **Response (200 OK)**: Objek profil anggota lengkap (`email`, `school`, `points`, `total_attendances`) dengan daftar `attendances` yang **dibatasi maksimal 5 event terakhir** (`take: 5`, terurut `scannedAt DESC`) agar payload ringan."
+    put:
+      operationId: "putPeopleMembersId"
+      tags:
+        - "People"
+      summary: "Memperbarui data atau role anggota jemaat lain."
+      responses:
+        "200":
+          description: "HTTP 200"
+        "403":
+          description: "HTTP 403"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Envelope"
+      x-roles:
+        - "admin"
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+      description: "Memperbarui data atau role anggota jemaat lain.\n- **Akses**: Khusus Super Administrator (`requireRole(\"admin\")`)\n  - *Guard Pengurus (`organizer`)*: Ditolak `403 Forbidden` (Pengurus bersifat read-only terhadap data akun yang sudah ada dan tidak boleh mengubah data maupun role siapapun).\n  - *Guard Perlindungan Diri (`Self-Protection`)*: Ditolak `403 Forbidden` jika `id === currentUser.userId` (bahkan `admin` dilarang mengubah role atau data miliknya sendiri via modul People; gunakan `/api/users/me`).\n- **Response (200 OK)**: Objek anggota yang telah diperbarui."
+    delete:
+      operationId: "deletePeopleMembersId"
+      tags:
+        - "People"
+      summary: "Menghapus akun anggota lain dari database."
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  success:
+                    type: "boolean"
+                  message:
+                    type: "string"
+              example:
+                success: true
+                message: "Anggota berhasil dihapus."
+        "400":
+          description: "HTTP 400"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Envelope"
+        "403":
+          description: "HTTP 403"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Envelope"
+      x-roles:
+        - "admin"
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+      description: "Menghapus akun anggota lain dari database.\n- **Akses**: Khusus Super Administrator (`requireRole(\"admin\")`)\n  - *Guard Pengurus (`organizer`)*: Ditolak `403 Forbidden` (termasuk jika mencoba menghapus akun miliknya sendiri).\n  - *Guard Perlindungan Diri (`Self-Deletion`)*: Ditolak `400 Bad Request` (`\"You cannot delete your own account.\"`) jika `admin` mencoba menghapus akunnya sendiri."
+  "/api/people/members/{id}/reset-temporary-password":
+    post:
+      operationId: "postPeopleMembersIdResetTemporaryPassword"
+      tags:
+        - "People"
+      summary: "Menerbitkan ulang temporary password (`sekkha#####puggala`) untuk anggota yang belum claim. Password lama langsung invalid."
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "object"
+                        properties:
+                          id:
+                            type: "string"
+                          user_number:
+                            type: "integer"
+                          username:
+                            type: "string"
+                          name:
+                            type: "string"
+                          temporary_password:
+                            type: "string"
+              example:
+                status: "success"
+                code: 200
+                message: "Temporary password reset successfully"
+                data:
+                  id: "usr_def456"
+                  user_number: 2026102302
+                  username: "siti73104"
+                  name: "Siti Rahma"
+                  temporary_password: "sekkha18462puggala"
+        "400":
+          description: "HTTP 400"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Envelope"
+        "403":
+          description: "HTTP 403"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Envelope"
+      x-roles:
+        - "organizer"
+        - "admin"
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+      description: "Menerbitkan ulang temporary password (`sekkha#####puggala`) untuk anggota yang belum claim. Password lama langsung invalid.\n- **Akses**: Organizer & Admin (`requireRole(\"organizer\", \"admin\")`)\n- **Guards**:\n  - Hanya untuk `is_claimed: false` (jika sudah ter-claim, mengembalikan `400 Bad Request` / `ACCOUNT_ALREADY_CLAIMED`).\n  - Ditolak `403 Forbidden` jika mencoba mereset akun sendiri (`id === currentUser.userId`).\n  - Ditolak `403 Forbidden` jika `organizer` mencoba mereset temporary password akun `organizer` atau `admin`.\n- **Response (200 OK)** *(password hanya tampil sekali)*:"
+  "/api/people/members/similar":
+    get:
+      operationId: "getPeopleMembersSimilar"
+      tags:
+        - "People"
+      summary: "Mengambil daftar kandidat anggota eksisting dengan nama mirip untuk tampilan info non-blocking saat *pre-provisioning* member"
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "object"
+                        properties:
+                          items:
+                            type: "array"
+                            items:
+                              type: "object"
+                              properties:
+                                id:
+                                  type: "string"
+                                user_number:
+                                  type: "integer"
+                                username:
+                                  type: "string"
+                                name:
+                                  type: "string"
+                                role:
+                                  type: "string"
+                                is_claimed:
+                                  type: "boolean"
+                                school:
+                                  type: "string"
+                                similarity_score:
+                                  type: "integer"
+                          total:
+                            type: "integer"
+              example:
+                status: "success"
+                code: 200
+                message: "Similar members retrieved successfully"
+                data:
+                  items:
+                    -
+                      id: "usr_123"
+                      user_number: 2026102401
+                      username: "budi1492"
+                      name: "Budi Santoso"
+                      role: "member"
+                      is_claimed: false
+                      school: "SMA Tri Ratna"
+                      similarity_score: 92
+                  total: 1
+      x-roles:
+        - "organizer"
+        - "admin"
+      parameters:
+        -
+          name: "name"
+          in: "query"
+          required: true
+          description: "(string, wajib, min 2, max 100)"
+          schema:
+            type: "string"
+        -
+          name: "limit"
+          in: "query"
+          required: false
+          description: "(number, opsional, default: `5`, hard max: `5`)"
+          schema:
+            type: "integer"
+            maximum: 5
+            default: 5
+      description: "Mengambil daftar kandidat anggota eksisting dengan nama mirip untuk tampilan info non-blocking saat *pre-provisioning* member baru dan *Manual Entry* absensi.\n- **Akses**: Organizer & Admin (`requireRole(\"organizer\", \"admin\")`)\n- **Query Parameters**:\n  - `name` (string, wajib, min 2, max 100)\n  - `limit` (number, opsional, default: `5`, hard max: `5`)\n- **Response (200 OK)** *(ringan, tanpa dekripsi PII sensitif)*:"
+  "/api/pengurus/insight":
+    get:
+      operationId: "getPengurusInsight"
+      tags:
+        - "Pengurus"
+      summary: "Mengambil data analitik komprehensif kehadiran vihara, tren periode, retensi jemaat, perbandingan tahunan, serta segmentasi m"
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  timeUnit:
+                    type: "string"
+                  isComparisonEnabled:
+                    type: "boolean"
+                  segmentFilter:
+                    type: "string"
+                  summary:
+                    type: "object"
+                    properties:
+                      totalActiveMembers:
+                        type: "object"
+                        properties:
+                          value:
+                            type: "integer"
+                          deltaText:
+                            type: "string"
+                          isPositive:
+                            type: "boolean"
+                          description:
+                            type: "string"
+                      avgAttendanceRate:
+                        type: "object"
+                        properties:
+                          value:
+                            type: "string"
+                          deltaText:
+                            type: "string"
+                          isPositive:
+                            type: "boolean"
+                          description:
+                            type: "string"
+                      retentionRate:
+                        type: "object"
+                        properties:
+                          value:
+                            type: "string"
+                          deltaText:
+                            type: "string"
+                          isPositive:
+                            type: "boolean"
+                          description:
+                            type: "string"
+                      atRiskMembersCount:
+                        type: "object"
+                        properties:
+                          value:
+                            type: "integer"
+                          deltaText:
+                            type: "string"
+                          isPositive:
+                            type: "boolean"
+                          description:
+                            type: "string"
+                  trendChartData:
+                    type: "array"
+                    items:
+                      type: "object"
+                      properties:
+                        "2026":
+                          type: "integer"
+                        label:
+                          type: "string"
+                  silentChurnHealth:
+                    type: "object"
+                    properties:
+                      totalMembers:
+                        type: "integer"
+                      normalCount:
+                        type: "integer"
+                      warningCount:
+                        type: "integer"
+                      atRiskCount:
+                        type: "integer"
+                      lostCount:
+                        type: "integer"
+                      normalPercent:
+                        type: "integer"
+                  tenureBreakdown:
+                    type: "array"
+                    items:
+                      type: "object"
+                      properties:
+                        label:
+                          type: "string"
+                        count:
+                          type: "integer"
+                        percentage:
+                          type: "integer"
+                        color:
+                          type: "string"
+              example:
+                timeUnit: "year"
+                isComparisonEnabled: false
+                segmentFilter: "all"
+                summary:
+                  totalActiveMembers:
+                    value: 115
+                    deltaText: "+8%"
+                    isPositive: true
+                    description: "Dibandingkan Tahun Lalu"
+                  avgAttendanceRate:
+                    value: "78%"
+                    deltaText: "+5%"
+                    isPositive: true
+                    description: "Konsistensi kehadiran umat"
+                  retentionRate:
+                    value: "86%"
+                    deltaText: "+2.4%"
+                    isPositive: true
+                    description: "Umat aktif berulang"
+                  atRiskMembersCount:
+                    value: 9
+                    deltaText: "-2 org"
+                    isPositive: true
+                    description: "Perlu intervensi & follow-up"
+                trendChartData:
+                  -
+                    "2026": 85
+                    label: "Jan"
+                  -
+                    "2026": 92
+                    label: "Feb"
+                  -
+                    "2026": 105
+                    label: "Mar"
+                silentChurnHealth:
+                  totalMembers: 142
+                  normalCount: 110
+                  warningCount: 18
+                  atRiskCount: 9
+                  lostCount: 5
+                  normalPercent: 77
+                tenureBreakdown:
+                  -
+                    label: "< 3 Bulan"
+                    count: 25
+                    percentage: 18
+                    color: "#3B82F6"
+                  -
+                    label: "3 - 12 Bulan"
+                    count: 65
+                    percentage: 46
+                    color: "#10B981"
+                  -
+                    label: "1 - 2 Tahun"
+                    count: 35
+                    percentage: 25
+                    color: "#F59E0B"
+                  -
+                    label: "> 2 Tahun"
+                    count: 17
+                    percentage: 11
+                    color: "#8B5CF6"
+      x-roles:
+        - "organizer"
+        - "admin"
+      parameters:
+        -
+          name: "timeUnit"
+          in: "query"
+          required: false
+          description: "(`year` | `month`, default: `year`)"
+          schema:
+            type: "string"
+            default: "year"
+            enum:
+              - "year"
+              - "month"
+        -
+          name: "primaryYear"
+          in: "query"
+          required: false
+          description: "(number, default: tahun berjalan)"
+          schema:
+            type: "integer"
+            default: null
+        -
+          name: "primaryMonth"
+          in: "query"
+          required: false
+          description: "(number, default: bulan berjalan)"
+          schema:
+            type: "integer"
+            default: null
+        -
+          name: "isComparisonEnabled"
+          in: "query"
+          required: false
+          description: "(`true` | `false`)"
+          schema:
+            type: "boolean"
+        -
+          name: "compareYear"
+          in: "query"
+          required: false
+          description: "(number, opsional)"
+          schema:
+            type: "integer"
+        -
+          name: "segmentFilter"
+          in: "query"
+          required: false
+          description: "(`all` | `member` | `activist` | `organizer`, default: `all`)"
+          schema:
+            type: "string"
+            default: "all"
+            enum:
+              - "all"
+              - "member"
+              - "activist"
+              - "organizer"
+        -
+          name: "eventCategoryFilter"
+          in: "query"
+          required: false
+          description: "(string, default: `all`)"
+          schema:
+            type: "string"
+            default: "all"
+      description: "Mengambil data analitik komprehensif kehadiran vihara, tren periode, retensi jemaat, perbandingan tahunan, serta segmentasi masa keanggotaan (*tenure*).\n- **Akses**: Organizer & Admin (`requireRole(\"organizer\", \"admin\")`)\n- **Query Parameters**:\n  - `timeUnit` (`year` | `month`, default: `year`)\n  - `primaryYear` (number, default: tahun berjalan)\n  - `primaryMonth` (number, default: bulan berjalan)\n  - `isComparisonEnabled` (`true` | `false`)\n  - `compareYear` (number, opsional)\n  - `segmentFilter` (`all` | `member` | `activist` | `organizer`, default: `all`)\n  - `eventCategoryFilter` (string, default: `all`)"
+  "/api/schools":
+    get:
+      operationId: "getSchools"
+      tags:
+        - "Schools"
+      summary: "Mencari dan menampilkan daftar sekolah master (status default: `active`)."
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "array"
+                        items:
+                          type: "object"
+                          properties:
+                            id:
+                              type: "string"
+                            name:
+                              type: "string"
+                            status:
+                              type: "string"
+                            user_count:
+                              type: "integer"
+              example:
+                status: "success"
+                code: 200
+                message: "Daftar sekolah berhasil diambil"
+                data:
+                  -
+                    id: "sch_12345"
+                    name: "SMA Negeri 1 Jakarta"
+                    status: "active"
+                    user_count: 28
+                  -
+                    id: "sch_67890"
+                    name: "Universitas Bunda Mulia"
+                    status: "active"
+                    user_count: 14
+      security: []
+      parameters:
+        -
+          name: "search"
+          in: "query"
+          required: false
+          description: "(string, opsional): Pencarian nama sekolah."
+          schema:
+            type: "string"
+        -
+          name: "status"
+          in: "query"
+          required: false
+          description: "(string, opsional: `active`, `pending`, `cancel` — default: `active`)"
+          schema:
+            type: "string"
+            default: "active"
+        -
+          name: "limit"
+          in: "query"
+          required: false
+          description: "(number, default: 100, max: 200)"
+          schema:
+            type: "integer"
+            maximum: 200
+            default: 100
+      description: "Mencari dan menampilkan daftar sekolah master (status default: `active`).\n- **Akses**: Publik\n- **Query Parameters**:\n  - `search` (string, opsional): Pencarian nama sekolah.\n  - `status` (string, opsional: `active`, `pending`, `cancel` — default: `active`)\n  - `limit` (number, default: 100, max: 200)"
+    post:
+      operationId: "postSchools"
+      tags:
+        - "Schools"
+      summary: "Menambahkan sekolah baru ke master data."
+      responses:
+        "201":
+          description: "HTTP 201"
+      x-roles:
+        - "organizer"
+        - "admin"
+      requestBody:
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                name:
+                  type: "string"
+            example:
+              name: "Universitas Bina Nusantara"
+      description: "Menambahkan sekolah baru ke master data.\n- **Akses**: Organizer & Admin (`requireRole(\"organizer\", \"admin\")`)\n\n- **Response (201 Created)**: Objek sekolah baru (`status: active`)."
+  "/api/schools/stats":
+    get:
+      operationId: "getSchoolsStats"
+      tags:
+        - "Schools"
+      summary: "Mengambil ringkasan statistik persebaran jemaat remaja per sekolah dan total kehadiran gabungan."
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "object"
+                        properties:
+                          total_schools:
+                            type: "integer"
+                          total_students:
+                            type: "integer"
+                          schools:
+                            type: "array"
+                            items:
+                              type: "object"
+                              properties:
+                                id:
+                                  type: "string"
+                                name:
+                                  type: "string"
+                                status:
+                                  type: "string"
+                                user_count:
+                                  type: "integer"
+                                total_points:
+                                  type: "integer"
+                                total_attendances:
+                                  type: "integer"
+              example:
+                status: "success"
+                code: 200
+                message: "Statistik sekolah berhasil diambil"
+                data:
+                  total_schools: 35
+                  total_students: 142
+                  schools:
+                    -
+                      id: "sch_12345"
+                      name: "SMA Negeri 1 Jakarta"
+                      status: "active"
+                      user_count: 28
+                      total_points: 1450
+                      total_attendances: 85
+      security: []
+      description: "Mengambil ringkasan statistik persebaran jemaat remaja per sekolah dan total kehadiran gabungan.\n- **Akses**: Publik (Rate Limit: 30 req/menit per IP, Cache: 300 detik)"
+  "/api/schools/{id}":
+    put:
+      operationId: "putSchoolsId"
+      tags:
+        - "Schools"
+      summary: "Memperbarui data nama atau status sekolah."
+      responses:
+        "200":
+          description: "HTTP 200"
+      x-roles:
+        - "organizer"
+        - "admin"
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+      requestBody:
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                name:
+                  type: "string"
+                status:
+                  type: "string"
+            example:
+              name: "Universitas Bina Nusantara"
+              status: "active"
+      description: "Memperbarui data nama atau status sekolah.\n- **Akses**: Organizer & Admin (`requireRole(\"organizer\", \"admin\")`)\n\n- **Response (200 OK)**: Objek sekolah yang diperbarui."
+    delete:
+      operationId: "deleteSchoolsId"
+      tags:
+        - "Schools"
+      summary: "Menghapus sekolah dari master data."
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  status:
+                    type: "string"
+                  code:
+                    type: "integer"
+                  message:
+                    type: "string"
+              example:
+                status: "success"
+                code: 200
+                message: "Sekolah berhasil dihapus"
+      x-roles:
+        - "admin"
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+      description: "Menghapus sekolah dari master data.\n- **Akses**: Khusus Super Administrator (`requireRole(\"admin\")`)"
+  "/api/configure/event-types":
+    get:
+      operationId: "getConfigureEventTypes"
+      tags:
+        - "Configure"
+      summary: "GET /api/configure/event-types"
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "array"
+                        items:
+                          type: "object"
+                          properties:
+                            id:
+                              type: "string"
+                            code:
+                              type: "string"
+                            name:
+                              type: "string"
+                            description:
+                              type: "string"
+                            default_point_reward:
+                              type: "integer"
+                            apply_late_penalty:
+                              type: "boolean"
+                            default_max_late_minutes:
+                              type: "integer"
+                            default_late_penalty_points:
+                              type: "integer"
+                            default_visibility:
+                              type: "string"
+                            default_target_roles:
+                              type: "array"
+                              items:
+                                type: "string"
+                            counts_toward_streak:
+                              type: "boolean"
+                            is_active:
+                              type: "boolean"
+              example:
+                status: "success"
+                code: 200
+                message: "Daftar tipe event berhasil diambil"
+                data:
+                  -
+                    id: "typ_rutin_01"
+                    code: "rutin"
+                    name: "Kebaktian Rutin Remaja"
+                    description: "Kegiatan rutin kebaktian hari Minggu"
+                    default_point_reward: 50
+                    apply_late_penalty: true
+                    default_max_late_minutes: 30
+                    default_late_penalty_points: 15
+                    default_visibility: "all"
+                    default_target_roles:
+                      - "member"
+                      - "activist"
+                      - "organizer"
+                    counts_toward_streak: true
+                    is_active: true
+                  -
+                    id: "typ_khusus_02"
+                    code: "special"
+                    name: "Perayaan Hari Besar / Retreat"
+                    description: "Waisak, Kathina, Asadha, atau Retreat"
+                    default_point_reward: 100
+                    apply_late_penalty: true
+                    default_max_late_minutes: 30
+                    default_late_penalty_points: 15
+                    default_visibility: "all"
+                    default_target_roles:
+                      - "member"
+                      - "activist"
+                      - "organizer"
+                    counts_toward_streak: false
+                    is_active: true
+      x-roles:
+        - "organizer"
+        - "admin"
+      parameters:
+        -
+          name: "is_active"
+          in: "query"
+          required: false
+          description: "(`true` | `false`, opsional)"
+          schema:
+            type: "boolean"
+        -
+          name: "search"
+          in: "query"
+          required: false
+          description: "(opsional)"
+          schema:
+            type: "string"
+        -
+          name: "page"
+          in: "query"
+          required: false
+          description: "(default `1`, opsional)"
+          schema:
+            type: "integer"
+            default: 1
+        -
+          name: "limit"
+          in: "query"
+          required: false
+          description: "(opsional, maks `200`; dropdown filter kategori event menggunakan `limit=5`)"
+          schema:
+            type: "integer"
+            maximum: 200
+        -
+          name: "page_size"
+          in: "query"
+          required: false
+          description: "(opsional, maks `200`; dropdown filter kategori event menggunakan `limit=5`)"
+          schema:
+            type: "integer"
+            maximum: 200
+        -
+          name: "paginated"
+          in: "query"
+          required: false
+          description: "(`\"true\"` untuk envelope `{ items, total, page, limit, total_pages, has_more }`)."
+          schema:
+            type: "boolean"
+      description: "- **Query Parameters**: `is_active` (`true` | `false`, opsional), `search` (opsional), `page` (default `1`, opsional), `limit` / `page_size` (opsional, maks `200`; dropdown filter kategori event menggunakan `limit=5`), `paginated` (`\"true\"` untuk envelope `{ items, total, page, limit, total_pages, has_more }`)."
+    post:
+      operationId: "postConfigureEventTypes"
+      tags:
+        - "Configure"
+      summary: "POST /api/configure/event-types"
+      responses:
+        "201":
+          description: "HTTP 201"
+      x-roles:
+        - "admin"
+      requestBody:
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                label:
+                  type: "string"
+                color:
+                  type: "string"
+                description:
+                  type: "string"
+                default_point_reward:
+                  type: "integer"
+                apply_late_penalty:
+                  type: "boolean"
+                default_max_late_minutes:
+                  type: "integer"
+                default_late_penalty_points:
+                  type: "integer"
+                default_target_roles:
+                  type: "array"
+                  items:
+                    type: "string"
+                counts_toward_streak:
+                  type: "boolean"
+                is_active:
+                  type: "boolean"
+            example:
+              label: "Workshop & Pelatihan"
+              color: "#4262FF"
+              description: "Kelas keterampilan dan kepemimpinan pemuda"
+              default_point_reward: 75
+              apply_late_penalty: true
+              default_max_late_minutes: 30
+              default_late_penalty_points: 15
+              default_target_roles:
+                - "activist"
+                - "organizer"
+              counts_toward_streak: false
+              is_active: true
+      description: "- **Response (201 Created)**: Objek tipe event baru."
+  "/api/configure/event-types/{id}":
+    put:
+      operationId: "putConfigureEventTypesId"
+      tags:
+        - "Configure"
+      summary: "PUT /api/configure/event-types/{id}"
+      responses:
+        "200":
+          description: "HTTP 200"
+      x-roles:
+        - "admin"
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+      requestBody:
+        content:
+          "application/json":
+            schema:
+              type: "object"
+      description: "- **Request Body**: Field yang ingin diperbarui.\n- **Response (200 OK)**: Objek tipe event yang diperbarui."
+    delete:
+      operationId: "deleteConfigureEventTypesId"
+      tags:
+        - "Configure"
+      summary: "DELETE /api/configure/event-types/{id}"
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  status:
+                    type: "string"
+                  code:
+                    type: "integer"
+                  message:
+                    type: "string"
+              example:
+                status: "success"
+                code: 200
+                message: "Tipe event berhasil dihapus"
+      x-roles:
+        - "admin"
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+      description: "DELETE /api/configure/event-types/{id}"
+  "/api/configure/badge-activities":
+    get:
+      operationId: "getConfigureBadgeActivities"
+      tags:
+        - "Configure"
+      summary: "GET /api/configure/badge-activities"
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "array"
+                        items:
+                          type: "object"
+                          properties:
+                            id:
+                              type: "string"
+                            code:
+                              type: "string"
+                            name:
+                              type: "string"
+                            description:
+                              type: "string"
+                            point_bonus:
+                              type: "integer"
+                            color:
+                              type: "string"
+                            is_active:
+                              type: "boolean"
+              example:
+                status: "success"
+                code: 200
+                message: "Daftar badge activity berhasil diambil"
+                data:
+                  -
+                    id: "bac_mc_01"
+                    code: "mc"
+                    name: "Master of Ceremony (MC)"
+                    description: "Memandu dan memimpin jalannya susunan acara kegiatan"
+                    point_bonus: 30
+                    color: "#3B82F6"
+                    is_active: true
+                  -
+                    id: "bac_puja_02"
+                    code: "puja-leader"
+                    name: "Pemimpin Puja"
+                    description: "Memimpin pembacaan paritta dan doa kebaktian"
+                    point_bonus: 30
+                    color: "#10B981"
+                    is_active: true
+                  -
+                    id: "bac_music_03"
+                    code: "musician"
+                    name: "Pemusik / Pengiring"
+                    description: "Mengiringi lagu buddhis dan instrumen puja"
+                    point_bonus: 30
+                    color: "#F59E0B"
+                    is_active: true
+      x-roles:
+        - "organizer"
+        - "admin"
+      parameters:
+        -
+          name: "is_active"
+          in: "query"
+          required: false
+          description: "(`true` | `false`, opsional)"
+          schema:
+            type: "boolean"
+        -
+          name: "search"
+          in: "query"
+          required: false
+          description: "(string, opsional)"
+          schema:
+            type: "string"
+        -
+          name: "page"
+          in: "query"
+          required: false
+          description: "(default `1`, opsional)"
+          schema:
+            type: "integer"
+            default: 1
+        -
+          name: "limit"
+          in: "query"
+          required: false
+          description: "(opsional, maks `200`; picker peran attendance menggunakan `limit=5`)"
+          schema:
+            type: "integer"
+            maximum: 200
+        -
+          name: "page_size"
+          in: "query"
+          required: false
+          description: "(opsional, maks `200`; picker peran attendance menggunakan `limit=5`)"
+          schema:
+            type: "integer"
+            maximum: 200
+        -
+          name: "paginated"
+          in: "query"
+          required: false
+          description: "(`\"true\"` untuk envelope `{ items, total, page, limit, total_pages, has_more }`)."
+          schema:
+            type: "boolean"
+      description: "- **Query Parameters**: `is_active` (`true` | `false`, opsional), `search` (string, opsional), `page` (default `1`, opsional), `limit` / `page_size` (opsional, maks `200`; picker peran attendance menggunakan `limit=5`), `paginated` (`\"true\"` untuk envelope `{ items, total, page, limit, total_pages, has_more }`)."
+    post:
+      operationId: "postConfigureBadgeActivities"
+      tags:
+        - "Configure"
+      summary: "POST /api/configure/badge-activities"
+      responses:
+        "201":
+          description: "HTTP 201"
+      x-roles:
+        - "admin"
+      requestBody:
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                name:
+                  type: "string"
+                description:
+                  type: "string"
+                point_bonus:
+                  type: "integer"
+                color:
+                  type: "string"
+                is_active:
+                  type: "boolean"
+            example:
+              name: "Multimedia & Sound"
+              description: "Mengoperasikan slide presentasi dan sound system"
+              point_bonus: 30
+              color: "#8B5CF6"
+              is_active: true
+      description: "- **Akses**: Admin Only (`requireRole(\"admin\")`)\n\n- **Response (201 Created)**: Objek badge activity baru (kode otomatis di-generate)."
+  "/api/configure/badge-activities/{id}":
+    put:
+      operationId: "putConfigureBadgeActivitiesId"
+      tags:
+        - "Configure"
+      summary: "PUT /api/configure/badge-activities/{id}"
+      responses:
+        "200":
+          description: "HTTP 200"
+      x-roles:
+        - "admin"
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+      description: "- **Akses**: Admin Only (`requireRole(\"admin\")`)\n- **Response (200 OK)**: Objek badge activity yang diperbarui."
+    delete:
+      operationId: "deleteConfigureBadgeActivitiesId"
+      tags:
+        - "Configure"
+      summary: "DELETE /api/configure/badge-activities/{id}"
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  status:
+                    type: "string"
+                  code:
+                    type: "integer"
+                  message:
+                    type: "string"
+              example:
+                status: "success"
+                code: 200
+                message: "Badge activity berhasil dihapus"
+      x-roles:
+        - "admin"
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+      description: "- **Akses**: Admin Only (`requireRole(\"admin\")`)"
+  "/api/configure/threshold":
+    get:
+      operationId: "getConfigureThreshold"
+      tags:
+        - "Configure"
+      summary: "GET /api/configure/threshold"
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  warningConsecutiveMissed:
+                    type: "integer"
+                  atRiskConsecutiveMissed:
+                    type: "integer"
+                  lostConsecutiveMissed:
+                    type: "integer"
+                  churnedDaysThreshold:
+                    type: "integer"
+              example:
+                warningConsecutiveMissed: 2
+                atRiskConsecutiveMissed: 3
+                lostConsecutiveMissed: 4
+                churnedDaysThreshold: 60
+      x-roles:
+        - "organizer"
+        - "admin"
+      description: "GET /api/configure/threshold"
+    put:
+      operationId: "putConfigureThreshold"
+      tags:
+        - "Configure"
+      summary: "PUT /api/configure/threshold"
+      responses:
+        "200":
+          description: "HTTP 200"
+      x-roles:
+        - "admin"
+      requestBody:
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                warningConsecutiveMissed:
+                  type: "integer"
+                atRiskConsecutiveMissed:
+                  type: "integer"
+                lostConsecutiveMissed:
+                  type: "integer"
+                churnedDaysThreshold:
+                  type: "integer"
+            example:
+              warningConsecutiveMissed: 2
+              atRiskConsecutiveMissed: 3
+              lostConsecutiveMissed: 4
+              churnedDaysThreshold: 45
+      description: "- **Response (200 OK)**: Objek threshold yang diperbarui."
+  "/api/configure/seasons":
+    get:
+      operationId: "getConfigureSeasons"
+      tags:
+        - "Configure"
+      summary: "GET /api/configure/seasons"
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                type: "array"
+                items:
+                  type: "object"
+                  properties:
+                    id:
+                      type: "string"
+                    name:
+                      type: "string"
+                    start_date:
+                      type: "string"
+                    end_date:
+                      type: "string"
+                    target_attendance:
+                      type: "integer"
+                    is_active:
+                      type: "boolean"
+                    total_attendances:
+                      type: "integer"
+              example:
+                -
+                  id: "sea_2026_q3"
+                  name: "Musim Vassa 2026"
+                  start_date: "2026-07-01T00:00:00.000Z"
+                  end_date: "2026-09-30T23:59:59.000Z"
+                  target_attendance: 500
+                  is_active: true
+                  total_attendances: 385
+      x-roles:
+        - "organizer"
+        - "admin"
+      description: "GET /api/configure/seasons"
+    post:
+      operationId: "postConfigureSeasons"
+      tags:
+        - "Configure"
+      summary: "POST /api/configure/seasons"
+      responses:
+        "201":
+          description: "HTTP 201"
+      x-roles:
+        - "admin"
+      requestBody:
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                name:
+                  type: "string"
+                start_date:
+                  type: "string"
+                end_date:
+                  type: "string"
+                target_attendance:
+                  type: "integer"
+                is_active:
+                  type: "boolean"
+            example:
+              name: "Musim Kathina 2026"
+              start_date: "2026-10-01T00:00:00.000Z"
+              end_date: "2026-12-31T23:59:59.000Z"
+              target_attendance: 600
+              is_active: false
+      description: "- **Response (201 Created)**: Objek season baru yang berhasil dibuat."
+  "/api/configure/seasons/{id}":
+    put:
+      operationId: "putConfigureSeasonsId"
+      tags:
+        - "Configure"
+      summary: "PUT /api/configure/seasons/{id}"
+      responses:
+        "200":
+          description: "HTTP 200"
+      x-roles:
+        - "admin"
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+      requestBody:
+        content:
+          "application/json":
+            schema:
+              type: "object"
+      description: "- **Request Body**: Field season yang ingin diperbarui.\n- **Response (200 OK)**: Objek season yang diperbarui."
+    delete:
+      operationId: "deleteConfigureSeasonsId"
+      tags:
+        - "Configure"
+      summary: "DELETE /api/configure/seasons/{id}"
+      responses:
+        "200":
+          description: "HTTP 200"
+      x-roles:
+        - "admin"
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+      description: "- **Response (200 OK)**: `{ \"success\": true }`"
+  "/api/configure/seasons/{id}/activate":
+    post:
+      operationId: "postConfigureSeasonsIdActivate"
+      tags:
+        - "Configure"
+      summary: "Mengaktifkan season bersangkutan dan otomatis menonaktifkan season aktif lainnya. Papan peringkat komunitas akan beralih meru"
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                properties:
+                  id:
+                    type: "string"
+                  name:
+                    type: "string"
+                  is_active:
+                    type: "boolean"
+              example:
+                id: "sea_2026_q4"
+                name: "Musim Kathina 2026"
+                is_active: true
+      x-roles:
+        - "admin"
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+      description: "Mengaktifkan season bersangkutan dan otomatis menonaktifkan season aktif lainnya. Papan peringkat komunitas akan beralih merujuk ke rentang tanggal season ini."
+  "/api/configure/point-rules":
+    get:
+      operationId: "getConfigurePointRules"
+      tags:
+        - "Configure"
+      summary: "GET /api/configure/point-rules"
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                type: "array"
+                items:
+                  type: "object"
+                  properties:
+                    id:
+                      type: "string"
+                    code:
+                      type: "string"
+                    label:
+                      type: "string"
+                    points:
+                      type: "integer"
+                    category:
+                      type: "string"
+                    description:
+                      type: "string"
+                    is_active:
+                      type: "boolean"
+              example:
+                -
+                  id: "rul_01"
+                  code: "streak_monthly_bonus"
+                  label: "4-Week Attendance Streak"
+                  points: 50
+                  category: "streak"
+                  description: "Appreciation bonus for maintaining active attendance for 4 consecutive weeks."
+                  is_active: true
+                -
+                  id: "rul_02"
+                  code: "first_attendance_bonus"
+                  label: "First Visit Welcome (Claimed Members)"
+                  points: 50
+                  category: "general"
+                  description: "One-time welcome reward granted upon first verified attendance exclusively for claimed member accounts (isClaimed: true)."
+                  is_active: true
+      x-roles:
+        - "organizer"
+        - "admin"
+      description: "GET /api/configure/point-rules"
+  "/api/configure/point-rules/{id}":
+    put:
+      operationId: "putConfigurePointRulesId"
+      tags:
+        - "Configure"
+      summary: "PUT /api/configure/point-rules/{id}"
+      responses:
+        "200":
+          description: "HTTP 200"
+      x-roles:
+        - "admin"
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+      requestBody:
+        content:
+          "application/json":
+            schema:
+              type: "object"
+              properties:
+                points:
+                  type: "integer"
+                label:
+                  type: "string"
+                is_active:
+                  type: "boolean"
+            example:
+              points: 60
+              label: "Poin Presensi Rutin Minggu"
+              is_active: true
+      description: "- **Response (200 OK)**: Objek point rule yang telah diperbarui."
+  "/api/people/members/{id}/reset-password":
+    post:
+      operationId: "postPeopleMembersIdResetTemporaryPasswordAlias"
+      tags:
+        - "People"
+      summary: "Menerbitkan ulang temporary password (`sekkha#####puggala`) untuk anggota yang belum claim. Password lama langsung invalid."
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "object"
+                        properties:
+                          id:
+                            type: "string"
+                          user_number:
+                            type: "integer"
+                          username:
+                            type: "string"
+                          name:
+                            type: "string"
+                          temporary_password:
+                            type: "string"
+              example:
+                status: "success"
+                code: 200
+                message: "Temporary password reset successfully"
+                data:
+                  id: "usr_def456"
+                  user_number: 2026102302
+                  username: "siti73104"
+                  name: "Siti Rahma"
+                  temporary_password: "sekkha18462puggala"
+        "400":
+          description: "HTTP 400"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Envelope"
+        "403":
+          description: "HTTP 403"
+          content:
+            "application/json":
+              schema:
+                $ref: "#/components/schemas/Envelope"
+      x-roles:
+        - "organizer"
+        - "admin"
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+      description: "Alias POST /api/people/members/{id}/reset-temporary-password.\n\nMenerbitkan ulang temporary password (`sekkha#####puggala`) untuk anggota yang belum claim. Password lama langsung invalid.\n- **Akses**: Organizer & Admin (`requireRole(\"organizer\", \"admin\")`)\n- **Guards**:\n  - Hanya untuk `is_claimed: false` (jika sudah ter-claim, mengembalikan `400 Bad Request` / `ACCOUNT_ALREADY_CLAIMED`).\n  - Ditolak `403 Forbidden` jika mencoba mereset akun sendiri (`id === currentUser.userId`).\n  - Ditolak `403 Forbidden` jika `organizer` mencoba mereset temporary password akun `organizer` atau `admin`.\n- **Response (200 OK)** *(password hanya tampil sekali)*:"
+  "/api/people/similar":
+    get:
+      operationId: "getPeopleMembersSimilarAlias"
+      tags:
+        - "People"
+      summary: "Mengambil daftar kandidat anggota eksisting dengan nama mirip untuk tampilan info non-blocking saat *pre-provisioning* member"
+      responses:
+        "200":
+          description: "HTTP 200"
+          content:
+            "application/json":
+              schema:
+                allOf:
+                  -
+                    $ref: "#/components/schemas/Envelope"
+                  -
+                    type: "object"
+                    properties:
+                      data:
+                        type: "object"
+                        properties:
+                          items:
+                            type: "array"
+                            items:
+                              type: "object"
+                              properties:
+                                id:
+                                  type: "string"
+                                user_number:
+                                  type: "integer"
+                                username:
+                                  type: "string"
+                                name:
+                                  type: "string"
+                                role:
+                                  type: "string"
+                                is_claimed:
+                                  type: "boolean"
+                                school:
+                                  type: "string"
+                                similarity_score:
+                                  type: "integer"
+                          total:
+                            type: "integer"
+              example:
+                status: "success"
+                code: 200
+                message: "Similar members retrieved successfully"
+                data:
+                  items:
+                    -
+                      id: "usr_123"
+                      user_number: 2026102401
+                      username: "budi1492"
+                      name: "Budi Santoso"
+                      role: "member"
+                      is_claimed: false
+                      school: "SMA Tri Ratna"
+                      similarity_score: 92
+                  total: 1
+      x-roles:
+        - "organizer"
+        - "admin"
+      parameters:
+        -
+          name: "name"
+          in: "query"
+          required: true
+          description: "(string, wajib, min 2, max 100)"
+          schema:
+            type: "string"
+        -
+          name: "limit"
+          in: "query"
+          required: false
+          description: "(number, opsional, default: `5`, hard max: `5`)"
+          schema:
+            type: "integer"
+            maximum: 5
+            default: 5
+      description: "Alias GET /api/people/members/similar.\n\nMengambil daftar kandidat anggota eksisting dengan nama mirip untuk tampilan info non-blocking saat *pre-provisioning* member baru dan *Manual Entry* absensi.\n- **Akses**: Organizer & Admin (`requireRole(\"organizer\", \"admin\")`)\n- **Query Parameters**:\n  - `name` (string, wajib, min 2, max 100)\n  - `limit` (number, opsional, default: `5`, hard max: `5`)\n- **Response (200 OK)** *(ringan, tanpa dekripsi PII sensitif)*:"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: "http"
+      scheme: "bearer"
+      bearerFormat: "JWT"
+    refreshCookie:
+      type: "apiKey"
+      in: "cookie"
+      name: "sekkha_refresh_token"
+  schemas:
+    Envelope:
+      type: "object"
+      required:
+        - "status"
+        - "code"
+        - "message"
+        - "data"
+      properties:
+        status:
+          type: "string"
+          enum:
+            - "success"
+            - "fail"
+        code:
+          type: "integer"
+        message:
+          type: "string"
+        data: {}

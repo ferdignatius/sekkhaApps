@@ -1,0 +1,288 @@
+{
+    "schema_version":  2,
+    "diagram_type":  "workflow",
+    "meta":  {
+                 "title":  "Sekkha Apps global user flow",
+                 "output":  "docs/prd-sekkha/diagrams/user-flow.html",
+                 "repository":  {
+                                    "url":  "https://github.com/ferdignatius/sekkhaApps.git",
+                                    "revision":  "fc0fce772f40bf09a6adce8e31a7778cc45f6474"
+                                },
+                 "quality_profile":  "showcase"
+             },
+    "lanes":  [
+                  {
+                      "id":  "entry",
+                      "label":  "Entry and home"
+                  },
+                  {
+                      "id":  "setup",
+                      "label":  "Account setup"
+                  },
+                  {
+                      "id":  "member",
+                      "label":  "Member experience"
+                  },
+                  {
+                      "id":  "staff",
+                      "label":  "Organizer workspace"
+                  },
+                  {
+                      "id":  "attendance",
+                      "label":  "Event attendance"
+                  },
+                  {
+                      "id":  "admin",
+                      "label":  "Admin configuration"
+                  }
+              ],
+    "mainPath":  [
+                     "landing",
+                     "auth",
+                     "gate",
+                     "home",
+                     "member"
+                 ],
+    "nodes":  [
+                  {
+                      "id":  "landing",
+                      "lane":  "entry",
+                      "col":  0,
+                      "type":  "frontend",
+                      "label":  "Landing page",
+                      "sublabel":  "Public entry",
+                      "sources":  [
+                                      {
+                                          "path":  "sekkha-frontend/src/routes/index.tsx",
+                                          "line":  1,
+                                          "end_line":  11
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "auth",
+                      "lane":  "entry",
+                      "col":  1,
+                      "type":  "security",
+                      "label":  "Sign in or register",
+                      "sublabel":  "Password, passkey or OTP",
+                      "sources":  [
+                                      {
+                                          "path":  "sekkha-api/src/modules/auth/routes.ts",
+                                          "line":  26,
+                                          "end_line":  51
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "gate",
+                      "lane":  "entry",
+                      "col":  2,
+                      "type":  "security",
+                      "label":  "Check onboarding",
+                      "sublabel":  "Authenticated session",
+                      "sources":  [
+                                      {
+                                          "path":  "sekkha-frontend/src/routes/_authenticated.tsx",
+                                          "line":  74,
+                                          "end_line":  125
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "home",
+                      "lane":  "entry",
+                      "col":  3,
+                      "type":  "frontend",
+                      "label":  "Home dashboard",
+                      "sublabel":  "Role-based workspace",
+                      "sources":  [
+                                      {
+                                          "path":  "sekkha-frontend/src/routes/_authenticated.tsx",
+                                          "line":  74,
+                                          "end_line":  125
+                                      },
+                                      {
+                                          "path":  "sekkha-frontend/src/routes/_authenticated/home/index.tsx",
+                                          "line":  1,
+                                          "end_line":  9
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "onboard",
+                      "lane":  "setup",
+                      "col":  2,
+                      "type":  "frontend",
+                      "label":  "Complete onboarding",
+                      "sublabel":  "Profile and account setup",
+                      "sources":  [
+                                      {
+                                          "path":  "sekkha-frontend/src/routes/_authenticated/onboarding.tsx",
+                                          "line":  1,
+                                          "end_line":  6
+                                      },
+                                      {
+                                          "path":  "sekkha-frontend/src/routes/_authenticated.tsx",
+                                          "line":  74,
+                                          "end_line":  125
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "member",
+                      "lane":  "member",
+                      "col":  4,
+                      "type":  "frontend",
+                      "label":  "Member tools",
+                      "sublabel":  "Events, ranks and profile",
+                      "sources":  [
+                                      {
+                                          "path":  "sekkha-frontend/src/shell/registry.ts",
+                                          "line":  58,
+                                          "end_line":  66
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "staff",
+                      "lane":  "staff",
+                      "col":  4,
+                      "type":  "frontend",
+                      "label":  "Staff tools",
+                      "sublabel":  "Events, People, insights",
+                      "sources":  [
+                                      {
+                                          "path":  "sekkha-frontend/src/routes/_authenticated.tsx",
+                                          "line":  74,
+                                          "end_line":  125
+                                      },
+                                      {
+                                          "path":  "sekkha-frontend/src/shell/registry.ts",
+                                          "line":  58,
+                                          "end_line":  66
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "scan",
+                      "lane":  "attendance",
+                      "col":  4,
+                      "type":  "backend",
+                      "label":  "Open and take attendance",
+                      "sublabel":  "QR scan or manual entry",
+                      "sources":  [
+                                      {
+                                          "path":  "sekkha-api/src/modules/events/services.ts",
+                                          "line":  1250,
+                                          "end_line":  1290
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "close",
+                      "lane":  "attendance",
+                      "col":  5,
+                      "type":  "backend",
+                      "label":  "Close and finalize event",
+                      "sublabel":  "Attendance and points",
+                      "sources":  [
+                                      {
+                                          "path":  "sekkha-api/src/modules/events/services.ts",
+                                          "line":  753,
+                                          "end_line":  805
+                                      }
+                                  ]
+                  },
+                  {
+                      "id":  "config",
+                      "lane":  "admin",
+                      "col":  5,
+                      "type":  "security",
+                      "label":  "Manage master data",
+                      "sublabel":  "Admin mutations",
+                      "sources":  [
+                                      {
+                                          "path":  "sekkha-api/src/modules/configure/module.ts",
+                                          "line":  1,
+                                          "end_line":  14
+                                      }
+                                  ]
+                  }
+              ],
+    "edges":  [
+                  {
+                      "id":  "landing-auth",
+                      "from":  "landing",
+                      "to":  "auth"
+                  },
+                  {
+                      "id":  "auth-gate",
+                      "from":  "auth",
+                      "to":  "gate"
+                  },
+                  {
+                      "id":  "gate-home",
+                      "from":  "gate",
+                      "to":  "home",
+                      "label":  "Complete"
+                  },
+                  {
+                      "id":  "gate-onboard",
+                      "from":  "gate",
+                      "to":  "onboard",
+                      "label":  "Incomplete"
+                  },
+                  {
+                      "id":  "onboard-home",
+                      "from":  "onboard",
+                      "to":  "home",
+                      "label":  "Completed"
+                  },
+                  {
+                      "id":  "home-member",
+                      "from":  "home",
+                      "to":  "member",
+                      "label":  "All roles"
+                  },
+                  {
+                      "id":  "home-staff",
+                      "from":  "home",
+                      "to":  "staff",
+                      "label":  "Organizer / admin"
+                  },
+                  {
+                      "id":  "staff-scan",
+                      "from":  "staff",
+                      "to":  "scan"
+                  },
+                  {
+                      "id":  "scan-close",
+                      "from":  "scan",
+                      "to":  "close"
+                  },
+                  {
+                      "id":  "staff-config",
+                      "from":  "staff",
+                      "to":  "config",
+                      "label":  "Admin"
+                  }
+              ],
+    "cards":  [
+                  {
+                      "dot":  "cyan",
+                      "title":  "Account access",
+                      "items":  [
+                                    "Registration uses email OTP. Password recovery is available from the public sign-in flow.",
+                                    "Activists can see events restricted to their role. The attendance scanner is reserved for organizers and admins."
+                                ]
+                  },
+                  {
+                      "dot":  "emerald",
+                      "title":  "Event journey",
+                      "items":  [
+                                    "Organizers and admins activate an eligible scheduled event, record attendance, then close the event to finalize attendance and points."
+                                ]
+                  }
+              ]
+}

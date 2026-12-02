@@ -255,7 +255,7 @@ Menambah modul baru = buat folder di `src/modules/<nama>/` + import di `src/app.
 
 ## Ringkasan API Endpoints
 
-Dokumentasi lengkap spesifikasi endpoint beserta request/response tersedia di **[`prd-sekkha/api-contract.md`](prd-sekkha/api-contract.md)**.
+Dokumentasi lengkap spesifikasi endpoint beserta request/response tersedia di [OpenAPI](docs/prd-sekkha/openapi.yaml). Lihat juga [indeks PRD dan diagram](docs/prd-sekkha/README.md).
 
 | Modul | Base Path | Deskripsi Utama |
 |-------|-----------|-----------------|

@@ -1,6 +1,6 @@
 # Master API Contract: Sekkha Apps
 
-Dokumen ini adalah **sumber kebenaran tunggal (*Single Source of Truth*)** untuk seluruh kontrak antarmuka API (REST & SSE) backend `sekkha-api` yang dikonsumsi oleh `sekkha-frontend`.
+> Kontrak terstruktur tersedia di [openapi.yaml](openapi.yaml). Halaman ini menyimpan konvensi dan rincian historis dari dokumen sumber, termasuk contoh yang awalnya ditulis sebagai pseudocode. Nilai konfigurasi runtime dapat berubah. Lihat `sekkha-api/src/app.ts` untuk batas frekuensi saat ini.
 
 ---
 

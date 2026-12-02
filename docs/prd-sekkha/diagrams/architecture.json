@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Sekkha Apps architecture",
+    "output": "docs/prd-sekkha/diagrams/architecture.html",
+    "repository": {
+      "url": "https://github.com/ferdignatius/sekkhaApps.git",
+      "revision": "fc0fce772f40bf09a6adce8e31a7778cc45f6474"
+    },
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "browser",
+      "type": "external",
+      "label": "Browser",
+      "sublabel": "Member or staff",
+      "sources": [
+        {
+          "path": "sekkha-frontend/src/routes/_authenticated.tsx",
+          "line": 74,
+          "end_line": 125
+        }
+      ]
+    },
+    {
+      "id": "frontend",
+      "type": "frontend",
+      "label": "TanStack Start",
+      "sublabel": "React web app",
+      "sources": [
+        {
+          "path": "sekkha-frontend/src/lib/api.ts",
+          "line": 121,
+          "end_line": 150
+        },
+        {
+          "path": "sekkha-frontend/src/shell/registry.ts",
+          "line": 58,
+          "end_line": 66
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Express API",
+      "sublabel": "Nine modules on Bun",
+      "sources": [
+        {
+          "path": "sekkha-api/src/app.ts",
+          "line": 99,
+          "end_line": 110
+        },
+        {
+          "path": "sekkha-api/src/server.ts",
+          "line": 55,
+          "end_line": 66
+        },
+        {
+          "path": "sekkha-api/src/modules/events/services.ts",
+          "line": 640,
+          "end_line": 655
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "PostgreSQL",
+      "sublabel": "Prisma persistence",
+      "sources": [
+        {
+          "path": "sekkha-api/prisma/schema.prisma",
+          "line": 6,
+          "end_line": 9
+        },
+        {
+          "path": "sekkha-api/src/lib/prisma.ts",
+          "line": 1,
+          "end_line": 3
+        }
+      ]
+    },
+    {
+      "id": "redis",
+      "type": "database",
+      "label": "Redis",
+      "sublabel": "Rate-limit state",
+      "sources": [
+        {
+          "path": "sekkha-api/src/app.ts",
+          "line": 28,
+          "end_line": 66
+        },
+        {
+          "path": "sekkha-api/src/lib/redis.ts",
+          "line": 1,
+          "end_line": 8
+        }
+      ]
+    },
+    {
+      "id": "bus",
+      "type": "messagebus",
+      "label": "EventBus",
+      "sublabel": "In-process events",
+      "sources": [
+        {
+          "path": "sekkha-api/src/core/eventbus/eventbus.ts",
+          "line": 15,
+          "end_line": 46
+        },
+        {
+          "path": "sekkha-api/src/modules/events/services.ts",
+          "line": 1218,
+          "end_line": 1238
+        },
+        {
+          "path": "sekkha-api/src/modules/leaderboard/module.ts",
+          "line": 16,
+          "end_line": 34
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "browser-frontend",
+      "from": "browser",
+      "to": "frontend",
+      "label": "Pages and navigation"
+    },
+    {
+      "id": "frontend-api",
+      "from": "frontend",
+      "to": "api",
+      "label": "REST / JSON"
+    },
+    {
+      "id": "api-db",
+      "from": "api",
+      "to": "db",
+      "label": "Prisma queries"
+    },
+    {
+      "id": "api-redis",
+      "from": "api",
+      "to": "redis",
+      "label": "Rate limits"
+    },
+    {
+      "id": "api-bus",
+      "from": "api",
+      "to": "bus",
+      "label": "Domain events"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "API modules",
+      "items": [
+        "Auth, Users, Home, Events, Leaderboard, People, Pengurus, Schools and Configure."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Event processing",
+      "items": [
+        "Event closure publishes a domain event. The leaderboard module subscribes to changes and invalidates its snapshot.",
+        "Rate limiting falls back to memory when Redis is unavailable."
+      ]
+    }
+  ]
+}

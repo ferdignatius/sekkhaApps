@@ -8,7 +8,7 @@
 | **Aplikasi** | Sekkha Apps (Frontend & Backend) |
 | **Versi** | 2.3.0 (TikTok-Style State Engine & Calendar-Aligned System) |
 | **Status** | Approved / Synchronized with Product Direction |
-| **Referensi Terkait** | `prd-sekkha/configure/pointRules.md`, `prd-sekkha/home/home.md`, `prd-sekkha/leaderboard/leaderboard.md`, `prd-sekkha/event/event.md`, `prd-sekkha/api-contract.md` |
+| **Referensi Terkait** | `prd-sekkha/configure/pointRules.md`, `prd-sekkha/home/home.md`, `prd-sekkha/leaderboard/leaderboard.md`, `prd-sekkha/event/event.md`, `docs/prd-sekkha/openapi.yaml` |
 
 ---
 

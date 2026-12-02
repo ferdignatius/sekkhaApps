@@ -11,7 +11,7 @@ Shell adalah **lapisan aplikasi utama** yang membaca *Module Definition* dari se
 
 ## `registry.ts` — Kontrak Modul
 
-Setiap modul frontend **wajib** mengekspor sebuah `ModuleDefinition` dari `index.ts`-nya. Kontrak didefinisikan sebagai:
+Modul yang terdaftar di shell mengekspor `ModuleDefinition` dari `navigation.ts`. File metadata ini tidak mengimpor komponen halaman. Kontraknya:
 
 ```ts
 interface ModuleDefinition {
@@ -43,7 +43,7 @@ Untuk menambah icon baru, import dari `lucide-react` dan tambahkan ke map.
 ## Aliran Kerja
 
 ```
-modules/<x>/index.ts
+modules/<x>/navigation.ts
    ↓ ekspor { xModule: ModuleDefinition }
 shell/registry.ts
    ↓ kumpulkan ke activeModules[]
@@ -55,8 +55,8 @@ Shell **tidak boleh** import dari `modules/<x>/internal/`. Jika perlu, berarti A
 
 ## Cara Menambah Modul ke Shell
 
-1. Di modul baru, ekspor `xxxModule: ModuleDefinition` dari `index.ts`.
-2. Di `shell/registry.ts`, import dan tambahkan ke array `activeModules`.
+1. Di modul baru, ekspor `xxxModule: ModuleDefinition` dari `navigation.ts`.
+2. Di `shell/registry.ts`, impor dari `navigation.ts` dan tambahkan ke array `activeModules`.
 
 Urutan di array = urutan tampil di sidebar.
 

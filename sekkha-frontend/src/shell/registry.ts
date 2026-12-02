@@ -7,13 +7,13 @@
 // Import definisi publik dari setiap modul.
 // Menambah modul baru = buat folder + import di sini.
 
-import { homeModule } from "@/modules/home"
-import { eventsModule } from "@/modules/events"
-import { leaderboardModule } from "@/modules/leaderboard"
-import { profileModule } from "@/modules/users"
-import { configureModule } from "@/modules/configure"
-import { pengurusModule } from "@/modules/pengurus"
-import { peopleModule } from "@/modules/people"
+import { homeModule } from "@/modules/home/navigation"
+import { eventsModule } from "@/modules/events/navigation"
+import { leaderboardModule } from "@/modules/leaderboard/navigation"
+import { profileModule } from "@/modules/users/navigation"
+import { configureModule } from "@/modules/configure/navigation"
+import { pengurusModule } from "@/modules/pengurus/navigation"
+import { peopleModule } from "@/modules/people/navigation"
 
 export interface ModuleDefinition {
   /** Identifier unik modul */

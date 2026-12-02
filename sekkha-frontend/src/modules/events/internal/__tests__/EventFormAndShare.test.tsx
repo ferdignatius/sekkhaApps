@@ -513,9 +513,10 @@ describe("EventForm & EventDetailSheet Enhancements", () => {
     vi.spyOn(api, "get").mockResolvedValue([] as any)
     const handleSubmit = vi.fn().mockResolvedValue(undefined)
 
+    const futureDate = new Date(Date.now() + 7 * 86400_000).toISOString().slice(0, 10)
     renderWithAuth(
       <EventForm
-        initialDate="2026-11-22"
+        initialDate={futureDate}
         recentLocations={[]}
         onSubmit={handleSubmit}
         onCancel={vi.fn()}

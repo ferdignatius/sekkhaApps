@@ -22,9 +22,9 @@ describe("Events Module English UI Compliance", () => {
     unmount()
   })
 
-  it("renders active status in English as Live Attendance", () => {
+  it("renders active status in English as Active", () => {
     const { unmount } = render(<EventCard event={{ ...baseEvent, status: "active" }} onClick={() => {}} />)
-    expect(screen.getByText("Live Attendance")).toBeTruthy()
+    expect(screen.getByText("Active")).toBeTruthy()
     unmount()
   })
 

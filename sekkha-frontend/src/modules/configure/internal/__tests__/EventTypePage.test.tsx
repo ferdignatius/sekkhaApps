@@ -106,6 +106,9 @@ describe("EventTypeCreatePage Component Tests", () => {
         apply_late_penalty: true,
         default_max_late_minutes: 30,
         default_late_penalty_points: 15,
+        default_target_roles: ["member", "activist", "organizer"],
+        default_visibility: "all",
+        counts_toward_streak: true,
         is_active: true,
       })
     })
@@ -113,7 +116,7 @@ describe("EventTypeCreatePage Component Tests", () => {
     expect(mockNavigate).toHaveBeenCalledWith({ to: "/configure/master/event-type" })
   })
 
-  it("sends apply_late_penalty: false and zeroed penalty fields when Late Penalty switch is turned off", async () => {
+  it("sends counts_toward_streak: false, apply_late_penalty: false, and zeroed penalty fields when streak switch is turned off", async () => {
     vi.mocked(eventTypesApi.create).mockResolvedValueOnce({
       id: "evttype_2",
       code: "dhamma-social",
@@ -126,10 +129,10 @@ describe("EventTypeCreatePage Component Tests", () => {
       target: { value: "Dhamma Social" },
     })
 
-    const lateSwitch = screen.getByRole("switch", {
-      name: /apply late penalty by default/i,
+    const streakSwitch = screen.getByRole("switch", {
+      name: /mandatory event for weekly streak/i,
     })
-    fireEvent.click(lateSwitch)
+    fireEvent.click(streakSwitch)
 
     const submitBtn = screen.getByRole("button", { name: "Save Event Type" })
     fireEvent.submit(submitBtn.closest("form")!)
@@ -143,6 +146,9 @@ describe("EventTypeCreatePage Component Tests", () => {
         apply_late_penalty: false,
         default_max_late_minutes: 0,
         default_late_penalty_points: 0,
+        default_target_roles: ["member", "activist", "organizer"],
+        default_visibility: "all",
+        counts_toward_streak: false,
         is_active: true,
       })
     })

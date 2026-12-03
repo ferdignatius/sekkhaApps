@@ -1,3 +1,4 @@
+import { getMemberServiceRoles, getMemberPointTransactions } from "../../lib/memberActivity"
 import { randomInt } from "crypto"
 import { peopleModels } from "./models"
 import { hashPassword, DEFAULT_BCRYPT_COST } from "../../lib/password"
@@ -110,6 +111,12 @@ export type ListMembersQuery = {
 }
 
 export type CurrentUser = { userId: string; role: string }
+
+async function requireActivityMember(id: string) {
+  if (!(await peopleModels.findActivityMember(id))) {
+    throw new AppError("Member not found", 404, "MEMBER_NOT_FOUND")
+  }
+}
 
 export const peopleServices = {
   async getMembers(queryParams: ListMembersQuery, currentUser?: CurrentUser) {
@@ -313,6 +320,19 @@ export const peopleServices = {
       items,
       total: items.length,
     }
+  },
+
+  async getMemberServiceRoles(id: string) {
+    await requireActivityMember(id)
+    return getMemberServiceRoles(id)
+  },
+
+  async getMemberPointTransactions(id: string, limit?: number, cursor?: string) {
+    await requireActivityMember(id)
+    if (cursor && !(await peopleModels.findPointTransactionCursor(id, cursor))) {
+      throw new AppError("Invalid points history cursor", 400, "INVALID_CURSOR")
+    }
+    return getMemberPointTransactions(id, limit, cursor)
   },
 
   async getMemberDetail(id: string, currentUser?: CurrentUser) {

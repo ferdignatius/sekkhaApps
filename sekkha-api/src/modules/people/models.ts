@@ -129,6 +129,17 @@ export const peopleModels = {
     })
   },
 
+  findActivityMember(id: string) {
+    return prisma.user.findFirst({ where: { id, anonymizedAt: null }, select: { id: true } })
+  },
+
+  findPointTransactionCursor(userId: string, cursor: string) {
+    return prisma.pointTransaction.findUnique({
+      where: { id: cursor, userId },
+      select: { id: true },
+    })
+  },
+
   findUserById(id: string) {
     return prisma.user.findFirst({ where: { id, anonymizedAt: null } })
   },

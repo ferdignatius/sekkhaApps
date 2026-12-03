@@ -1,4 +1,8 @@
-import { describe, it, expect } from "bun:test"
+import type { Request, Response } from "express"
+import { prisma } from "../../../lib/prisma"
+import { requireAuth } from "../../../middleware/auth"
+import { errorHandler } from "../../../middleware/errorHandler"
+import { describe, it, expect, spyOn, mock } from "bun:test"
 import { EventEmitter } from "events"
 import { peopleServices, generateWhatsAppInviteMessage } from "../services"
 import { peopleModels } from "../models"
@@ -1095,3 +1099,120 @@ describe("People Module RBAC & Self-Protection Guardrails", () => {
   })
 })
 
+
+describe("Member activity routes", () => {
+  for (const prefix of ["/:id", "/members/:id"]) {
+    for (const activity of ["service-roles", "point-transactions"]) {
+      it(`registers authenticated GET ${prefix}/${activity}`, () => {
+        const route = peopleRouter.stack.find(
+          (layer) => [layer.route?.path].flat().includes(`${prefix}/${activity}`)
+        )?.route
+        expect(route?.stack.map((layer) => layer.method)).toEqual(["get", "get", "get"])
+      })
+    }
+  }
+})
+
+async function requestMemberActivity(
+  activity: string,
+  role: string,
+  query: Record<string, string> = {},
+  id = "usr_target_1"
+) {
+  const route = peopleRouter.stack.find(
+    (layer) => [layer.route?.path].flat().includes(`/:id/${activity}`)
+  )?.route
+  if (!route) throw new Error("Missing member activity route")
+  const [auth, guard, handler] = route.stack
+  expect(auth.handle).toBe(requireAuth)
+
+  const req = { user: { userId: "actor", role }, params: { id }, query, header: () => undefined } as unknown as Request
+  let status = 200
+  let body: any
+  const res = {
+    status(code: number) { status = code; return this },
+    json(value: unknown) { body = value; return this },
+  } as unknown as Response
+  let allowed = false
+  guard.handle(req, res, () => { allowed = true })
+  if (allowed) {
+    await handler.handle(req, res, (error: unknown) => errorHandler(error, req, res, () => {}))
+  }
+  return { status, body }
+}
+
+describe("Member activity endpoint contracts", () => {
+  it("returns both service periods for organizer and admin, with 403 and 404 guards", async () => {
+    const member = spyOn(peopleModels, "findActivityMember").mockImplementation(async (id) =>
+      id === "usr_target_1" ? { id } : null
+    )
+    const originalBadges = prisma.badgeActivity.findMany
+    const originalAttendance = prisma.attendance.findMany
+    prisma.badgeActivity.findMany = (() => Promise.resolve([])) as never
+    prisma.attendance.findMany = (() => Promise.resolve([])) as never
+    try {
+      for (const role of ["organizer", "admin"]) {
+        const result = await requestMemberActivity("service-roles", role)
+        expect(result.status).toBe(200)
+        expect(result.body.data.map((period: { key: string }) => period.key)).toEqual(["annual", "semester"])
+      }
+      expect((await requestMemberActivity("service-roles", "member")).status).toBe(403)
+      expect((await requestMemberActivity("service-roles", "admin", {}, "unknown")).status).toBe(404)
+    } finally {
+      member.mockRestore()
+      prisma.badgeActivity.findMany = originalBadges
+      prisma.attendance.findMany = originalAttendance
+    }
+  })
+
+  it("returns legacy and cursor pages, preserves first-page balance, and rejects invalid cursors", async () => {
+    const member = spyOn(peopleModels, "findActivityMember").mockImplementation(async (id) =>
+      id === "usr_target_1" ? { id } : null
+    )
+    const cursorLookup = spyOn(peopleModels, "findPointTransactionCursor").mockImplementation(async (id, cursor) =>
+      id === "usr_target_1" && cursor === "tx_2" ? { id: cursor } : null
+    )
+    const transactions = [
+      { id: "tx_2", amount: 12, type: "attendance", description: null, createdAt: new Date("2026-11-02") },
+      { id: "tx_1", amount: 8, type: "attendance", description: null, createdAt: new Date("2026-11-01") },
+    ]
+    const originalQuery = prisma.pointTransaction.findMany
+    const originalStats = prisma.userStats.findUnique
+    const query = mock((args: { cursor?: { id: string } }) =>
+      Promise.resolve(args.cursor ? transactions.slice(1) : transactions)
+    )
+    prisma.pointTransaction.findMany = query as never
+    prisma.userStats.findUnique = (() => Promise.resolve({ points: 20 })) as never
+    const activity = "point-transactions"
+    try {
+      expect((await requestMemberActivity(activity, "member")).status).toBe(403)
+      expect((await requestMemberActivity(activity, "admin", {}, "unknown")).status).toBe(404)
+      for (const cursor of [" ", "another-members-cursor", "deleted-cursor"]) {
+        expect((await requestMemberActivity(activity, "admin", { cursor })).status).toBe(400)
+      }
+
+      const legacy = await requestMemberActivity(activity, "admin")
+      expect(legacy.body.data.map((item: { running_balance: number }) => item.running_balance)).toEqual([20, 8])
+      const first = await requestMemberActivity(activity, "organizer", { limit: "1", paginated: "true" })
+      expect(first.status).toBe(200)
+      expect(first.body.data).toMatchObject({
+        items: [{ id: "tx_2", running_balance: 20 }],
+        has_more: true,
+        next_cursor: "tx_2",
+      })
+      expect(query).toHaveBeenLastCalledWith(expect.objectContaining({
+        where: { userId: "usr_target_1" }, take: 2,
+      }))
+      const second = await requestMemberActivity(activity, "organizer", { limit: "1", cursor: "tx_2" })
+      expect(second.body.data).toMatchObject({
+        items: [{ id: "tx_1" }], has_more: false, next_cursor: null,
+      })
+      expect(second.body.data.items[0]).not.toHaveProperty("running_balance")
+    } finally {
+      member.mockRestore()
+      cursorLookup.mockRestore()
+      prisma.pointTransaction.findMany = originalQuery
+      prisma.userStats.findUnique = originalStats
+    }
+  })
+})

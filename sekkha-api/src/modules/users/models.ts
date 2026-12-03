@@ -192,22 +192,6 @@ export const userModels = {
     })
   },
 
-  findUserPointTransactions(userId: string, take: number = 20, cursor?: string) {
-    return prisma.pointTransaction.findMany({
-      where: { userId },
-      select: {
-        id: true,
-        amount: true,
-        type: true,
-        description: true,
-        createdAt: true,
-      },
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-      take: Math.min(Math.max(take, 1), 51),
-    })
-  },
-
   findUserFullExport(userId: string) {
     return prisma.user.findUnique({
       where: { id: userId },

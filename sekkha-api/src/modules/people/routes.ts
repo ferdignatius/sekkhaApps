@@ -11,6 +11,18 @@ peopleRouter.get("/similar", requireAuth, requireRole("organizer", "admin"), peo
 peopleRouter.get("/members/similar", requireAuth, requireRole("organizer", "admin"), peopleControllers.findSimilarMembers)
 
 // 2. Member detail (organizer, admin only)
+peopleRouter.get(
+  ["/:id/service-roles", "/members/:id/service-roles"],
+  requireAuth,
+  requireRole("organizer", "admin"),
+  peopleControllers.getMemberServiceRoles
+)
+peopleRouter.get(
+  ["/:id/point-transactions", "/members/:id/point-transactions"],
+  requireAuth,
+  requireRole("organizer", "admin"),
+  peopleControllers.getMemberPointTransactions
+)
 peopleRouter.get("/:id", requireAuth, requireRole("organizer", "admin"), peopleControllers.getMemberDetail)
 peopleRouter.get("/members/:id", requireAuth, requireRole("organizer", "admin"), peopleControllers.getMemberDetail)
 

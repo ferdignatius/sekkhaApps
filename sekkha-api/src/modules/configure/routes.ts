@@ -38,10 +38,6 @@ configureRouter.put("/event-types/:id", configureControllers.updateEventType)
 configureRouter.patch("/event-types/:id", configureControllers.updateEventType)
 configureRouter.delete("/event-types/:id", configureControllers.deleteEventType)
 
-// Threshold
-configureRouter.get("/threshold", configureControllers.getThresholds)
-configureRouter.put("/threshold", configureControllers.updateThresholds)
-
 // Seasons
 configureRouter.get("/seasons", configureControllers.getSeasons)
 configureRouter.post("/seasons", configureControllers.createSeason)

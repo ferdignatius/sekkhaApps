@@ -192,28 +192,30 @@ export const userModels = {
     })
   },
 
-  findUserFullExport(userId: string) {
-    return prisma.user.findUnique({
-      where: { id: userId },
-      include: {
-        profile: { include: { school: true } },
-        stats: true,
-        attendances: {
-          include: { event: { select: { title: true, eventDate: true, location: true } } },
-          orderBy: { scannedAt: "desc" },
-        },
-        pointTransactions: {
-          orderBy: { createdAt: "desc" },
-          take: 100,
-        },
-      },
-    })
-  },
+  async deleteUserIfNotLastAdmin(userId: string): Promise<"deleted" | "not_found" | "last_admin"> {
+    return prisma.$transaction(async (tx) => {
+      const target = await tx.user.findUnique({
+        where: { id: userId, anonymizedAt: null },
+        select: { role: true },
+      })
+      if (!target) return "not_found"
 
-  deleteUserById(userId: string) {
-    return prisma.user.delete({
-      where: { id: userId },
-    })
+      if (target.role === "admin") {
+        const admins = await tx.$queryRaw<Array<{ id: string }>>`
+          SELECT "id" FROM "users"
+          WHERE "role" = 'admin' AND "anonymized_at" IS NULL
+          ORDER BY "id"
+          FOR UPDATE
+        `
+        if (!admins.some(({ id }) => id === userId)) return "not_found"
+        if (admins.length <= 1) return "last_admin"
+      }
+
+      const { count } = await tx.user.deleteMany({
+        where: { id: userId, role: target.role, anonymizedAt: null },
+      })
+      return count === 1 ? "deleted" : "not_found"
+    }, { isolationLevel: "ReadCommitted" })
   },
 
   touchLastActiveAt(userId: string, at: Date = new Date()) {

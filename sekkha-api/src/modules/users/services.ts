@@ -545,53 +545,6 @@ export const userServices = {
     }
   },
 
-  async exportUserData(userId: string) {
-    const user = await userModels.findUserFullExport(userId)
-    if (!user) {
-      return null
-    }
-
-    return {
-      exported_at: new Date().toISOString(),
-      account: {
-        id: user.id,
-        user_number: user.userNumber ? Number(user.userNumber) : null,
-        username: user.username,
-        email: safeDecrypt(user.email, null),
-        role: user.role,
-        is_claimed: user.isClaimed,
-        created_at: user.createdAt,
-        updated_at: user.updatedAt,
-      },
-      profile: {
-        name: user.profile?.name ?? null,
-        school: user.profile?.school?.name ?? null,
-        school_id: user.profile?.schoolId ?? null,
-        school_status: user.profile?.school?.status ?? null,
-      },
-      stats: {
-        points: user.stats?.points ?? 0,
-        total_attendances: user.stats?.totalAttendances ?? user.attendances?.length ?? 0,
-        current_streak: user.stats?.currentStreak ?? 0,
-        last_activity_at: user.stats?.lastActivityAt ?? null,
-      },
-      attendances: user.attendances.map((a) => ({
-        event_title: a.event.title,
-        event_date: a.event.eventDate,
-        location: a.event.location,
-        method: a.method,
-        points_earned: a.pointsEarned,
-        scanned_at: a.scannedAt,
-      })),
-      point_transactions: user.pointTransactions.map((pt) => ({
-        type: pt.type,
-        points: pt.amount,
-        description: pt.description,
-        created_at: pt.createdAt,
-      })),
-    }
-  },
-
   async deleteAccount(userId: string, passwordConfirm: string, authHeader?: string) {
     const user = await userModels.findUserById(userId)
     if (!user || !user.password) {
@@ -607,13 +560,30 @@ export const userServices = {
       throw new AppError("Confirmation password is incorrect", 403, "INVALID_PASSWORD")
     }
 
-    const token = authHeader?.startsWith("Bearer ") ? authHeader.slice(7).trim() : null
-    if (token) {
-      await revokeToken(token).catch(() => {})
+    const result = await userModels.deleteUserIfNotLastAdmin(userId)
+    if (result === "last_admin") {
+      throw new AppError(
+        "You cannot delete the last active admin account. Assign another admin first.",
+        409,
+        "LAST_ADMIN_CANNOT_BE_DELETED"
+      )
     }
-    await revokeAllUserRefreshTokens(userId)
+    if (result === "not_found") {
+      throw new AppError(
+        "Invalid account or account does not have a password set",
+        400,
+        "INVALID_ACCOUNT"
+      )
+    }
 
-    await userModels.deleteUserById(userId)
+    const token = authHeader?.startsWith("Bearer ") ? authHeader.slice(7).trim() : null
+    const revocations = await Promise.allSettled([
+      ...(token ? [revokeToken(token)] : []),
+      revokeAllUserRefreshTokens(userId),
+    ])
+    if (revocations.some(({ status }) => status === "rejected")) {
+      console.warn("Session cleanup failed after account deletion", { userId })
+    }
     await invalidateUserDerivedCaches(userId)
 
     auditLogger.log({

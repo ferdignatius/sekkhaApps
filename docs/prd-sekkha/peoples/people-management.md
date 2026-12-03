@@ -194,7 +194,7 @@ Men-generate ulang password sementara jika user belum diklaim (`isClaimed = fals
   * Mengembalikan `403 Forbidden` jika `organizer` mencoba mereset temporary password milik akun `organizer` atau `admin`.
   * Mengembalikan `400 Bad Request` (`ACCOUNT_ALREADY_CLAIMED`) jika `isClaimed === true`.
 
-#### 7. `GET /api/people/members/similar` *(alias: `/api/people/similar`)*
+#### 7. `GET /api/people/members/similar`
 Pencarian ringan berbasis fuzzy similarity untuk mendeteksi nama anggota eksisting yang mirip saat pembuatan anggota baru atau input absensi manual (non-blocking, zero PII decryption, **dibatasi maksimal 5 nama** agar ringan).
 * **Akses**: `requireAuth`, `requireRole("organizer", "admin")`.
 * **Query Parameters**:

@@ -95,11 +95,14 @@ Mengadopsi layout grid responsif 12 kolom (`max-w-7xl mx-auto`) dengan estetika 
 
 ## 4. Spesifikasi Teknis & API Contract
 
-Dashboard Home menggabungkan data dari endpoint efisien tanpa overhead query:
-1. `GET /api/users/me`: Profil, streak, total points, dan nomor anggota.
-2. `GET /api/events?limit=1&upcoming=true`: Event terdekat yang relevan.
-3. `GET /api/configure/seasons?active=true`: Metadata musim aktif dan rentang tanggal.
-4. `GET /api/users/me/points-history?limit=3`: 3 riwayat perolehan poin kehadiran terakhir.
+Dashboard Home memuat empat endpoint secara paralel:
+
+1. `GET /api/home`: Profil ringkas (termasuk poin dan nomor anggota) serta season.
+2. `GET /api/users/me/streak`: Streak mingguan.
+3. `GET /api/events?upcoming=true&limit=1`: Event mendatang terdekat yang dapat dilihat pengguna.
+4. `GET /api/users/me/attendances?limit=5`: Lima presensi terakhir.
+
+Profil dan season ditampilkan saat siap. Setiap bagian sekunder menampilkan status pemuatan dan tombol Retry sendiri ketika permintaannya gagal.
 
 ---
 
@@ -141,7 +144,7 @@ Dashboard Home menggabungkan data dari endpoint efisien tanpa overhead query:
 | **AC-HOME-09** | Daily Dhamma quote widget | Displays Dhammapada verse in English and Pali with functional random refresh and copy/share buttons. |
 | **AC-HOME-10** | Live event active + user is Organizer/Admin | Quick Operator Card / amber banner appears with CTA *"Launch Camera QR Scanner"* (`/events/scan?eventId=:id`). |
 | **AC-HOME-11** | Live event active + user is Member/Activist | Quick Operator Card / amber banner is strictly hidden. |
-| **AC-HOME-12** | Backend API response envelope | `GET /api/home` adheres to standard envelope `{ status: "success", code: 200, message: "...", data: {...} }`. |
+| **AC-HOME-12** | Backend API response | `GET /api/home` returns `{ profile, season }`. |
 | **AC-HOME-13** | Backend caching & latency | Home dashboard response is cached (e.g. 5-30s in-memory/Redis) scoped by `userId:role` to optimize high concurrent loads. |
 
 ---
@@ -151,19 +154,19 @@ Dashboard Home menggabungkan data dari endpoint efisien tanpa overhead query:
 | Test Case ID | Category | Scenario / Description | Preconditions | Test Steps | Expected Result | Type |
 | --- | --- | --- | --- | --- | --- | --- |
 | **TC-HOME-01** | Authentication & Guard | Unauthenticated user navigates to `/home` | No token in `localStorage` | Open `http://localhost:3000/home`. | Frontend auth guard catches route; user is redirected to `/login?redirectTo=%2Fhome`. Home dashboard is not rendered. | Security |
-| **TC-HOME-02** | Profile & Greeting | Successful dashboard loading for authenticated member | User `member` logged in with name "Siddhartha" | 1. Navigate to `/home`.<br>2. Observe local time header and member card. | HTTP 200 envelope from `GET /api/home`. Greeting matches client time (e.g. "Good morning, Siddhartha"). Displays `userNumber`, streak count, and Karma Points. | Positive |
+| **TC-HOME-02** | Profile & Greeting | Successful dashboard loading for authenticated member | User `member` logged in with name "Siddhartha" | 1. Navigate to `/home`.<br>2. Observe local time header and member card. | HTTP 200 from `GET /api/home`. Greeting matches client time (e.g. "Good morning, Siddhartha"). Displays `userNumber`, streak count, and Karma Points. | Positive |
 | **TC-HOME-03** | Digital Member QR Modal | Member clicks "Show Member QR" button | On `/home` page | 1. Click "Show Member QR" on hero card.<br>2. Inspect QR code modal overlay. | High-contrast modal opens with QR code representing user's `userNumber`. Screen brightness hint active, modal dismissible via close button or backdrop click. | Positive |
 | **TC-HOME-04** | Upcoming Event Display | Display upcoming event when scheduled event exists | An event exists with status `scheduled`, `event_date >= now`, `visibility: "all"` | Navigate to `/home`. | Next upcoming event card renders event title, category badge, formatted date/time, location, and active "View Event Details" link. | Positive |
-| **TC-HOME-05** | Upcoming Event Visibility | Member does not see organizer-only upcoming event | Event `evt_secret` has `visibility: "organizer"`, user is `member` | 1. Log in as member.<br>2. Fetch `GET /api/home`. | In `events` array, `evt_secret` is excluded. If no other event exists, card displays empty state. | Security / RBAC |
+| **TC-HOME-05** | Upcoming Event Visibility | Member does not see organizer-only upcoming event | Event `evt_secret` has `visibility: "organizer"`, user is `member` | 1. Log in as member.<br>2. Fetch `GET /api/events?upcoming=true&limit=1`. | In the returned event list, `evt_secret` is excluded. If no other event exists, card displays empty state. | Security / RBAC |
 | **TC-HOME-06** | Upcoming Event Empty State | No upcoming event in database | Zero events with `event_date >= now` | Log in and view `/home`. | Upcoming event card displays clean empty state message (*"No upcoming events scheduled"*), CTA disabled or redirects to past events archive. | Edge Case |
 | **TC-HOME-07** | Active Season Progress | Active season in progress with attendance target | Active season configured (e.g., target 12 attendances, ends in 30 days) | View Active Season widget on `/home`. | Shows season title (e.g. "Vassa Season 2026"), "30 Days Remaining", and progress bar matching user's attendance count against target. | Positive |
 | **TC-HOME-08** | Offseason State | No active season exists in master data | All seasons have `isActive: false` | Log in and view `/home`. | `GET /api/home` returns `season: null`. Frontend displays offseason banner without throwing null pointer error; progress bar is gracefully hidden. | Edge Case |
 | **TC-HOME-09** | Operator Banner (Organizer/Admin) | Organizer views active event banner | User has role `organizer` or `admin`, an event has status `active` | 1. Log in as organizer.<br>2. Navigate to `/home`. | Amber banner *"Live Attendance Session Active: [Event Title]"* is prominently displayed with CTA *"Launch Camera QR Scanner"*, navigating to `/events/scan?eventId=:id`. | Positive / RBAC |
 | **TC-HOME-10** | Operator Banner Access Isolation | Regular member views dashboard during active event | User has role `member`, an event has status `active` | 1. Log in as member.<br>2. Navigate to `/home`. | No operator banner or camera scanner CTA is rendered. Member only sees the event in the upcoming/live list as an attendee. | Security / RBAC |
 | **TC-HOME-11** | Daily Dhamma Widget | Verse display, refresh, and share | On `/home` page | 1. Verify verse text, chapter, and verse number.<br>2. Click refresh icon button.<br>3. Click copy/share icon button. | 1. Random Dhammapada verse rendered with English translation and Pali source.<br>2. New random verse loaded smoothly.<br>3. Verse text copied to clipboard with success toast notification. | Positive |
-| **TC-HOME-12** | Recent Activities Ledger | Display recent attendances and point transactions | User attended 2 events recently | Check Recent Activity section on `/home`. | Displays list of last 3 attendances with event title, attendance method (`qr` / `manual`), timestamp, and points credited. | Positive |
+| **TC-HOME-12** | Recent Activities Ledger | Display recent attendances and point transactions | User attended 2 events recently | Check Recent Activity section on `/home`. | Displays up to five recent attendances with event title, event date, and attendance method. | Positive |
 | **TC-HOME-13** | Streak Counter Display | User has consecutive weekly attendances or paused state | User attended services for 4 consecutive weeks (and tested with 0 / paused) | Observe streak animation & counter on hero card. | Displays `{4} Streak` with **Big Fire** Lottie animation (`/streak-pack/streak-big.json`). For `0`, `inactive`, `expired`, or `paused` status, displays **Dead Fire** (`/streak-pack/streak-dead.json`) plus subtle Paused hint when paused. Counter matches `calculateWeeklyStreak` backend algorithm accurately. | Positive |
-| **TC-HOME-14** | API Envelope & Status Code | Validate `GET /api/home` standard envelope | Authenticated request with Bearer token | Send `GET /api/home` via curl or API client. | Response matches `{ status: "success", code: 200, message: "...", data: { profile, streak, season, events, activities } }`. No top-level leaks outside `data`. | Contract / Compliance |
+| **TC-HOME-14** | API Contract & Status Code | Validate `GET /api/home` response | Authenticated request with Bearer token | Send `GET /api/home` via curl or API client. | HTTP 200 response contains only `{ profile, season }`. Secondary sections load from their own endpoints. | Contract / Compliance |
 | **TC-HOME-15** | Token Expiry / 401 Silent Refresh | Access token expires while viewing `/home` | Access token lifetime 15m passed, valid refresh cookie present | Trigger dashboard refresh or background re-fetch after token expiration. | Client interceptor transparently issues `POST /api/auth/refresh`, obtains new access token, and retries `/home` without session termination. | Security / Edge Case |
 | **TC-HOME-16** | Server Error / Offline Fallback | Backend service down or 500 Internal Error | Backend API unreachable or returns HTTP 500 | Open `/home`. | Skeleton loader stops; error banner displays *"Failed to load dashboard. Please try again."* with a functional "Retry" button. No white-screen crash. | Negative / Resilience |
 | **TC-HOME-17** | Performance / Cache TTL | Rapid consecutive dashboard requests | Multiple requests within 5 seconds | Send 5 requests to `GET /api/home` within 2 seconds for same user. | Cached response returned within < 50ms without executing redundant Prisma database queries. | Performance |

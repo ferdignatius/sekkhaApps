@@ -128,6 +128,7 @@ export const eventServices = {
       search?: string
       cursor?: string
       paginated?: boolean
+      upcoming?: boolean
     }
   ) {
     await this.autoCloseExpiredActiveEvents().catch(() => {})
@@ -164,6 +165,13 @@ export const eventServices = {
     }
 
     // 2. Query Filters
+    if (filters?.upcoming) {
+      andConditions.push({
+        status: { in: ["scheduled", "active"] },
+        eventDate: { gte: new Date() },
+      })
+    }
+
     if (filters?.status && VALID_EVENT_STATUSES.includes(filters.status as any)) {
       andConditions.push({
         status: filters.status as (typeof VALID_EVENT_STATUSES)[number],
@@ -176,18 +184,20 @@ export const eventServices = {
 
     if (filters?.month && /^\d{4}-\d{2}$/.test(filters.month)) {
       const [y, m] = filters.month.split("-").map((v) => parseInt(v, 10))
-      const startOfMonth = new Date(Date.UTC(y, m - 1, 1, 0, 0, 0))
-      const endOfMonth = new Date(Date.UTC(y, m, 0, 23, 59, 59, 999))
-      andConditions.push({
-        eventDate: {
-          gte: startOfMonth,
-          lte: endOfMonth,
-        },
-      })
+      if (m >= 1 && m <= 12) {
+        const startOfMonth = new Date(Date.UTC(y, m - 1, 1, -7, 0, 0, 0))
+        const endOfMonth = new Date(Date.UTC(y, m, 0, 23 - 7, 59, 59, 999))
+        andConditions.push({
+          eventDate: {
+            gte: startOfMonth,
+            lte: endOfMonth,
+          },
+        })
+      }
     } else if (filters?.year && /^\d{4}$/.test(filters.year)) {
       const y = parseInt(filters.year, 10)
-      const startOfYear = new Date(Date.UTC(y, 0, 1, 0, 0, 0))
-      const endOfYear = new Date(Date.UTC(y, 11, 31, 23, 59, 59, 999))
+      const startOfYear = new Date(Date.UTC(y, 0, 1, -7, 0, 0, 0))
+      const endOfYear = new Date(Date.UTC(y, 11, 31, 23 - 7, 59, 59, 999))
       andConditions.push({
         eventDate: {
           gte: startOfYear,
@@ -224,6 +234,7 @@ export const eventServices = {
       month: filters?.month || null,
       year: filters?.year || null,
       search: filters?.search?.trim() || null,
+      upcoming: Boolean(filters?.upcoming),
     }
 
     const result = await cached(
@@ -251,39 +262,19 @@ export const eventServices = {
         const mapped = pageEvents.map((e) => ({
           id: e.id,
           title: e.title,
-          description: e.description,
           location: e.location,
           event_date:
             typeof e.eventDate === "string"
               ? e.eventDate
               : new Date(e.eventDate).toISOString(),
           status: e.status,
-          visibility: e.visibility,
-          target_roles: normalizeTargetRoles(
-            (e as { targetRoles?: string[] }).targetRoles,
-            e.visibility
-          ),
-          counts_toward_streak: e.countsTowardStreak ?? true,
           point_reward: e.pointReward,
-          max_late_minutes: e.maxLateMinutes ?? 30,
-          late_penalty_points: e.latePenaltyPoints ?? 15,
-          total_attendees: e._count?.attendances ?? 0,
           event_type: e.type
             ? {
                 id: e.type.id,
                 code: e.type.code,
                 label: e.type.label,
                 color: e.type.color,
-                default_point_reward: e.type.defaultPointReward,
-                apply_late_penalty: e.type.applyLatePenalty ?? true,
-                default_max_late_minutes: e.type.defaultMaxLateMinutes ?? 30,
-                default_late_penalty_points: e.type.defaultLatePenaltyPoints ?? 15,
-                default_visibility: e.type.defaultVisibility ?? "all",
-                default_target_roles: normalizeTargetRoles(
-                  (e.type as { defaultTargetRoles?: string[] }).defaultTargetRoles,
-                  e.type.defaultVisibility ?? "all"
-                ),
-                counts_toward_streak: e.type.countsTowardStreak ?? true,
               }
             : null,
         }))

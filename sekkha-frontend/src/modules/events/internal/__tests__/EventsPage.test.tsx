@@ -119,6 +119,44 @@ describe("EventsPage — Always-Active Date (Default Today), No Full-Month Dump 
     vi.restoreAllMocks()
   })
 
+  it("keeps edit and duplicate disabled until full event detail is retried successfully", async () => {
+    const date = toWibKey(new Date())
+    const event = makeEvent("evt_hydration", "Hydration Test Event", date, "19:00", "scheduled")
+    const { getSpy } = renderEventsPage({ [date.slice(0, 7)]: [event] })
+    const originalGet = getSpy.getMockImplementation()!
+    let rejectDetail!: (error: Error) => void
+    const firstAttempt = new Promise<never>((_, reject) => { rejectDetail = reject })
+    let detailCalls = 0
+
+    getSpy.mockImplementation((path, options) => (
+      path === "/events/evt_hydration"
+        ? (++detailCalls === 1 ? firstAttempt : Promise.resolve(event) as never)
+        : originalGet(path, options)
+    ))
+
+    try {
+      fireEvent.click(await screen.findByText("Hydration Test Event"))
+      const openMenu = () => fireEvent.keyDown(screen.getByRole("button", { name: "More actions" }), { key: "ArrowDown" })
+      const edit = () => screen.getByRole("menuitem", { name: "Edit Event" })
+      const duplicate = () => screen.getByRole("menuitem", { name: "Duplicate Event" })
+      openMenu()
+      expect(edit().getAttribute("aria-disabled")).toBe("true")
+      expect(duplicate().getAttribute("aria-disabled")).toBe("true")
+      rejectDetail(new Error("Unavailable"))
+      expect(await screen.findByText(/Failed to load full event details/)).toBeTruthy()
+      expect(edit().getAttribute("aria-disabled")).toBe("true")
+      expect(duplicate().getAttribute("aria-disabled")).toBe("true")
+      fireEvent.keyDown(edit(), { key: "Escape" })
+      fireEvent.click(screen.getByRole("button", { name: "Retry event details" }))
+      await waitFor(() => expect(detailCalls).toBe(2))
+      openMenu()
+      await waitFor(() => expect(edit().getAttribute("aria-disabled")).toBeNull())
+      expect(duplicate().getAttribute("aria-disabled")).toBeNull()
+    } finally {
+      window.history.replaceState({}, "", "/events")
+    }
+  })
+
   it("defaults to Today as active date, omits Full Month/Show All buttons, and keeps Today selected when clicked again", async () => {
     const now = new Date()
     const todayKey = toWibKey(now)

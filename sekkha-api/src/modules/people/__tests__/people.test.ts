@@ -666,19 +666,16 @@ describe("People Module RBAC & Self-Protection Guardrails", () => {
       }
     })
 
-    it("registers GET /similar and /members/similar before /:id routes for organizer/admin", () => {
+    it("registers GET /members/similar before /:id routes for organizer/admin", () => {
       const getPaths = peopleRouter.stack
         .filter((l: any) => l.route && l.route.methods.get)
         .map((l: any) => l.route.path)
 
-      const similarIdx = getPaths.indexOf("/similar")
       const membersSimilarIdx = getPaths.indexOf("/members/similar")
-      const idIdx = getPaths.indexOf("/:id")
       const membersIdIdx = getPaths.indexOf("/members/:id")
 
-      expect(similarIdx).toBeGreaterThan(-1)
+      expect(getPaths.indexOf("/similar")).toBe(-1)
       expect(membersSimilarIdx).toBeGreaterThan(-1)
-      expect(similarIdx).toBeLessThan(idIdx)
       expect(membersSimilarIdx).toBeLessThan(membersIdIdx)
     })
 

@@ -349,10 +349,6 @@ Mengambil riwayat transaksi perolehan atau penggunaan poin jemaat.
   }
   ```
 
-### 7.10. `GET /api/users/me/export`
-Mengekspor seluruh data pribadi pengguna dalam format JSON (Kepatuhan UU PDP).
-- **Akses**: Terautentikasi (`requireAuth`).
-
 ### 7.12. `GET /api/users/me/card` (Kartu Anggota Digital & QR Presensi)
 Mengambil data kartu anggota digital jemaat beserta representasi QR Code statis permanen.
 - **Akses**: Terautentikasi (`requireAuth`).
@@ -391,7 +387,9 @@ Mengambil data kartu anggota digital jemaat beserta representasi QR Code statis 
 | **US-USR-05** | Pengguna terdaftar | Memperbarui alamat email dengan perlindungan OTP verifikasi 6-digit | Keamanan akun saya terjamin dari pengambilalihan akun sepihak |
 | **US-USR-06** | Pengguna terdaftar | Melihat riwayat kehadiran kebaktian beserta metode presensi dan perolehan poin per acara | Saya dapat mengevaluasi konsistensi kehadiran ibadah saya secara transparan |
 | **US-USR-07** | Pengguna terdaftar | Memantau capaian *weekly streak* kehadiran rutin saya | Saya termotivasi untuk hadir kebaktian pemuda vihara secara konsisten setiap minggu |
-| **US-USR-08** | Pengguna terdaftar | Mengunduh salinan seluruh data pribadi saya dalam format JSON (UU PDP) | Saya memiliki hak akses penuh terhadap transparansi data pribadi saya |
+| **US-USR-08** [Deferred to V2] | Pengguna terdaftar | Mengunduh salinan seluruh data pribadi saya dalam format JSON (UU PDP) | Saya memiliki hak akses penuh terhadap transparansi data pribadi saya |
+
+**Catatan V2 untuk US-USR-08.** Endpoint `GET /api/users/me/export` ditunda sampai Profile Settings menyediakan tombol unduh data pribadi.
 
 ### Otomatisasi Masa Retensi & Anonimisasi Data (UU PDP Pasal 43 & Pasal 44)
 - **Tracking Aktivitas (`lastActiveAt`)**: Diperbarui secara otomatis saat pengguna login, refresh token, registrasi, atau tercatat presensi kehadiran (`ATTENDANCE_RECORDED`).
@@ -438,7 +436,6 @@ Mengambil data kartu anggota digital jemaat beserta representasi QR Code statis 
 | **TC-USR-11** | Attendances History | Mengambil daftar riwayat kehadiran jemaat | User memiliki riwayat absensi event | Panggil `GET /api/users/me/attendances?limit=10`. | HTTP 200 envelope. Menampilkan array entri presensi (`event_title`, `event_date`, `method`, `points_earned`, `scanned_at`) dengan pagination cursor. | Positive |
 | **TC-USR-12** | Weekly Streak | Mengambil data streak mingguan jemaat | User rajin hadir 4 minggu berturut-turut | Panggil `GET /api/users/me/streak`. | HTTP 200 envelope. `current_streak = 4`, `longest_streak` terhitung benar, `last_attended` mengembalikan timestamp presensi terakhir. | Positive |
 | **TC-USR-13** | Point Transactions | Mengambil buku besar riwayat mutasi poin | User memiliki riwayat transaksi poin | Panggil `GET /api/users/me/point-transactions`. | HTTP 200 envelope. Menampilkan log riwayat mutasi poin berurutan dengan jenis transaksi (`attendance`, `service_duty`, `bonus`) dan running balance. | Positive |
-| **TC-USR-14** | Data Export | Ekspor data lengkap privasi pengguna (UU PDP) | User login terautentikasi | Panggil `GET /api/users/me/export`. | HTTP 200 envelope dengan payload arsip JSON berisi seluruh data profil terdekripsi, riwayat kehadiran, dan mutasi poin milik pengguna yang bersangkutan. | Positive / Compliance |
 | **TC-USR-15** | Digital Card QR | Pengambilan payload QR Code kartu anggota | User login terautentikasi | Panggil `GET /api/users/me/card`. | HTTP 200 envelope. `qr_payload` mengembalikan string persis `userNumber` tanpa tanggal kedaluwarsa. | Positive |
 | **TC-USR-16** | Deprecated Endpoints | Mengakses endpoint badge atau level yang sudah dihapus | Sistem versi terkini | Panggil `GET /api/users/me/badges` atau `GET /api/users/me/level`. | HTTP 404 Not Found envelope. Sistem bersih dari legacy gamification abstractions. | Negative / Deprecation |
 | **TC-USR-17** | Retention Anonymization | Anonimisasi otomatis akun tidak aktif > 2 tahun kalender | Akun dengan `lastActiveAt` > 2 tahun lalu & `stats.lastActivityAt` kedaluwarsa | Jalankan `runInactiveAccountRetentionCleanup`. | PII dihapus/dianonimkan (`email=null`, `name="Former Member"`, `anonymizedAt != null`), token sesi dicabut, login ditolak, riwayat agregat `Attendance` tetap terjaga. | Compliance / Security |

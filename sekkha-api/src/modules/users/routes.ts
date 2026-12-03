@@ -46,9 +46,6 @@ usersRouter.get("/me/point-transactions", requireAuth, userControllers.getPointT
 usersRouter.get("/me/points-history", requireAuth, userControllers.getPointTransactions)
 usersRouter.get("/me/service-roles", requireAuth, userControllers.getServiceRoles)
 
-// GET /api/users/me/export — Data privacy export (GDPR / UU PDP)
-usersRouter.get("/me/export", requireAuth, userControllers.exportData)
-
 // POST /api/users/me/delete-account — Permanently delete account
 usersRouter.post("/me/delete-account", requireAuth, userControllers.deleteAccount)
 

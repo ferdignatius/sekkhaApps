@@ -158,7 +158,9 @@ describe("Shared Cache & Crypto Contracts (Slice 1)", () => {
     const origSet = redis.set
 
     try {
-      // 1. Offline Redis without monkey-patches skips redis.get/set cleanly
+      // Reset ioredis command wrappers to exercise the offline path independently of socket state.
+      redis.get = Redis.prototype.get
+      redis.set = Redis.prototype.set
       Object.defineProperty(redis, "status", { value: "wait", writable: true, configurable: true })
       let fetches = 0
       const offlineVal = await cached("test:offline", 60, async () => {
@@ -489,7 +491,7 @@ describe("userServices Caching, Rollback, Audit & EventBus", () => {
     const origUpdateProfile = userModels.updateUserAndProfile
     const origFindById = userModels.findUserById
     const origUpdateUser = userModels.updateUser
-    const origDeleteUser = userModels.deleteUserById
+    const origDeleteUser = userModels.deleteUserIfNotLastAdmin
     const origAuditLog = auditLogger.log
 
     const auditActions: string[] = []
@@ -533,7 +535,7 @@ describe("userServices Caching, Rollback, Audit & EventBus", () => {
         isClaimed: false,
       })) as any
       userModels.updateUser = (async () => ({})) as any
-      userModels.deleteUserById = (async () => ({})) as any
+      userModels.deleteUserIfNotLastAdmin = async () => "deleted"
 
       harness.store.set("user:usr_evt_1:home:dashboard", '{"ok":true}')
       harness.store.set("leaderboard:current", '{"entries":[]}')
@@ -598,7 +600,54 @@ describe("userServices Caching, Rollback, Audit & EventBus", () => {
       userModels.updateUserAndProfile = origUpdateProfile
       userModels.findUserById = origFindById
       userModels.updateUser = origUpdateUser
-      userModels.deleteUserById = origDeleteUser
+      userModels.deleteUserIfNotLastAdmin = origDeleteUser
+      auditLogger.log = origAuditLog
+      harness.restore()
+    }
+  })
+
+  it("blocks self-deletion for the last active admin but allows it when another admin exists", async () => {
+    const harness = createFakeRedisHarness()
+    const origFindById = userModels.findUserById
+    const origDeleteUser = userModels.deleteUserIfNotLastAdmin
+    const origAuditLog = auditLogger.log
+
+    let allowDeletion = false
+
+    try {
+      const pwHash = await hashPassword("AdminPass123!")
+      auditLogger.log = () => {}
+      userModels.findUserById = (async () => ({
+        id: "usr_admin_1",
+        username: "last_admin",
+        role: "admin",
+        email: null,
+        password: pwHash,
+        passwordChangedByUser: true,
+        isClaimed: true,
+      })) as any
+      const refreshIndex = "auth:user_refresh:usr_admin_1"
+
+      userModels.deleteUserIfNotLastAdmin = async () => {
+        expect(harness.ops.dels).not.toContain(refreshIndex)
+        return allowDeletion ? "deleted" : "last_admin"
+      }
+
+      await expect(userServices.deleteAccount("usr_admin_1", "AdminPass123!")).rejects.toMatchObject({
+        statusCode: 409,
+        code: "LAST_ADMIN_CANNOT_BE_DELETED",
+      })
+      expect(harness.ops.dels).not.toContain(refreshIndex)
+
+      allowDeletion = true
+      const result = await userServices.deleteAccount("usr_admin_1", "AdminPass123!")
+      expect(result.message).toBe(
+        "Your account and all personal data have been permanently deleted."
+      )
+      expect(harness.ops.dels).toContain(refreshIndex)
+    } finally {
+      userModels.findUserById = origFindById
+      userModels.deleteUserIfNotLastAdmin = origDeleteUser
       auditLogger.log = origAuditLog
       harness.restore()
     }

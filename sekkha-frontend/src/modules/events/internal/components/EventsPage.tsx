@@ -143,6 +143,8 @@ export function EventsPage() {
     Boolean(getEventIdFromSearch())
   )
   const [detailError, setDetailError] = useState<string | null>(null)
+  const [detailHydration, setDetailHydration] = useState<"ready" | "loading" | "error">("ready")
+  const actionsDisabled = detailHydration !== "ready"
   const selectedRef = useRef<EventListItem | null>(null)
   selectedRef.current = selected
   const detailReqSeqRef = useRef(0)
@@ -408,30 +410,32 @@ export function EventsPage() {
     Record<string, AttendanceListMeta>
   >({})
 
+  async function hydrateDetail(eventId: string) {
+    const request = ++detailReqSeqRef.current
+    setDetailHydration("loading")
+    try {
+      const detail = await api.get<EventListItem>(`/events/${eventId}`, { noCache: true })
+      if (!detail || detail.id !== eventId) throw new Error("Invalid event detail")
+      if (request !== detailReqSeqRef.current) return
+      setSelected(detail)
+      setDetailHydration("ready")
+    } catch {
+      if (request === detailReqSeqRef.current) setDetailHydration("error")
+    }
+  }
+
   function handleSelectEvent(ev: EventListItem) {
-    const reqSeq = ++detailReqSeqRef.current
     setSelected(ev)
     setDetailError(null)
     setDetailLoading(false)
     setView("detail")
-    loadEventAttendances(ev.id)
+    void loadEventAttendances(ev.id)
     if (typeof window !== "undefined") {
       const url = new URL(window.location.href)
       url.searchParams.set("eventId", ev.id)
       window.history.pushState({ eventId: ev.id }, "", url.toString())
     }
-
-    // Lazy load fresh full event detail only when user opens detail
-    api
-      .get<EventListItem>(`/events/${ev.id}`)
-      .then((fullDetail) => {
-        if (fullDetail && detailReqSeqRef.current === reqSeq) {
-          setSelected(fullDetail)
-        }
-      })
-      .catch((err) => {
-        console.warn("Failed to fetch fresh event detail:", err)
-      })
+    void hydrateDetail(ev.id)
   }
 
   // Auto-open event detail if URL contains ?eventId=... and support browser Back/Forward
@@ -443,6 +447,7 @@ export function EventsPage() {
       const eventIdParam = getEventIdFromSearch()
       if (!eventIdParam) {
         detailReqSeqRef.current += 1
+        setDetailHydration("ready")
         setSelected(null)
         setDetailLoading(false)
         setDetailError(null)
@@ -458,6 +463,7 @@ export function EventsPage() {
       }
 
       const reqSeq = ++detailReqSeqRef.current
+      setDetailHydration("ready")
       setSelected(null)
       setDetailError(null)
       setDetailLoading(true)
@@ -571,7 +577,6 @@ export function EventsPage() {
       if (q) {
         const titleMatch = (ev.title ?? "").toLowerCase().includes(q)
         const locMatch = (ev.location ?? "").toLowerCase().includes(q)
-        const descMatch = (ev.description ?? "").toLowerCase().includes(q)
         const tagMatch = (ev.tag ?? "").toLowerCase().includes(q)
         const typeMatch = (
           typeof ev.event_type === "string"
@@ -580,7 +585,7 @@ export function EventsPage() {
         )
           .toLowerCase()
           .includes(q)
-        if (!(titleMatch || locMatch || descMatch || tagMatch || typeMatch)) {
+        if (!(titleMatch || locMatch || tagMatch || typeMatch)) {
           return false
         }
       }
@@ -710,6 +715,7 @@ export function EventsPage() {
 
   function handleCloseDetail() {
     detailReqSeqRef.current += 1
+    setDetailHydration("ready")
     setSelected(null)
     setDetailLoading(false)
     setDetailError(null)
@@ -835,13 +841,25 @@ export function EventsPage() {
         </div>
         <div className="px-3.5 pt-3 pb-48 sm:px-6 sm:py-6 sm:pb-12 md:px-8 lg:px-12">
           <div className="mx-auto max-w-7xl space-y-4 sm:space-y-5">
+            {detailHydration === "error" && (
+              <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
+                <p role="alert" className="text-sm text-text-muted">
+                  Failed to load full event details. Please retry before editing or duplicating.
+                </p>
+                <Button variant="secondary" aria-label="Retry event details" onClick={() => void hydrateDetail(selected.id)}>
+                  Retry
+                </Button>
+              </Card>
+            )}
             <EventDetailSheet
               event={selected}
+              actionsDisabled={actionsDisabled}
               role={role}
               onClose={handleCloseDetail}
               onEdit={
                 isPengurus
                   ? (ev) => {
+                    if (actionsDisabled) return
                     setEditTarget(ev)
                     setFormError(null)
                     setFormOpen(true)
@@ -854,6 +872,7 @@ export function EventsPage() {
               onDuplicate={
                 isPengurus
                   ? async (ev) => {
+                    if (actionsDisabled) return
                     try {
                       const payload: CreateEventPayload = {
                         title: `${ev.title} (Copy)`,

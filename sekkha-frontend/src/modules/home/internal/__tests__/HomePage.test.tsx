@@ -42,11 +42,6 @@ const mockDashboardData = {
     role: "member",
     points: 420,
   },
-  streak: {
-    current_streak: 5,
-    longest_streak: 8,
-    last_attended: "2026-11-10T10:00:00Z",
-  },
   season: {
     id: "sea_1",
     name: "Season Dhamma 2026",
@@ -57,27 +52,47 @@ const mockDashboardData = {
     current_attendance: 8,
     days_left: 48,
   },
-  events: [
+}
+
+const mockStreakData = {
+  current_streak: 5,
+  longest_streak: 8,
+  last_attended: "2026-11-10T10:00:00Z",
+}
+
+const mockUpcomingEvents = [
+  {
+    id: "evt_1",
+    title: "Sunday Puja & Meditation",
+    event_date: "2026-11-15T09:00:00Z",
+    status: "scheduled",
+    is_eligible: true,
+    category: "Weekly Service",
+    location: "Main Dhammasala",
+  },
+]
+
+const mockAttendances = {
+  items: [
     {
-      id: "evt_1",
-      title: "Sunday Puja & Meditation",
-      event_date: "2026-11-15T09:00:00Z",
-      status: "scheduled",
-      is_eligible: true,
-      category: "Weekly Service",
-      location: "Main Dhammasala",
-    },
-  ],
-  activities: [
-    {
-      id: "act_1",
-      title: "Dhamma Class Attendance",
-      created_at: "2026-11-10T10:30:00Z",
-      points_earned: 25,
-      method: "qr_code",
+      event_id: "evt_0",
       event_title: "Sunday Puja",
+      event_date: "2026-11-10T09:00:00Z",
+      method: "qr_code",
+      points_earned: 25,
+      scanned_at: "2026-11-10T10:30:00Z",
     },
   ],
+}
+
+function mockHomeSuccess(overrides: { home?: any; streak?: any } = {}) {
+  vi.mocked(api.get).mockImplementation((path: string) => {
+    if (path === "/home") return Promise.resolve(overrides.home ?? mockDashboardData)
+    if (path === "/users/me/streak") return Promise.resolve(overrides.streak ?? mockStreakData)
+    if (path.startsWith("/events")) return Promise.resolve(mockUpcomingEvents)
+    if (path.startsWith("/users/me/attendances")) return Promise.resolve(mockAttendances)
+    return Promise.resolve(null)
+  })
 }
 
 function renderHomePage(authStateOverride: Partial<AuthState> = {}) {
@@ -129,7 +144,7 @@ describe("HomePage Component Tests", () => {
   })
 
   it("renders dashboard greeting, karma points, streak count and upcoming events upon success", async () => {
-    vi.mocked(api.get).mockResolvedValueOnce(mockDashboardData)
+    mockHomeSuccess()
     renderHomePage()
 
     await waitFor(() => {
@@ -145,7 +160,11 @@ describe("HomePage Component Tests", () => {
   })
 
   it("renders error alert with retry button when API fails and re-fetches on click", async () => {
-    vi.mocked(api.get).mockRejectedValueOnce(new Error("Network disconnect"))
+    mockHomeSuccess()
+    const success = vi.mocked(api.get).getMockImplementation()!
+    vi.mocked(api.get).mockImplementation((path, options) =>
+      path === "/home" ? Promise.reject(new Error("Network disconnect")) : success(path, options)
+    )
     renderHomePage()
 
     await waitFor(() => {
@@ -155,7 +174,7 @@ describe("HomePage Component Tests", () => {
     const retryButton = screen.getByRole("button", { name: "Retry" })
     expect(retryButton).toBeDefined()
 
-    vi.mocked(api.get).mockResolvedValueOnce(mockDashboardData)
+    mockHomeSuccess()
     fireEvent.click(retryButton)
 
     await waitFor(() => {
@@ -163,8 +182,57 @@ describe("HomePage Component Tests", () => {
     })
   })
 
+  it("renders Home while a section is pending and retries only failed sections", async () => {
+    let rejectEvents!: (error: Error) => void
+    const upcoming = new Promise<never>((_, reject) => { rejectEvents = reject })
+    mockHomeSuccess()
+    const success = vi.mocked(api.get).getMockImplementation()!
+    vi.mocked(api.get).mockImplementation((path, options) => {
+      if (path === "/users/me/streak") return Promise.reject(new Error("Offline"))
+      if (path.startsWith("/events")) return upcoming
+      return success(path, options)
+    })
+
+    renderHomePage()
+    expect(await screen.findByText("420")).toBeTruthy()
+    expect(await screen.findByText("Sunday Puja")).toBeTruthy()
+    expect(await screen.findByText("Failed to load streak.")).toBeTruthy()
+    expect(screen.queryByText("0w Streak")).toBeNull()
+    rejectEvents(new Error("Offline"))
+    expect(await screen.findByText("Failed to load upcoming event.")).toBeTruthy()
+
+    mockHomeSuccess()
+    vi.mocked(api.get).mockClear()
+    fireEvent.click(screen.getByRole("button", { name: "Retry streak" }))
+    expect(await screen.findByText("5w Streak")).toBeTruthy()
+    expect(vi.mocked(api.get).mock.calls.map(([path]) => path)).toEqual(["/users/me/streak"])
+    expect(screen.getByText("Failed to load upcoming event.")).toBeTruthy()
+    fireEvent.click(screen.getByRole("button", { name: "Retry upcoming event" }))
+    expect(await screen.findByText("Sunday Puja & Meditation")).toBeTruthy()
+  })
+
+  it("distinguishes failed recent activity from empty activity and retries it independently", async () => {
+    const path = "/users/me/attendances?limit=5"
+    mockHomeSuccess()
+    const success = vi.mocked(api.get).getMockImplementation()!
+    vi.mocked(api.get).mockImplementation((resource, options) =>
+      resource === path ? Promise.reject(new Error("Offline")) : success(resource, options)
+    )
+
+    renderHomePage()
+    expect(await screen.findByText("Failed to load recent activity.")).toBeTruthy()
+    expect(screen.queryByText("No recent activity yet.")).toBeNull()
+    expect(await screen.findByText("Sunday Puja & Meditation")).toBeTruthy()
+
+    mockHomeSuccess()
+    vi.mocked(api.get).mockClear()
+    fireEvent.click(screen.getByRole("button", { name: "Retry recent activity" }))
+    expect(await screen.findByText("Sunday Puja")).toBeTruthy()
+    expect(vi.mocked(api.get).mock.calls.map(([resource]) => resource)).toEqual([path])
+  })
+
   it("opens QR modal when Show QR card button is clicked and closes on close action", async () => {
-    vi.mocked(api.get).mockResolvedValueOnce(mockDashboardData)
+    mockHomeSuccess()
     renderHomePage()
 
     await waitFor(() => {
@@ -188,7 +256,7 @@ describe("HomePage Component Tests", () => {
   })
 
   it("opens All Menus drawer with NO search <input> mounted until user taps Search, preventing mobile auto-focus/keyboard", async () => {
-    vi.mocked(api.get).mockResolvedValueOnce(mockDashboardData)
+    mockHomeSuccess()
     renderHomePage()
 
     await waitFor(() => {
@@ -262,10 +330,9 @@ describe("HomePage Component Tests", () => {
     ]
 
     for (const c of cases) {
-      vi.mocked(api.get).mockResolvedValueOnce({
-        ...mockDashboardData,
+      mockHomeSuccess({
         streak: {
-          ...mockDashboardData.streak,
+          ...mockStreakData,
           current_streak: c.streak,
           status: c.status,
         },

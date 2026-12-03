@@ -1046,16 +1046,6 @@ paths:
             example:
               code: "123456"
       description: "Mengonfirmasi kode verifikasi email. Kode kedaluwarsa 10 menit dan maksimal 5 percobaan.\n- **Akses**: Terautentikasi (`requireAuth`, termasuk token onboarding)\n\n- **Error Khusus**:\n  - `400 Bad Request`: Kode salah, kedaluwarsa, atau challenge dibatalkan setelah 5 percobaan.\n  - `429 Too Many Requests`: Melebihi rate limit."
-  "/api/users/me/export":
-    get:
-      operationId: "getUsersMeExport"
-      tags:
-        - "Users"
-      summary: "Mengunduh salinan arsip data pribadi dalam format JSON terenkripsi/terbaca."
-      responses:
-        "200":
-          description: "HTTP 200"
-      description: "Mengunduh salinan arsip data pribadi dalam format JSON terenkripsi/terbaca.\n- **Akses**: Terautentikasi (`requireAuth`)\n- **Response (200 OK)**: Seluruh metadata profil, relasi kehadiran, dan poin."
   "/api/users/me/delete-account":
     post:
       operationId: "postUsersMeDeleteAccount"
@@ -1081,6 +1071,8 @@ paths:
                 code: 200
                 message: "Akun Anda telah berhasil dihapus secara permanen."
                 data: null
+        "409":
+          description: "Conflict — Last active admin cannot be deleted (`LAST_ADMIN_CANNOT_BE_DELETED`)."
       requestBody:
         content:
           "application/json":
@@ -1116,80 +1108,56 @@ paths:
                         type: "string"
                       name:
                         type: "string"
+                      avatar_url:
+                        type: "string"
+                        nullable: true
                       role:
                         type: "string"
                       user_number:
                         type: "integer"
                       points:
                         type: "integer"
-                  streak:
+                  season:
                     type: "object"
                     properties:
-                      current_streak:
-                        type: "integer"
-                      longest_streak:
-                        type: "integer"
-                      last_attended:
+                      id:
                         type: "string"
-                  events:
-                    type: "array"
-                    items:
-                      type: "object"
-                      properties:
-                        id:
-                          type: "string"
-                        title:
-                          type: "string"
-                        location:
-                          type: "string"
-                        event_date:
-                          type: "string"
-                        event_type:
-                          type: "string"
-                  activities:
-                    type: "array"
-                    items:
-                      type: "object"
-                      properties:
-                        event_id:
-                          type: "string"
-                        event_title:
-                          type: "string"
-                        scanned_at:
-                          type: "string"
-                        points:
-                          type: "integer"
+                      name:
+                        type: "string"
+                      code:
+                        type: "string"
+                        nullable: true
+                      start_date:
+                        type: "string"
+                      end_date:
+                        type: "string"
+                      target_attendance:
+                        type: "integer"
+                      days_left:
+                        type: "integer"
               example:
                 profile:
                   id: "usr_abc123"
                   name: "Budi Santoso"
+                  avatar_url: null
                   role: "member"
                   user_number: 2026102301
                   points: 350
-                streak:
-                  current_streak: 4
-                  longest_streak: 12
-                  last_attended: "2026-09-13T09:30:00.000Z"
-                events:
-                  -
-                    id: "evt_sunday_01"
-                    title: "Kebaktian Remaja Minggu Pagi"
-                    location: "Dhammasala Utama"
-                    event_date: "2026-09-20T09:00:00.000Z"
-                    event_type: "rutin"
-                activities:
-                  -
-                    event_id: "evt_sunday_prev"
-                    event_title: "Kebaktian Remaja Minggu Lalu"
-                    scanned_at: "2026-09-13T09:15:22.000Z"
-                    points: 50
-      description: "- **Akses**: Terautentikasi (`requireAuth`)"
+                season:
+                  id: "sem-2026-2"
+                  name: "Semester 2 · 2026"
+                  code: "S2026-SEM2"
+                  start_date: "2026-07-01T00:00:00.000Z"
+                  end_date: "2026-12-31T23:59:59.999Z"
+                  target_attendance: 500
+                  days_left: 46
+      description: "- **Akses**: Terautentikasi (`requireAuth`)\n- Mengembalikan ringkasan profil & season aktif. Data streak, upcoming event, dan recent activities diambil secara paralel dari `/api/users/me/streak`, `/api/events?upcoming=true&limit=1`, dan `/api/users/me/attendances`."
   "/api/events":
     get:
       operationId: "getEvents"
       tags:
         - "Events"
-      summary: "Mengambil daftar acara. Member hanya melihat acara dengan visibilitas `all` / `member`."
+      summary: "Mengambil daftar acara. Member hanya melihat acara dengan visibilitas `all` / `member`. Mendukung `?upcoming=true&limit=1` untuk event mendatang terdekat."
       responses:
         "200":
           description: "HTTP 200"
@@ -3591,67 +3559,6 @@ paths:
           schema:
             type: "string"
       description: "- **Akses**: Admin Only (`requireRole(\"admin\")`)"
-  "/api/configure/threshold":
-    get:
-      operationId: "getConfigureThreshold"
-      tags:
-        - "Configure"
-      summary: "GET /api/configure/threshold"
-      responses:
-        "200":
-          description: "HTTP 200"
-          content:
-            "application/json":
-              schema:
-                type: "object"
-                properties:
-                  warningConsecutiveMissed:
-                    type: "integer"
-                  atRiskConsecutiveMissed:
-                    type: "integer"
-                  lostConsecutiveMissed:
-                    type: "integer"
-                  churnedDaysThreshold:
-                    type: "integer"
-              example:
-                warningConsecutiveMissed: 2
-                atRiskConsecutiveMissed: 3
-                lostConsecutiveMissed: 4
-                churnedDaysThreshold: 60
-      x-roles:
-        - "organizer"
-        - "admin"
-      description: "GET /api/configure/threshold"
-    put:
-      operationId: "putConfigureThreshold"
-      tags:
-        - "Configure"
-      summary: "PUT /api/configure/threshold"
-      responses:
-        "200":
-          description: "HTTP 200"
-      x-roles:
-        - "admin"
-      requestBody:
-        content:
-          "application/json":
-            schema:
-              type: "object"
-              properties:
-                warningConsecutiveMissed:
-                  type: "integer"
-                atRiskConsecutiveMissed:
-                  type: "integer"
-                lostConsecutiveMissed:
-                  type: "integer"
-                churnedDaysThreshold:
-                  type: "integer"
-            example:
-              warningConsecutiveMissed: 2
-              atRiskConsecutiveMissed: 3
-              lostConsecutiveMissed: 4
-              churnedDaysThreshold: 45
-      description: "- **Response (200 OK)**: Objek threshold yang diperbarui."
   "/api/configure/seasons":
     get:
       operationId: "getConfigureSeasons"
@@ -3954,87 +3861,6 @@ paths:
           schema:
             type: "string"
       description: "Alias POST /api/people/members/{id}/reset-temporary-password.\n\nMenerbitkan ulang temporary password (`sekkha#####puggala`) untuk anggota yang belum claim. Password lama langsung invalid.\n- **Akses**: Organizer & Admin (`requireRole(\"organizer\", \"admin\")`)\n- **Guards**:\n  - Hanya untuk `is_claimed: false` (jika sudah ter-claim, mengembalikan `400 Bad Request` / `ACCOUNT_ALREADY_CLAIMED`).\n  - Ditolak `403 Forbidden` jika mencoba mereset akun sendiri (`id === currentUser.userId`).\n  - Ditolak `403 Forbidden` jika `organizer` mencoba mereset temporary password akun `organizer` atau `admin`.\n- **Response (200 OK)** *(password hanya tampil sekali)*:"
-  "/api/people/similar":
-    get:
-      operationId: "getPeopleMembersSimilarAlias"
-      tags:
-        - "People"
-      summary: "Mengambil daftar kandidat anggota eksisting dengan nama mirip untuk tampilan info non-blocking saat *pre-provisioning* member"
-      responses:
-        "200":
-          description: "HTTP 200"
-          content:
-            "application/json":
-              schema:
-                allOf:
-                  -
-                    $ref: "#/components/schemas/Envelope"
-                  -
-                    type: "object"
-                    properties:
-                      data:
-                        type: "object"
-                        properties:
-                          items:
-                            type: "array"
-                            items:
-                              type: "object"
-                              properties:
-                                id:
-                                  type: "string"
-                                user_number:
-                                  type: "integer"
-                                username:
-                                  type: "string"
-                                name:
-                                  type: "string"
-                                role:
-                                  type: "string"
-                                is_claimed:
-                                  type: "boolean"
-                                school:
-                                  type: "string"
-                                similarity_score:
-                                  type: "integer"
-                          total:
-                            type: "integer"
-              example:
-                status: "success"
-                code: 200
-                message: "Similar members retrieved successfully"
-                data:
-                  items:
-                    -
-                      id: "usr_123"
-                      user_number: 2026102401
-                      username: "budi1492"
-                      name: "Budi Santoso"
-                      role: "member"
-                      is_claimed: false
-                      school: "SMA Tri Ratna"
-                      similarity_score: 92
-                  total: 1
-      x-roles:
-        - "organizer"
-        - "admin"
-      parameters:
-        -
-          name: "name"
-          in: "query"
-          required: true
-          description: "(string, wajib, min 2, max 100)"
-          schema:
-            type: "string"
-        -
-          name: "limit"
-          in: "query"
-          required: false
-          description: "(number, opsional, default: `5`, hard max: `5`)"
-          schema:
-            type: "integer"
-            maximum: 5
-            default: 5
-      description: "Alias GET /api/people/members/similar.\n\nMengambil daftar kandidat anggota eksisting dengan nama mirip untuk tampilan info non-blocking saat *pre-provisioning* member baru dan *Manual Entry* absensi.\n- **Akses**: Organizer & Admin (`requireRole(\"organizer\", \"admin\")`)\n- **Query Parameters**:\n  - `name` (string, wajib, min 2, max 100)\n  - `limit` (number, opsional, default: `5`, hard max: `5`)\n- **Response (200 OK)** *(ringan, tanpa dekripsi PII sensitif)*:"
 components:
   securitySchemes:
     bearerAuth:

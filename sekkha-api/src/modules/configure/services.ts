@@ -17,13 +17,6 @@ export interface ConfigureActor {
   actorRole?: string
 }
 
-let defaultThresholds = {
-  warningConsecutiveMissed: 2,
-  atRiskConsecutiveMissed: 3,
-  lostConsecutiveMissed: 4,
-  churnedDaysThreshold: 60,
-}
-
 function serializeConfigureQueryKey(filter?: Record<string, unknown>): string {
   if (!filter) return "all"
   const normalized = Object.entries(filter)
@@ -442,25 +435,6 @@ export const configureServices = {
     })
 
     return { success: true, message: "Event type deleted successfully" }
-  },
-
-
-  // ─── Thresholds ────────────────────────────────────────────────────────────
-  getThresholds() {
-    return defaultThresholds
-  },
-
-  updateThresholds(data: any, actor?: ConfigureActor) {
-    defaultThresholds = { ...defaultThresholds, ...data }
-    void emitConfigureMutationEffects({
-      domainEvent: DomainEvents.CONFIG_UPDATED,
-      payload: { entity: "thresholds", action: "updated" },
-      configAction: "CONFIG_THRESHOLDS_UPDATED",
-      targetId: null,
-      actor,
-      details: { keys: Object.keys(data || {}) },
-    }).catch(() => {})
-    return defaultThresholds
   },
 
   // ─── Seasons ───────────────────────────────────────────────────────────────

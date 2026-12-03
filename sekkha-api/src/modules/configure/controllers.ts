@@ -66,16 +66,6 @@ export const EventTypeUpdateSchema = z.object({
   is_active: z.boolean().optional(),
 })
 
-
-export const ThresholdSchema = z
-  .object({
-    warningConsecutiveMissed: z.number().int().min(1).max(50).optional(),
-    atRiskConsecutiveMissed: z.number().int().min(1).max(50).optional(),
-    lostConsecutiveMissed: z.number().int().min(1).max(50).optional(),
-    churnedDaysThreshold: z.number().int().min(1).max(365).optional(),
-  })
-  .strict()
-
 export const SeasonSchema = z.object({
   name: z.string().trim().min(1, "Season name is required"),
   code: z.string().trim().optional(),
@@ -219,21 +209,6 @@ export const configureControllers = {
     } catch (err) { next(err) }
   },
 
-
-  // Thresholds
-  getThresholds(_req: Request, res: Response) {
-    res.json(configureServices.getThresholds())
-  },
-  updateThresholds(req: Request, res: Response, next: NextFunction) {
-    try {
-      const validated = ThresholdSchema.parse(req.body)
-      const updated = configureServices.updateThresholds(validated, {
-        actorId: req.user?.userId,
-        actorRole: req.user?.role,
-      })
-      res.json({ success: true, thresholds: updated })
-    } catch (err) { next(err) }
-  },
 
   // Seasons
   async getSeasons(_req: Request, res: Response, next: NextFunction) {

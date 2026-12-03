@@ -14,11 +14,20 @@ export const eventModels = {
         : skipOrOptions
     return prisma.event.findMany({
       where: whereClause,
-      include: {
-        type: true,
-        season: true,
-        _count: {
-          select: { attendances: true },
+      select: {
+        id: true,
+        title: true,
+        location: true,
+        eventDate: true,
+        status: true,
+        pointReward: true,
+        type: {
+          select: {
+            id: true,
+            code: true,
+            label: true,
+            color: true,
+          },
         },
       },
       orderBy: [{ eventDate: "asc" }, { id: "asc" }],

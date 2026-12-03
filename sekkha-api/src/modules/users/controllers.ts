@@ -284,27 +284,6 @@ export const userControllers = {
     }
   },
 
-  async exportData(req: Request, res: Response, next: NextFunction): Promise<void> {
-    try {
-      const userId = req.user!.userId
-      const data = await userServices.exportUserData(userId)
-      if (!data) {
-        res.status(404).json({
-          status: "fail",
-          code: 404,
-          message: "User not found",
-          data: null,
-        })
-        return
-      }
-      res.setHeader("Content-Type", "application/json")
-      res.setHeader("Content-Disposition", `attachment; filename="sekkha-data-${data.account.user_number || userId}.json"`)
-      res.json(data)
-    } catch (err) {
-      next(err)
-    }
-  },
-
   async deleteAccount(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const { password } = DeleteAccountSchema.parse(req.body)

@@ -3,18 +3,14 @@ import { homeServices } from "../services"
 import { homeModels } from "../models"
 import { redis } from "../../../lib/redis"
 
-describe("Home Module — Unit Tests (Dashboard, Events & Stats)", () => {
+describe("Home Module — Unit Tests (Profile & Season)", () => {
   const originalFindProfile = homeModels.findProfile
-  const originalFindUpcomingEvents = homeModels.findUpcomingEvents
-  const originalFindRecentActivity = homeModels.findRecentActivity
-  const originalFindAttendanceWeeks = homeModels.findAttendanceWeeks
   const originalFindActiveSeason = homeModels.findActiveSeason
 
   const originalRedisGet = redis.get
   const originalRedisSet = redis.set
 
   beforeEach(() => {
-    // Default in-memory stubs
     homeModels.findProfile = async (userId: string) => ({
       id: userId,
       username: "buddha_youth",
@@ -25,28 +21,21 @@ describe("Home Module — Unit Tests (Dashboard, Events & Stats)", () => {
       stats: { points: 120 },
     }) as any
 
-    homeModels.findUpcomingEvents = async () => []
-    homeModels.findRecentActivity = async () => []
-    homeModels.findAttendanceWeeks = async () => []
     homeModels.findActiveSeason = async () => null
 
-    // Cache bypass
     redis.get = (async () => null) as any
     redis.set = (async () => "OK") as any
   })
 
   afterEach(() => {
     homeModels.findProfile = originalFindProfile
-    homeModels.findUpcomingEvents = originalFindUpcomingEvents
-    homeModels.findRecentActivity = originalFindRecentActivity
-    homeModels.findAttendanceWeeks = originalFindAttendanceWeeks
     homeModels.findActiveSeason = originalFindActiveSeason
 
     redis.get = originalRedisGet
     redis.set = originalRedisSet
   })
 
-  describe("1. User Dashboard & Stats", () => {
+  describe("1. User Dashboard Profile", () => {
     it("returns null if user profile is not found", async () => {
       homeModels.findProfile = async () => null
 
@@ -54,8 +43,7 @@ describe("Home Module — Unit Tests (Dashboard, Events & Stats)", () => {
       expect(data).toBeNull()
     })
 
-    it("maps user profile, points, streak, and recent activities correctly", async () => {
-      const now = new Date("2026-07-15T10:00:00Z")
+    it("maps user profile and points correctly without duplicating streak/events/activities", async () => {
       homeModels.findProfile = async () => ({
         id: "usr_1",
         username: "ananda",
@@ -66,84 +54,19 @@ describe("Home Module — Unit Tests (Dashboard, Events & Stats)", () => {
         stats: { points: 250 },
       }) as any
 
-      homeModels.findAttendanceWeeks = async () => [
-        { week: new Date("2026-07-13T00:00:00Z"), last_attended: new Date("2026-07-15T09:00:00Z") },
-        { week: new Date("2026-07-06T00:00:00Z"), last_attended: new Date("2026-07-08T09:00:00Z") },
-      ]
-
-      homeModels.findRecentActivity = async () => [
-        {
-          eventId: "evt_1",
-          method: "qr_scan",
-          scannedAt: new Date("2026-07-15T09:00:00Z"),
-          event: { title: "Dhammasakaccha", eventDate: new Date("2026-07-15T08:30:00Z") },
-        },
-      ] as any
-
       const data = await homeServices.getDashboard("usr_1", "activist")
       expect(data).not.toBeNull()
       expect(data?.profile.name).toBe("Ananda Putra")
       expect(data?.profile.role).toBe("activist")
       expect(data?.profile.points).toBe(250)
       expect(data?.profile.user_number).toBe(BigInt(2026071501))
-      expect(data?.streak.last_attended).toBe(new Date("2026-07-15T09:00:00Z").toISOString())
-      expect(data?.activities.length).toBe(1)
-      expect(data?.activities[0].event_title).toBe("Dhammasakaccha")
-      expect(data?.activities[0].method).toBe("qr_scan")
+      expect((data as any).streak).toBeUndefined()
+      expect((data as any).events).toBeUndefined()
+      expect((data as any).activities).toBeUndefined()
     })
   })
 
-  describe("2. Event Visibility Filtering by Role", () => {
-    it("queries events with member target_roles or legacy visibility for member role", async () => {
-      let passedWhere: any = null
-      homeModels.findUpcomingEvents = async (where: any) => {
-        passedWhere = where
-        return []
-      }
-
-      await homeServices.getDashboard("usr_mem", "member")
-      expect(passedWhere).toBeDefined()
-      expect(passedWhere.OR).toEqual([
-        { targetRoles: { has: "member" } },
-        { targetRoles: { isEmpty: true }, visibility: { in: ["all", "member"] } },
-      ])
-      expect(passedWhere.status.in).toEqual(["scheduled", "active"])
-    })
-
-    it("queries events with activist target_roles or legacy visibility for activist role", async () => {
-      let passedWhere: any = null
-      homeModels.findUpcomingEvents = async (where: any) => {
-        passedWhere = where
-        return []
-      }
-
-      await homeServices.getDashboard("usr_act", "activist")
-      expect(passedWhere.OR).toEqual([
-        { targetRoles: { has: "activist" } },
-        { targetRoles: { isEmpty: true }, visibility: { in: ["all", "activist"] } },
-      ])
-    })
-
-    it("queries events with all visibility tiers for organizer and admin roles", async () => {
-      let passedWhereOrg: any = null
-      homeModels.findUpcomingEvents = async (where: any) => {
-        passedWhereOrg = where
-        return []
-      }
-      await homeServices.getDashboard("usr_org", "organizer")
-      expect(passedWhereOrg.visibility.in).toEqual(["all", "member", "activist", "organizer"])
-
-      let passedWhereAdmin: any = null
-      homeModels.findUpcomingEvents = async (where: any) => {
-        passedWhereAdmin = where
-        return []
-      }
-      await homeServices.getDashboard("usr_adm", "admin")
-      expect(passedWhereAdmin.visibility.in).toEqual(["all", "member", "activist", "organizer"])
-    })
-  })
-
-  describe("3. Season Information Resolution", () => {
+  describe("2. Season Information Resolution", () => {
     it("returns active custom season if ongoing", async () => {
       const futureDate = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000)
       const startDate = new Date(Date.now() - 5 * 24 * 60 * 60 * 1000)

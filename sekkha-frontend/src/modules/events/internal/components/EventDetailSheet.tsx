@@ -59,6 +59,7 @@ export interface EventDetailSheetProps {
   event: EventListItem
   role: UserRole | null
   onClose?: () => void
+  actionsDisabled?: boolean
   onEdit?: (event: EventListItem) => void
   onDelete?: (event: EventListItem) => void
   onDuplicate?: (event: EventListItem) => void
@@ -212,6 +213,7 @@ export function EventDetailSheet({
   event,
   role,
   onClose,
+  actionsDisabled = false,
   onEdit,
   onDelete,
   onDuplicate,
@@ -873,6 +875,7 @@ export function EventDetailSheet({
                   >
                     {canEdit && (
                       <DropdownMenuItem
+                        disabled={actionsDisabled}
                         onClick={() => onEdit?.(event)}
                         className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-ink hover:bg-surface-soft"
                       >
@@ -881,6 +884,7 @@ export function EventDetailSheet({
                       </DropdownMenuItem>
                     )}
                     <DropdownMenuItem
+                      disabled={actionsDisabled}
                       onClick={() => onDuplicate?.(event)}
                       className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-ink hover:bg-surface-soft"
                     >

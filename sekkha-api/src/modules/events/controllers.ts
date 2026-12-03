@@ -79,6 +79,7 @@ export const eventControllers = {
           ? req.query.cursor.trim()
           : undefined
       const paginated = req.query.paginated === "true"
+      const upcoming = req.query.upcoming === "true"
 
       const result = await eventServices.listEvents(userRole, isPrivileged, page, limit, {
         status,
@@ -88,6 +89,7 @@ export const eventControllers = {
         search,
         cursor,
         paginated,
+        upcoming,
       })
 
       res.json({

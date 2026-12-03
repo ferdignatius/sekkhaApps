@@ -8,7 +8,6 @@ import {
   PointRuleUpdateSchema,
   BadgeActivitySchema,
   BadgeActivityUpdateSchema,
-  ThresholdSchema,
   configureControllers,
 } from "../controllers"
 import { configureServices } from "../services"
@@ -107,12 +106,6 @@ describe("Configure Module Validation Schemas", () => {
       bonus_points: 150,
     })
     expect(overBonus.success).toBe(false)
-  })
-
-  it("validates ThresholdSchema boundaries", () => {
-    expect(ThresholdSchema.safeParse({ warningConsecutiveMissed: 2 }).success).toBe(true)
-    expect(ThresholdSchema.safeParse({ churnedDaysThreshold: 60 }).success).toBe(true)
-    expect(ThresholdSchema.safeParse({ unknownField: 123 }).success).toBe(false)
   })
 })
 

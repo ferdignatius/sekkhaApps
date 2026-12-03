@@ -27,7 +27,7 @@ import { api } from "@/lib/api"
 import { DhammaWidget } from "./DhammaWidget"
 import { Link } from "@tanstack/react-router"
 import { ResponsiveFormModal } from "@/components/common/ResponsiveFormModal"
-import { Badge, Input } from "@/components/base"
+import { Badge, Button, Input } from "@/components/base"
 
 function formatEventDate(iso: string): string {
   return new Date(iso).toLocaleDateString("en-US", {
@@ -86,6 +86,13 @@ type HomeSeason = {
   days_left: number
 }
 
+type HomeStreak = {
+  current_streak: number
+  longest_streak?: number
+  status?: "active" | "paused" | "inactive" | "expired"
+  last_attended: string | null
+}
+
 type HomeDashboard = {
   profile: {
     name: string
@@ -93,61 +100,104 @@ type HomeDashboard = {
     role: string
     points: number
   }
-  streak: {
-    current_streak: number
-    longest_streak: number
-    status?: "active" | "paused" | "inactive" | "expired"
-    last_attended: string | null
-  }
   season?: HomeSeason | null
-  events: HomeEvent[]
-  activities: HomeActivity[]
+}
+
+function loadDashboard(signal: AbortSignal) {
+  return api.get<HomeDashboard>("/home", { signal, ttlMs: 5_000 })
+}
+
+function loadStreak(signal: AbortSignal) {
+  return api.get<HomeStreak>("/users/me/streak", { signal, ttlMs: 15_000 })
+}
+
+async function loadNextEvent(signal: AbortSignal) {
+  const events = await api.get<HomeEvent[]>("/events?upcoming=true&limit=1", { signal, ttlMs: 15_000 })
+  return events[0] ?? null
+}
+
+async function loadActivities(signal: AbortSignal) {
+  const response = await api.get<{ items?: HomeActivity[]; attendances?: HomeActivity[] } | HomeActivity[]>(
+    "/users/me/attendances?limit=5",
+    { signal, ttlMs: 15_000 }
+  )
+  return Array.isArray(response) ? response : response.items ?? response.attendances ?? []
+}
+
+type SectionState<T> =
+  | { status: "loading" }
+  | { status: "ready"; data: T }
+  | { status: "error"; timedOut: boolean }
+
+function useHomeSection<T>(userId: string | null, load: (signal: AbortSignal) => Promise<T>) {
+  const [attempt, setAttempt] = useState(0)
+  const [result, setResult] = useState<{ userId: string; attempt: number; state: SectionState<T> } | null>(null)
+
+  useEffect(() => {
+    if (!userId) return
+
+    const controller = new AbortController()
+    let cancelled = false
+    const timeoutId = window.setTimeout(() => {
+      controller.abort()
+      setResult({ userId, attempt, state: { status: "error", timedOut: true } })
+    }, 8_000)
+
+    void load(controller.signal)
+      .then((data) => {
+        if (!cancelled && !controller.signal.aborted) {
+          setResult({ userId, attempt, state: { status: "ready", data } })
+        }
+      })
+      .catch(() => {
+        if (!cancelled && !controller.signal.aborted) {
+          setResult({ userId, attempt, state: { status: "error", timedOut: false } })
+        }
+      })
+      .finally(() => window.clearTimeout(timeoutId))
+
+    return () => {
+      cancelled = true
+      controller.abort()
+      window.clearTimeout(timeoutId)
+    }
+  }, [userId, attempt, load])
+
+  const state: SectionState<T> =
+    result?.userId === userId && result.attempt === attempt ? result.state : { status: "loading" }
+
+  return { state, retry: () => setAttempt((value) => value + 1) }
+}
+
+function SectionError({ section, message, retry }: { section: string; message: string; retry: () => void }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <p role="alert" className="text-sm text-text-muted">{message}</p>
+      <Button variant="secondary" size="sm" aria-label={`Retry ${section}`} onClick={retry}>Retry</Button>
+    </div>
+  )
 }
 
 export function HomePage() {
   const { authState } = useAuth()
   const [showQrModal, setShowQrModal] = useState(false)
-  const [dashboard, setDashboard] = useState<HomeDashboard | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [retryKey, setRetryKey] = useState(0)
+  const userId = authState.status === "authenticated" ? authState.userId : null
 
-  useEffect(() => {
-    if (authState.status !== "authenticated") return
+  const home = useHomeSection(userId, loadDashboard)
+  const streakSection = useHomeSection(userId, loadStreak)
+  const eventSection = useHomeSection(userId, loadNextEvent)
+  const activitySection = useHomeSection(userId, loadActivities)
 
-    const controller = new AbortController()
-    let isMounted = true
-    const timeoutId = window.setTimeout(() => controller.abort(), 8_000)
-
-    async function loadDashboardData() {
-      setLoading(true)
-      setError(null)
-      try {
-        const data = await api.get<HomeDashboard>("/home", {
-          signal: controller.signal,
-          ttlMs: 5_000,
-        })
-        if (isMounted) setDashboard(data)
-      } catch (cause) {
-        if (!isMounted) return
-        setError(
-          cause instanceof Error && cause.name === "AbortError"
-            ? "Dashboard timed out. Please try again."
-            : "Failed to load dashboard. Please try again."
-        )
-      } finally {
-        window.clearTimeout(timeoutId)
-        if (isMounted) setLoading(false)
-      }
-    }
-
-    loadDashboardData()
-    return () => {
-      isMounted = false
-      controller.abort()
-      window.clearTimeout(timeoutId)
-    }
-  }, [authState.status, retryKey])
+  const dashboard = home.state.status === "ready" ? home.state.data : null
+  const streak = streakSection.state.status === "ready" ? streakSection.state.data : null
+  const nextEvent = eventSection.state.status === "ready" ? eventSection.state.data : null
+  const activities = activitySection.state.status === "ready" ? activitySection.state.data : []
+  const loading = home.state.status === "loading"
+  const error = home.state.status === "error"
+    ? home.state.timedOut
+      ? "Dashboard timed out. Please try again."
+      : "Failed to load dashboard. Please try again."
+    : null
 
   const role =
     authState.status === "authenticated"
@@ -158,11 +208,7 @@ export function HomePage() {
     dashboard?.profile.user_number ||
     (authState.userId ? `SKH-${authState.userId.slice(-4)}` : "SKH-8821")
   const totalPoints = dashboard?.profile.points ?? 0
-  const currentStreak = dashboard?.streak.current_streak ?? 0
-  const events = dashboard?.events ?? []
-  const activities = dashboard?.activities ?? []
-
-  const nextEvent = events[0] ?? null
+  const currentStreak = streak?.current_streak ?? 0
   const activeSeason = dashboard?.season ?? null
   const totalAttendances =
     activeSeason?.current_attendance ??
@@ -504,7 +550,7 @@ export function HomePage() {
                   </span>
                   <button
                     type="button"
-                    onClick={() => setRetryKey((value) => value + 1)}
+                    onClick={home.retry}
                     className="min-h-11 shrink-0 rounded-full bg-rose-800 px-4 font-semibold text-white"
                   >
                     Retry
@@ -550,31 +596,37 @@ export function HomePage() {
                     </div>
 
                     {/* Highlight Utama: Streak */}
-                    <div className="space-y-1.5 pt-2">
-                      <div className="flex items-center gap-2.5">
-                        <StreakFlame
-                          count={currentStreak}
-                          status={dashboard?.streak.status}
-                          className="h-12 w-11 sm:h-15 sm:w-13"
-                        />
-                        <div className="flex items-baseline gap-2">
-                          <span className="text-5xl leading-none font-black tracking-tight text-[#0a0a0a] tabular-nums sm:text-6xl">
-                            {currentStreak}
-                          </span>
-                          <span className="text-sm font-medium text-[#3a352b] sm:text-lg">
-                            Streak
-                          </span>
-                        </div>
-                      </div>
-                      {dashboard?.streak.status === "paused" &&
-                        currentStreak > 0 && (
-                          <p className="inline-flex items-center gap-1.5 rounded-full border border-[#ded3b8] bg-[#fffaf0]/85 px-2.5 py-0.5 text-[11px] font-medium text-[#6a6252]">
-                            <span>
-                              Paused · Attend next event to reactivate
+                    {streakSection.state.status === "error" ? (
+                      <SectionError section="streak" message="Failed to load streak." retry={streakSection.retry} />
+                    ) : streakSection.state.status === "loading" ? (
+                      <p role="status" className="pt-2 text-sm text-text-muted">Loading streak?</p>
+                    ) : (
+                      <div className="space-y-1.5 pt-2">
+                        <div className="flex items-center gap-2.5">
+                          <StreakFlame
+                            count={currentStreak}
+                            status={streak?.status}
+                            className="h-12 w-11 sm:h-15 sm:w-13"
+                          />
+                          <div className="flex items-baseline gap-2">
+                            <span className="text-5xl leading-none font-black tracking-tight text-[#0a0a0a] tabular-nums sm:text-6xl">
+                              {currentStreak}
                             </span>
-                          </p>
-                        )}
-                    </div>
+                            <span className="text-sm font-medium text-[#3a352b] sm:text-lg">
+                              Streak
+                            </span>
+                          </div>
+                        </div>
+                        {streak?.status === "paused" &&
+                          currentStreak > 0 && (
+                            <p className="inline-flex items-center gap-1.5 rounded-full border border-[#ded3b8] bg-[#fffaf0]/85 px-2.5 py-0.5 text-[11px] font-medium text-[#6a6252]">
+                              <span>
+                                Paused · Attend next event to reactivate
+                              </span>
+                            </p>
+                          )}
+                      </div>
+                    )}
 
                     {/* Points tepat di bawah Streak (Clean Text) */}
                     <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-sm">
@@ -748,7 +800,9 @@ export function HomePage() {
                   </div>
 
                   {/* Body */}
-                  {loading && !dashboard ? (
+                  {eventSection.state.status === "error" ? (
+                    <SectionError section="upcoming event" message="Failed to load upcoming event." retry={eventSection.retry} />
+                  ) : eventSection.state.status === "loading" ? (
                     <div aria-hidden="true" className="flex flex-1 flex-col justify-between gap-4">
                       <div className="space-y-2">
                         <div className="h-5 w-4/5 animate-pulse rounded-lg bg-[#ebe1c7]" />
@@ -860,9 +914,9 @@ export function HomePage() {
                           <span>
                             Attendance: {totalAttendances} / {targetAttendance}
                           </span>
-                          <span className="font-bold text-amber-800">
-                            {currentStreak}w Streak
-                          </span>
+                          {streak && (
+                            <span className="font-bold text-amber-800">{currentStreak}w Streak</span>
+                          )}
                         </div>
                         <div
                           role="progressbar"
@@ -910,7 +964,9 @@ export function HomePage() {
               Latest Activity
             </h2>
             <div className="rounded-[24px] border border-[#e5e5e5] bg-[#faf5e8]/85 p-4 shadow-xs sm:rounded-[28px] sm:p-5">
-              {loading && !dashboard ? (
+              {activitySection.state.status === "error" ? (
+                <SectionError section="recent activity" message="Failed to load recent activity." retry={activitySection.retry} />
+              ) : activitySection.state.status === "loading" ? (
                 <div
                   aria-hidden="true"
                   className="divide-y divide-[#e5e5e5] lg:grid lg:grid-cols-2 lg:gap-x-8 lg:divide-y-0"

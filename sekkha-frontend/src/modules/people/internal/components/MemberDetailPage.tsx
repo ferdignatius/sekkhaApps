@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, useRef } from "react"
 import { Link, useNavigate, useParams } from "@tanstack/react-router"
 import {
   AlertTriangleIcon,
@@ -28,6 +28,8 @@ import {
 import { useAuth } from "@/modules/auth"
 import { PageBreadcrumb } from "@/components/common/PageBreadcrumb"
 import { DigitalMemberCard } from "@/components/common/DigitalMemberCard"
+import { ServiceRolesCard } from "@/components/common/ServiceRolesCard"
+import { PointsLedger } from "@/components/common/PointsLedger"
 import { WeeklyActivityHeatmap } from "@/components/common/WeeklyActivityHeatmap"
 import {
   Alert,
@@ -131,8 +133,11 @@ export function MemberDetailPage({
     }
   }, [authState.status, authState.role, isOrganizerOrAdmin, navigate])
 
+  const memberRequest = useRef(0)
+
   const loadMember = useCallback(async () => {
     if (!memberId) return
+    const request = ++memberRequest.current
     // Clear stale detail state immediately so clicking another member never flashes previous user data
     setMember(null)
     setShowPassDrawer(false)
@@ -142,17 +147,19 @@ export function MemberDetailPage({
     setLoadError(null)
     try {
       const res = await peopleApi.getMember(memberId)
+      if (request !== memberRequest.current) return
       setMember(res)
       if (res?.role) {
         setNewRole(res.role)
       }
     } catch (err: unknown) {
+      if (request !== memberRequest.current) return
       console.error("Failed to load member detail:", err)
       const msg =
         err instanceof Error ? err.message : "Failed to load member details"
       setLoadError(msg)
     } finally {
-      setLoading(false)
+      if (request === memberRequest.current) setLoading(false)
     }
   }, [memberId])
 
@@ -160,6 +167,7 @@ export function MemberDetailPage({
     if (memberId && isOrganizerOrAdmin) {
       void loadMember()
     }
+    return () => { memberRequest.current++ }
   }, [memberId, isOrganizerOrAdmin, loadMember])
 
   function handleCopyMemberId(id?: string | number | null) {
@@ -356,7 +364,7 @@ export function MemberDetailPage({
       {/* ── CURVED WARM SHEET BODY ── */}
       <div className="relative z-20 -mt-6 rounded-t-[32px] border-t border-[#e5dec9]/80 bg-[#fffaf0] px-4 pt-0 pb-8 sm:px-6 md:px-8 lg:px-12">
         <div className="mx-auto max-w-6xl">
-          {loading ? (
+          {loading || (member && member.id !== memberId) ? (
             <div
               aria-busy="true"
               aria-label="Loading member profile"
@@ -664,20 +672,25 @@ export function MemberDetailPage({
                 )}
               </div>
 
-              {/* ── TABLESS CONTENT GRID (Heatmap & Recent Attendance) ── */}
+              {/* ── TABLESS ACTIVITY GRID ── */}
               <div className="mt-6 grid grid-cols-1 items-start gap-6 border-t border-hairline/70 pt-6 lg:grid-cols-12">
-                <div className="lg:col-span-5">
+                <div className="space-y-6 lg:col-span-5">
                   <WeeklyActivityHeatmap
                     year={member.heatmap?.year ?? new Date().getFullYear()}
                     activeMonth={member.heatmap?.active_month}
                     weeks={member.heatmap?.weeks ?? []}
                   />
+                  <ServiceRolesCard endpoint={`/people/${encodeURIComponent(member.id)}/service-roles`} />
                 </div>
 
-                <div className="lg:col-span-7">
+                <div className="space-y-6 lg:col-span-7">
                   <MemberAttendanceTab
                     attendances={member.attendances}
                     totalAttendances={member.total_attendances}
+                  />
+                  <PointsLedger
+                    endpoint={`/people/${encodeURIComponent(member.id)}/point-transactions`}
+                    totalPoints={member.points ?? 0}
                   />
                 </div>
               </div>

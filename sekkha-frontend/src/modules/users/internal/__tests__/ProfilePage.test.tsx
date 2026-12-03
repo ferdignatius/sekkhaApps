@@ -1,3 +1,4 @@
+import { api } from "@/lib/api"
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest"
 import {
   render,
@@ -29,8 +30,6 @@ vi.mock("../api/userApi", () => ({
   userApi: {
     getProfile: vi.fn(),
     updateProfile: vi.fn(),
-    getPointsHistory: vi.fn(),
-    getPointsHistoryPage: vi.fn(),
     getActivityHeatmap: vi.fn(),
     getVerifiedSchools: vi.fn(),
     requestChangePasswordOtp: vi.fn(),
@@ -39,6 +38,11 @@ vi.mock("../api/userApi", () => ({
     confirmEmailVerification: vi.fn(),
     deleteMyAccount: vi.fn(),
   },
+}))
+
+vi.mock("@/lib/api", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  api: { get: vi.fn() },
 }))
 
 const mockProfile: UserProfileDto = {
@@ -112,6 +116,11 @@ function renderProfilePage(overrides?: { logout?: ReturnType<typeof vi.fn> }) {
 describe("ProfilePage UI/UX, Layout & Behavioral Improvements", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    vi.mocked(api.get).mockReset().mockImplementation((path) => Promise.resolve((
+      path.endsWith("/service-roles")
+        ? [{ key: "annual", roles: [] }, { key: "semester", roles: [] }]
+        : []
+    ) as never))
     vi.mocked(userApi.getVerifiedSchools).mockResolvedValue(mockSchools)
     vi.mocked(userApi.getActivityHeatmap).mockResolvedValue({
       year: 2026,
@@ -169,7 +178,6 @@ describe("ProfilePage UI/UX, Layout & Behavioral Improvements", () => {
           resolveProfile = resolve
         })
     )
-    vi.mocked(userApi.getPointsHistory).mockResolvedValueOnce([])
 
     renderProfilePage()
 
@@ -202,7 +210,6 @@ describe("ProfilePage UI/UX, Layout & Behavioral Improvements", () => {
     vi.mocked(userApi.getProfile)
       .mockRejectedValueOnce(new Error("Network error"))
       .mockResolvedValueOnce(mockProfile)
-    vi.mocked(userApi.getPointsHistory).mockResolvedValue([])
 
     renderProfilePage()
 
@@ -222,7 +229,7 @@ describe("ProfilePage UI/UX, Layout & Behavioral Improvements", () => {
   it("uses unclipped concise mobile tab labels and cursor-paginated PointsLedger with error retry and no duplicate Current Balance box", async () => {
     const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => { })
     vi.mocked(userApi.getProfile).mockResolvedValueOnce(mockProfile)
-    vi.mocked(userApi.getPointsHistoryPage)
+    const getPointsPage = vi.fn()
       .mockRejectedValueOnce(new Error("History timeout"))
       .mockResolvedValueOnce({
         items: makeTransactions(15),
@@ -243,6 +250,15 @@ describe("ProfilePage UI/UX, Layout & Behavioral Improvements", () => {
         has_more: false,
         next_cursor: null,
       })
+
+    vi.mocked(api.get).mockImplementation((path) =>
+      path.startsWith("/users/me/point-transactions?")
+        ? getPointsPage()
+        : Promise.resolve([
+          { key: "annual", roles: [] },
+          { key: "semester", roles: [] },
+        ] as never)
+    )
 
     renderProfilePage()
 
@@ -282,10 +298,10 @@ describe("ProfilePage UI/UX, Layout & Behavioral Improvements", () => {
     await waitFor(() => {
       expect(screen.getByText("Transaction 16")).toBeDefined()
     })
-    expect(userApi.getPointsHistoryPage).toHaveBeenLastCalledWith({
-      limit: 15,
-      cursor: "tx_15",
-    })
+    expect(api.get).toHaveBeenLastCalledWith(
+      "/users/me/point-transactions?paginated=true&limit=15&cursor=tx_15",
+      expect.anything()
+    )
 
     // Clicking Member Pass button in top bar opens DigitalMemberCard bottom drawer and toggles Enlarge QR inline
     fireEvent.click(screen.getByRole("button", { name: /Member Pass/i }))
@@ -301,7 +317,6 @@ describe("ProfilePage UI/UX, Layout & Behavioral Improvements", () => {
 
   it("lazy-loads verified schools only when opening Edit Profile modal from Hero Card and displays read-only email hint", async () => {
     vi.mocked(userApi.getProfile).mockResolvedValueOnce(mockProfile)
-    vi.mocked(userApi.getPointsHistory).mockResolvedValueOnce([])
 
     renderProfilePage()
 
@@ -401,7 +416,6 @@ describe("ProfilePage UI/UX, Layout & Behavioral Improvements", () => {
   it("opens Settings view from top-bar gear button with grouped Help/Legal, Security navigation, Sign Out, and Delete Account", async () => {
     window.history.replaceState({}, "", "/profile")
     vi.mocked(userApi.getProfile).mockResolvedValueOnce(mockProfile)
-    vi.mocked(userApi.getPointsHistory).mockResolvedValueOnce([])
 
     const logout = vi.fn()
     renderProfilePage({ logout })
@@ -456,7 +470,6 @@ describe("ProfilePage UI/UX, Layout & Behavioral Improvements", () => {
   it("renders 52-week contribution graph without month grouping and shows date range + activity count popover on click", async () => {
     window.history.replaceState({}, "", "/profile")
     vi.mocked(userApi.getProfile).mockResolvedValueOnce(mockProfile)
-    vi.mocked(userApi.getPointsHistory).mockResolvedValueOnce([])
 
     renderProfilePage()
 

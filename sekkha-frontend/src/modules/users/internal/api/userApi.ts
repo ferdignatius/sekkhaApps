@@ -1,3 +1,5 @@
+import { getPointsHistoryPage } from "@/lib/pointsHistory"
+import type { PointTransactionDto } from "@/lib/pointsHistory"
 import { api } from "@/lib/api"
 import {
   DROPDOWN_PAGE_SIZE,
@@ -35,15 +37,7 @@ export interface UpdateProfilePayload {
   school?: string | null
 }
 
-export interface PointTransactionDto {
-  id: string
-  points: number
-  points_delta?: number
-  type: string
-  description: string
-  running_balance?: number
-  created_at: string
-}
+export type { PointTransactionDto } from "@/lib/pointsHistory"
 
 export interface WeeklyActivityBucketDto {
   week_start: string
@@ -136,36 +130,11 @@ export const userApi = {
     has_more: boolean
     next_cursor: string | null
   }> => {
-    const limit = params?.limit ?? 15
-    const q = new URLSearchParams({
-      paginated: "true",
-      limit: String(limit),
-    })
-    if (params?.cursor) q.set("cursor", params.cursor)
-
-    const unwrap = (res: any) => {
-      const items: PointTransactionDto[] = Array.isArray(res)
-        ? res
-        : Array.isArray(res?.items)
-          ? res.items
-          : Array.isArray(res?.data)
-            ? res.data
-            : []
-      return {
-        items,
-        has_more: Boolean(res?.has_more),
-        next_cursor: (res?.next_cursor as string | null) ?? null,
-      }
-    }
-
+    const { limit, cursor } = params ?? {}
     try {
-      const res = await api.get<any>(`/users/me/points-history?${q.toString()}`)
-      return unwrap(res)
+      return await getPointsHistoryPage("/users/me/points-history", limit, cursor)
     } catch {
-      const fallback = await api.get<any>(
-        `/users/me/point-transactions?${q.toString()}`
-      )
-      return unwrap(fallback)
+      return getPointsHistoryPage("/users/me/point-transactions", limit, cursor)
     }
   },
 

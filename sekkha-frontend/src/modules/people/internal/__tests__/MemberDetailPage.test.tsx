@@ -1,4 +1,5 @@
-import { describe, it, expect, vi, afterEach } from "vitest"
+import { api } from "@/lib/api"
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import {
   render,
   screen,
@@ -24,6 +25,14 @@ vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => mockNavigate,
   useParams: () => ({ memberId: "usr_target" }),
 }))
+
+const emptyRoles = [{ key: "annual", roles: [] }, { key: "semester", roles: [] }]
+
+beforeEach(() => {
+  vi.spyOn(api, "get").mockImplementation((path) =>
+    Promise.resolve((path.endsWith("/service-roles") ? emptyRoles : []) as never)
+  )
+})
 
 afterEach(() => {
   cleanup()
@@ -92,11 +101,13 @@ function renderWithAuth(
     refreshUser: vi.fn(),
   }
 
-  return render(
+  const page = (memberId: string) => (
     <AuthContext.Provider value={value as any}>
-      <MemberDetailPage memberId={targetMember.id} />
+      <MemberDetailPage memberId={memberId} />
     </AuthContext.Provider>
   )
+  const view = render(page(targetMember.id))
+  return { ...view, switchMember: (memberId: string) => view.rerender(page(memberId)) }
 }
 
 async function openActionsDrawer() {
@@ -560,4 +571,95 @@ describe("MemberDetailPage Profile-Style UI/UX & Contribution Graph", () => {
       expect(screen.getByText("second@example.com")).toBeTruthy()
     })
   })
+})
+
+it("loads member activity independently and appends a cursor page", async () => {
+  const get = vi.spyOn(api, "get").mockImplementation((path) => {
+    if (path.endsWith("/service-roles")) {
+      return Promise.resolve([
+        { key: "annual", roles: [{ id: "r1", label: "Librarian", count: 2 }] },
+        { key: "semester", roles: [] },
+      ] as never)
+    }
+    const next = path.includes("cursor=tx_1")
+    return Promise.resolve({
+      items: [{ id: next ? "tx_2" : "tx_1", description: next ? "Older points" : "Recent points", points: 10 }],
+      has_more: !next,
+      next_cursor: next ? null : "tx_1",
+    } as never)
+  })
+
+  renderWithAuth("organizer", "usr_org_1", makeMemberDetail())
+  expect(await screen.findByText("Librarian")).toBeTruthy()
+  expect(await screen.findByText("Recent points")).toBeTruthy()
+  expect(get).toHaveBeenCalledWith("/people/usr_target/service-roles", expect.anything())
+  fireEvent.click(screen.getByRole("button", { name: /Load more/i }))
+  expect(await screen.findByText("Older points")).toBeTruthy()
+  expect(get).toHaveBeenCalledWith(
+    "/people/usr_target/point-transactions?paginated=true&limit=15&cursor=tx_1",
+    expect.anything()
+  )
+})
+
+it("clears old activity and ignores an in-flight page when switching members", async () => {
+  let resolveOldPage!: (data: unknown) => void
+  const pendingOldPage = new Promise((resolve) => { resolveOldPage = resolve })
+  const get = vi.mocked(api.get).mockImplementation((path) => {
+    if (path.endsWith("/service-roles")) {
+      return Promise.resolve((path.includes("usr_target")
+        ? [{ key: "annual", roles: [{ id: "a", label: "Previous role", count: 1 }] }, emptyRoles[1]]
+        : emptyRoles) as never)
+    }
+    if (path.includes("cursor=")) return pendingOldPage as never
+    if (path.includes("usr_target")) {
+      return Promise.resolve({
+        items: [{ id: "old", description: "Previous points" }],
+        has_more: true,
+        next_cursor: "old",
+      } as never)
+    }
+    return Promise.resolve([{ id: "new", description: "New member points" }] as never)
+  })
+
+  const view = renderWithAuth("organizer", "usr_org_1", makeMemberDetail())
+  expect(await screen.findByText("Previous role")).toBeTruthy()
+  expect(await screen.findByText("Previous points")).toBeTruthy()
+  fireEvent.click(screen.getByRole("button", { name: /Load more/i }))
+
+  vi.mocked(peopleApi.getMember).mockResolvedValue(makeMemberDetail({ id: "usr_next" }))
+  view.switchMember("usr_next")
+  expect(screen.queryByText("Previous points")).toBeNull()
+  expect(await screen.findByText("New member points")).toBeTruthy()
+  expect(await screen.findByText("No service roles yet this year")).toBeTruthy()
+
+  const oldPageRequest = get.mock.calls.find(([path]) => path.includes("cursor=old"))
+  expect(oldPageRequest?.[1]?.signal?.aborted).toBe(true)
+  resolveOldPage([{ id: "late", description: "Late previous points" }])
+  expect(get).toHaveBeenCalledWith("/people/usr_next/service-roles", expect.anything())
+  expect(get).toHaveBeenCalledWith("/people/usr_next/point-transactions?paginated=true&limit=15", expect.anything())
+  expect(screen.queryByText("Previous role")).toBeNull()
+  expect(screen.queryByText("Late previous points")).toBeNull()
+})
+
+it("keeps loaded transactions visible when pagination fails and reloads the first page", async () => {
+  let firstPageCount = 0
+  const get = vi.mocked(api.get).mockImplementation((path) => {
+    if (path.endsWith("/service-roles")) return Promise.resolve(emptyRoles as never)
+    if (path.includes("cursor=")) return Promise.reject(Object.assign(new Error("Invalid cursor"), { status: 400 }))
+    firstPageCount++
+    return Promise.resolve({
+      items: [{ id: "tx_1", description: firstPageCount === 1 ? "Original points" : "Reloaded points" }],
+      has_more: firstPageCount === 1,
+      next_cursor: firstPageCount === 1 ? "tx_1" : null,
+    } as never)
+  })
+  renderWithAuth("admin", "usr_admin_1", makeMemberDetail())
+  fireEvent.click(await screen.findByRole("button", { name: /Load more/i }))
+  expect(await screen.findByText("Could not load more points history.")).toBeTruthy()
+  expect(screen.getByText("Original points")).toBeTruthy()
+  fireEvent.click(screen.getByRole("button", { name: "Reload points history" }))
+  expect(await screen.findByText("Reloaded points")).toBeTruthy()
+  expect(get).toHaveBeenLastCalledWith(
+    "/people/usr_target/point-transactions?paginated=true&limit=15", expect.anything()
+  )
 })

@@ -4,6 +4,19 @@ All notable changes to Sekkha Apps. Semver (`MAJOR.MINOR.PATCH`); newest on top.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-03
+
+### Added
+- **Member Service Roles & Karma Points History on People Detail (`/people/:id`)**: Added `GET /api/people/:id/service-roles` and `GET /api/people/:id/point-transactions` (guarded by `requireAuth` + `requireRole("organizer", "admin")`), extracted shared backend query helpers (`sekkha-api/src/lib/memberActivity.ts`), moved `ServiceRolesCard` and `PointsLedger` into `sekkha-frontend/src/components/common/`, and rendered both cards in the 2-column `MemberDetailPage` grid.
+- **Frontend Lighthouse CI & Architecture Documentation**: Added `perf:lighthouse` (`lighthouserc.json` + `scripts/lighthouse-auth.cjs`), OpenAPI spec (`docs/prd-sekkha/openapi.yaml`), `docs/DEPLOYMENT.md`, `docs/SECURITY.md`, `docs/TESTING.md`, ADR-001, and interactive architecture/ERD/user-flow diagrams.
+
+### Changed
+- **Module Navigation & CSS Code-Splitting**: Extracted `ModuleDefinition` metadata into `modules/*/navigation.ts` for cleaner tree-shaking in `shell/registry.ts`, moved authenticated-only print/QR styles into `authenticated.css`, and added font/hero image preloading on `/` and `/login`.
+
+### Fixed
+- **Passkey Post-Login Enrollment Retries (`passkeyService`, `passkeyStore`)**: Kept the 120s post-login enrollment grant readable across retries until registration verification succeeds, logged WebAuthn verification failure reasons on the server, and removed `sendPasskeyAddedEmail`.
+- **Lighthouse Accessibility & CLS Fixes (`__root.tsx`, `HomePage`, `LeaderboardPage`, `ProfilePage`, `MemberDetailPage`, `ServiceRolesCard`)**: Removed `maximum-scale=1` from viewport meta, stabilized `/home` hero height to eliminate CLS, replaced Radix `TabsTrigger` dangling `aria-controls` on `/leaderboard`, added `role="img"` to claim badges, and fixed heading order on `/profile`.
+
 ## [1.4.4] - 2026-11-30
 
 ### Fixed

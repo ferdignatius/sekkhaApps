@@ -4,6 +4,22 @@ All notable changes to Sekkha Apps. Semver (`MAJOR.MINOR.PATCH`); newest on top.
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-03
+
+### Added
+- **Passkey WebAuthn Service (`passkeyService`)**: Added WebAuthn registration and authentication service support for passkey credentials.
+- **Upcoming Events Filter (`GET /api/events?upcoming=true`)**: Added `upcoming=true` query support on `GET /api/events` (filtering `scheduled`/`active` events from current timestamp) for modular dashboard consumption.
+
+### Changed
+- **Slimmed `/api/home` & Async `HomePage` Sections**: Narrowed `GET /api/home` to `{ profile, season }` and updated `HomePage` to fetch streak (`/api/users/me/streak`), next upcoming event (`/api/events?upcoming=true&limit=1`), and recent activities (`/api/users/me/attendances?limit=5`) in parallel with per-section error & retry handling.
+
+### Fixed
+- **Atomic Last-Admin Self-Deletion Guard (`users/models.ts`, `users/services.ts`)**: Protected admin self-deletion inside a single PostgreSQL transaction with `FOR UPDATE` locking and deferred token revocation until deletion succeeds, preventing concurrent deletions from leaving zero active admins.
+- **Event Detail Hydration Guard (`EventsPage.tsx`, `EventDetailSheet.tsx`)**: Disabled Edit and Duplicate actions while full `/events/:id` detail is hydrating or failed, preventing partial list data from overwriting fields on save.
+
+### Removed
+- **Unused Endpoints & Legacy Alias Cleanup**: Removed unused `GET /api/users/me/export` (deferred `US-USR-08` to V2), `GET /api/people/similar` alias (standardized on `GET /api/people/members/similar`), and in-memory `GET`/`PUT /api/configure/threshold` stub across backend, tests, OpenAPI, and PRD docs.
+
 ## [1.5.0] - 2026-12-03
 
 ### Added

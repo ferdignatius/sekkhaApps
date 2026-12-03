@@ -1,6 +1,6 @@
 {
   "name": "sekkha-api",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "Sekkha Community App - Backend API",
   "main": "dist/server.js",
   "scripts": {

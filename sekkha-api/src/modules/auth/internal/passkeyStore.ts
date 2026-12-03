@@ -26,6 +26,19 @@ export async function savePasskeyChallenge(key: string, challenge: string, ttlSe
   }, ttlSeconds * 1000).unref()
 }
 
+export async function readPasskeyChallenge(key: string): Promise<string | null> {
+  if (requireSharedStore()) {
+    const value = await redis.get(key)
+    return typeof value === "string" ? value : null
+  }
+  const entry = challenges.get(key)
+  if (!entry || entry.expiresAt <= Date.now()) {
+    challenges.delete(key)
+    return null
+  }
+  return entry.challenge
+}
+
 export async function consumePasskeyChallenge(key: string): Promise<string | null> {
   if (requireSharedStore()) {
     const value = await redis.eval(consumeScript, 1, key)

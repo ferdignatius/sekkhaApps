@@ -12,8 +12,7 @@ import { auditLogger } from "../../../lib/auditLogger"
 import { verifyPassword } from "../../../lib/password"
 import * as repo from "../models"
 import { issueAuthSessionForUser } from "../services"
-import { consumePasskeyChallenge, newPasskeyChallengeId, savePasskeyChallenge } from "./passkeyStore"
-import { sendPasskeyAddedEmail } from "../../../lib/email"
+import { consumePasskeyChallenge, newPasskeyChallengeId, readPasskeyChallenge, savePasskeyChallenge } from "./passkeyStore"
 
 const MAX_PASSKEYS_PER_USER = 10
 const challengeKey = (kind: string, id: string) => `auth:passkey:${kind}:${id}`
@@ -64,7 +63,7 @@ export async function generatePasskeyRegistrationOptions(
   } else if (
     typeof refreshToken !== "string" ||
     !/^[a-f0-9]{64}$/.test(refreshToken) ||
-    (await consumePasskeyChallenge(grantKey(accessToken, refreshToken))) !== String(passwordVersion)
+    (await readPasskeyChallenge(grantKey(accessToken, refreshToken))) !== String(passwordVersion)
   ) {
     throw new AppError("Confirm your password in Settings to add a passkey", 403, "PASSKEY_REAUTH_REQUIRED")
   }
@@ -86,7 +85,13 @@ export async function generatePasskeyRegistrationOptions(
   return options
 }
 
-export async function verifyPasskeyRegistration(userId: string, accessToken: string, response: RegistrationResponseJSON, label?: string) {
+export async function verifyPasskeyRegistration(
+  userId: string,
+  accessToken: string,
+  response: RegistrationResponseJSON,
+  label?: string,
+  refreshToken?: unknown,
+) {
   assertCredentialResponse(response)
   const proof = await consumePasskeyChallenge(challengeKey("register", `${userId}:${digest(accessToken)}`))
   if (!proof) throw new AppError("Passkey registration expired; try again", 400, "PASSKEY_CHALLENGE_EXPIRED")
@@ -98,13 +103,14 @@ export async function verifyPasskeyRegistration(userId: string, accessToken: str
   let verification
   try {
     verification = await verifyRegistrationResponse({ response, expectedChallenge, expectedOrigin, expectedRPID: rpID, requireUserVerification: true })
-  } catch {
+  } catch (err: unknown) {
+    console.warn("[Auth] Passkey registration verification failed:", err instanceof Error ? err.message : "unknown")
     throw new AppError("Passkey registration could not be verified", 400, "PASSKEY_VERIFICATION_FAILED")
   }
   if (!verification.verified || !verification.registrationInfo) throw new AppError("Passkey registration could not be verified", 400, "PASSKEY_VERIFICATION_FAILED")
   const { credential, credentialDeviceType, credentialBackedUp } = verification.registrationInfo
   try {
-    const { saved, recipient } = await repo.createPasskey({
+    const { saved } = await repo.createPasskey({
       userId,
       credentialId: credential.id,
       publicKey: credential.publicKey,
@@ -114,12 +120,10 @@ export async function verifyPasskeyRegistration(userId: string, accessToken: str
       transports: credential.transports || [],
       label: label?.trim().slice(0, 80) || undefined,
     }, passwordVersion, MAX_PASSKEYS_PER_USER)
-    auditLogger.log({ actorId: userId, action: "AUTH_PASSKEY_REGISTERED", status: "SUCCESS" })
-    if (recipient) {
-      await sendPasskeyAddedEmail(recipient).catch(() => {
-        console.warn("[Auth] Could not send passkey enrollment notification")
-      })
+    if (typeof refreshToken === "string" && /^[a-f0-9]{64}$/.test(refreshToken)) {
+      await consumePasskeyChallenge(grantKey(accessToken, refreshToken))
     }
+    auditLogger.log({ actorId: userId, action: "AUTH_PASSKEY_REGISTERED", status: "SUCCESS" })
     return { id: saved.id, label: saved.label, deviceType: saved.deviceType, backedUp: saved.backedUp, createdAt: saved.createdAt, lastUsedAt: saved.lastUsedAt }
   } catch (error: any) {
     if (error?.code === "P2002") throw new AppError("This passkey is already registered", 409, "PASSKEY_ALREADY_REGISTERED")

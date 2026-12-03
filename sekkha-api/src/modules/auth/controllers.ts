@@ -276,7 +276,8 @@ export async function handlePasskeyRegistrationVerify(req: Request, res: Respons
       req.user!.userId,
       req.headers.authorization!.slice(7).trim(),
       body.response as unknown as RegistrationResponseJSON,
-      body.label
+      body.label,
+      req.cookies?.sekkha_refresh_token
     )
     apiSuccess(res, 201, "Passkey registered", saved)
   } catch (error) { next(error) }

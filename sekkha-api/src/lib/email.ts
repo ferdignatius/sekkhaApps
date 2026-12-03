@@ -299,15 +299,6 @@ async function dispatchOtpEmail(
   return { success: true }
 }
 
-export function sendPasskeyAddedEmail(to: string) {
-  return dispatchOtpEmail({
-    to,
-    subject: "A new passkey was added to your Sekkha account",
-    html: "<p>A new passkey was added to your Sekkha account. If this was unexpected, open Settings, remove the unfamiliar passkey, and change your password.</p>",
-    label: "Passkey enrollment notification",
-  })
-}
-
 /**
  * Sends a registration OTP email via Gmail SMTP (Nodemailer).
  */

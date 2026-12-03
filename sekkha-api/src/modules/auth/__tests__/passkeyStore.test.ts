@@ -1,4 +1,4 @@
-﻿import { describe, expect, test } from "bun:test"
+import { describe, expect, test } from "bun:test"
 import { consumePasskeyChallenge, savePasskeyChallenge } from "../internal/passkeyStore"
 import { allowPasskeyEnrollment, generatePasskeyRegistrationOptions } from "../internal/passkeyService"
 import { authModels } from "../models"
@@ -39,8 +39,9 @@ describe("passkey challenge store", () => {
         .rejects.toMatchObject({ code: "PASSKEY_REAUTH_REQUIRED" })
       await expect(generatePasskeyRegistrationOptions(userId, accessToken, undefined, refreshToken))
         .resolves.toHaveProperty("challenge")
+      // Retrying options within the 120s post-login grant window succeeds if verification hasn't completed yet
       await expect(generatePasskeyRegistrationOptions(userId, accessToken, undefined, refreshToken))
-        .rejects.toMatchObject({ code: "PASSKEY_REAUTH_REQUIRED" })
+        .resolves.toHaveProperty("challenge")
       await expect(generatePasskeyRegistrationOptions(userId, accessToken, password))
         .resolves.toHaveProperty("challenge")
     } finally {

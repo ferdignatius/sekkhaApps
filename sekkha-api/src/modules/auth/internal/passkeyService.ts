@@ -28,7 +28,11 @@ function config() {
   const production = process.env.NODE_ENV === "production"
   const rpID = process.env.WEBAUTHN_RP_ID || (production ? "" : "localhost")
   const rpName = process.env.WEBAUTHN_RP_NAME || "Sekkha Apps"
-  const expectedOrigin = (process.env.WEBAUTHN_ORIGIN || "http://localhost:3000").split(",").map((value) => value.trim()).filter(Boolean)
+  const defaultDevOrigins = "http://localhost:3000,http://localhost:3001,http://localhost:4173"
+  const expectedOrigin = (process.env.WEBAUTHN_ORIGIN || (production ? "" : defaultDevOrigins))
+    .split(",")
+    .map((value) => value.trim())
+    .filter(Boolean)
   const validOrigins = expectedOrigin.every((origin) => {
     try {
       const url = new URL(origin)

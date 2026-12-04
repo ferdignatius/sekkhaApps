@@ -103,7 +103,7 @@ export const Route = createRootRoute({
         <h2 className="text-lg font-bold text-[#0a0a0a]">
           Something went wrong
         </h2>
-        <p className="text-xs text-[#6a6a6a]">
+        <p className="text-base text-[#6a6a6a]">
           {error instanceof Error
             ? error.message
             : "An unexpected error occurred."}
@@ -117,7 +117,7 @@ export const Route = createRootRoute({
               reset()
             }
           }}
-          className="cursor-pointer rounded-[12px] bg-[#0a0a0a] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-all hover:bg-[#1a1a1a]"
+          className="cursor-pointer rounded-[12px] bg-[#0a0a0a] min-h-11 px-4 py-2 text-base font-semibold text-white shadow-xs transition-all hover:bg-[#1a1a1a]"
         >
           Reload Page
         </button>
@@ -126,7 +126,7 @@ export const Route = createRootRoute({
   ),
   notFoundComponent: () => (
     <main className="container mx-auto p-4 pt-16">
-      <h1>404</h1>
+      <h1 className="text-2xl sm:text-3xl">404</h1>
       <p>The requested page could not be found.</p>
     </main>
   ),

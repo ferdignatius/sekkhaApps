@@ -300,10 +300,10 @@ export function SeasonPage() {
               <TrophyIcon className="size-6 text-[#e8b94a]" />
             </div>
             <div className="min-w-0">
-              <h1 className="text-base font-bold text-[#0a0a0a] sm:text-xl">
+              <h1 className="text-2xl font-bold text-[#0a0a0a] sm:text-3xl">
                 Leaderboard Seasons & Competition Periods
               </h1>
-              <p className="text-xs text-[#6a6a6a]">
+              <p className="text-sm text-[#6a6a6a]">
                 Configure standard calendar timeframes, community attendance
                 goals, and custom active periods.
               </p>
@@ -319,7 +319,7 @@ export function SeasonPage() {
               <button
                 type="button"
                 onClick={handleOpenCreate}
-                className="flex h-9 cursor-pointer items-center gap-1.5 rounded-[12px] bg-[#0a0a0a] px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#1f1f1f]"
+                className="flex h-10 cursor-pointer items-center gap-1.5 rounded-[12px] bg-[#0a0a0a] px-4 text-base font-bold text-white shadow-xs transition-colors hover:bg-[#1f1f1f]"
               >
                 <PlusIcon className="size-4 text-[#e8b94a]" />
                 <span>Add Custom Season</span>
@@ -329,13 +329,13 @@ export function SeasonPage() {
         </div>
 
         {/* Info Philosophy Banner */}
-        <div className="flex items-start gap-3 rounded-[16px] border border-[#e5e5e5] bg-[#faf5e8] p-4 text-xs text-[#0a0a0a] shadow-xs">
+        <div className="flex items-start gap-3 rounded-[16px] border border-[#e5e5e5] bg-[#faf5e8] p-4 text-sm text-[#0a0a0a] shadow-xs">
           <InfoIcon className="mt-0.5 size-5 shrink-0 text-[#e8b94a]" />
           <div className="space-y-1">
-            <p className="text-xs font-bold text-[#0a0a0a]">
+            <p className="text-base font-bold text-[#0a0a0a]">
               Fair Competition & Zero-Reset Principle
             </p>
-            <p className="text-xs leading-relaxed text-[#6a6a6a]">
+            <p className="text-sm leading-relaxed text-[#6a6a6a]">
               Every season resets competition points to <strong>0</strong> so
               all members have an equal opportunity to compete. Lifetime points
               remain safely archived in user profiles. At most{" "}
@@ -349,7 +349,7 @@ export function SeasonPage() {
         {!isAdmin && (
           <div
             role="status"
-            className="flex items-start gap-3 rounded-[16px] border border-[#e8b94a]/50 bg-[#e8b94a]/10 p-4 text-xs text-[#3a3a3a]"
+            className="flex items-start gap-3 rounded-[16px] border border-[#e8b94a]/50 bg-[#e8b94a]/10 p-4 text-sm text-[#3a3a3a]"
           >
             <ShieldCheckIcon className="mt-0.5 size-5 shrink-0 text-[#855f05]" />
             <p className="leading-relaxed">
@@ -362,7 +362,7 @@ export function SeasonPage() {
 
         {/* Error Alert */}
         {error && (
-          <div className="flex items-center gap-2 rounded-[12px] border border-rose-200 bg-rose-50 p-4 text-xs font-bold text-rose-800">
+          <div className="flex items-center gap-2 rounded-[12px] border border-rose-200 bg-rose-50 p-4 text-sm font-bold text-rose-800">
             <AlertCircleIcon className="size-5 shrink-0 text-rose-600" />
             <span>{error}</span>
           </div>
@@ -373,11 +373,11 @@ export function SeasonPage() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <SparklesIcon className="size-4 text-[#e8b94a]" />
-              <h2 className="text-sm font-bold text-[#0a0a0a] sm:text-base">
+              <h2 className="text-lg font-bold text-[#0a0a0a]">
                 Standard Calendar Periods (Auto-Active)
               </h2>
             </div>
-            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
+            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
               Always Available in Leaderboard
             </span>
           </div>
@@ -387,26 +387,26 @@ export function SeasonPage() {
             <div className="relative space-y-3 rounded-[16px] border border-[#e5e5e5] bg-[#fffaf0] p-4.5 shadow-xs transition-all hover:border-[#0a0a0a]/20">
               <div className="flex items-start justify-between gap-2">
                 <div className="space-y-0.5">
-                  <span className="text-[10px] font-bold tracking-wider text-[#6a6a6a] uppercase">
+                  <span className="text-xs font-bold tracking-wider text-[#6a6a6a] uppercase">
                     6-Month Evaluation
                   </span>
-                  <h3 className="text-sm font-bold text-[#0a0a0a] sm:text-base">
+                  <h3 className="text-base font-bold text-[#0a0a0a]">
                     Semester Period
                   </h3>
                 </div>
-                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
                   <CheckCircleIcon className="size-3" />
                   <span>Auto-Active</span>
                 </span>
               </div>
-              <p className="text-xs leading-relaxed text-[#6a6a6a]">
+              <p className="text-sm leading-relaxed text-[#6a6a6a]">
                 Evaluates attendance and points in 6-month cycles (Sem 1: Jan 1
                 – Jun 30, Sem 2: Jul 1 – Dec 31). Resets to 0 at the start of
                 each semester.
               </p>
-              <div className="flex items-center gap-4 rounded-[10px] border border-[#e5e5e5] bg-[#faf5e8] p-2.5 text-xs">
+              <div className="flex items-center gap-4 rounded-[10px] border border-[#e5e5e5] bg-[#faf5e8] p-2.5 text-base">
                 <div>
-                  <span className="block text-[10px] text-[#6a6a6a]">
+                  <span className="block text-xs text-[#6a6a6a]">
                     Community Goal
                   </span>
                   <span className="font-bold text-[#0a0a0a]">
@@ -414,7 +414,7 @@ export function SeasonPage() {
                   </span>
                 </div>
                 <div className="border-l border-[#e5e5e5] pl-4">
-                  <span className="block text-[10px] text-[#6a6a6a]">
+                  <span className="block text-xs text-[#6a6a6a]">
                     Tab Order
                   </span>
                   <span className="font-bold text-[#0a0a0a]">
@@ -430,25 +430,25 @@ export function SeasonPage() {
             <div className="relative space-y-3 rounded-[16px] border border-[#e5e5e5] bg-[#fffaf0] p-4.5 shadow-xs transition-all hover:border-[#0a0a0a]/20">
               <div className="flex items-start justify-between gap-2">
                 <div className="space-y-0.5">
-                  <span className="text-[10px] font-bold tracking-wider text-[#6a6a6a] uppercase">
+                  <span className="text-xs font-bold tracking-wider text-[#6a6a6a] uppercase">
                     Full Calendar Year
                   </span>
-                  <h3 className="text-sm font-bold text-[#0a0a0a] sm:text-base">
+                  <h3 className="text-base font-bold text-[#0a0a0a]">
                     Annual Period ({currentYear})
                   </h3>
                 </div>
-                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
                   <CheckCircleIcon className="size-3" />
                   <span>Auto-Active</span>
                 </span>
               </div>
-              <p className="text-xs leading-relaxed text-[#6a6a6a]">
+              <p className="text-sm leading-relaxed text-[#6a6a6a]">
                 Accumulates annual dedication from Jan 1 through Dec 31. Resets
                 automatically on January 1st at 00:00.
               </p>
-              <div className="flex items-center gap-4 rounded-[10px] border border-[#e5e5e5] bg-[#faf5e8] p-2.5 text-xs">
+              <div className="flex items-center gap-4 rounded-[10px] border border-[#e5e5e5] bg-[#faf5e8] p-2.5 text-base">
                 <div>
-                  <span className="block text-[10px] text-[#6a6a6a]">
+                  <span className="block text-xs text-[#6a6a6a]">
                     Community Goal
                   </span>
                   <span className="font-bold text-[#0a0a0a]">
@@ -456,7 +456,7 @@ export function SeasonPage() {
                   </span>
                 </div>
                 <div className="border-l border-[#e5e5e5] pl-4">
-                  <span className="block text-[10px] text-[#6a6a6a]">
+                  <span className="block text-xs text-[#6a6a6a]">
                     Tab Order
                   </span>
                   <span className="font-bold text-[#0a0a0a]">
@@ -474,10 +474,10 @@ export function SeasonPage() {
         <div className="space-y-4 pt-2">
           <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-sm font-bold text-[#0a0a0a] sm:text-base">
+              <h2 className="text-lg font-bold text-[#0a0a0a]">
                 Custom Seasons (Special Campaigns)
               </h2>
-              <p className="text-xs text-[#6a6a6a]">
+              <p className="text-sm text-[#6a6a6a]">
                 Only <strong>one custom season</strong> can be active at a time
                 (e.g. Vassa, Intensive Retreat, Youth Camp).
               </p>
@@ -502,10 +502,10 @@ export function SeasonPage() {
           ) : customSeasons.length === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-[20px] border border-dashed border-[#e5e5e5] bg-[#faf5e8] p-10 text-center">
               <TrophyIcon className="size-10 text-[#6a6a6a]/50" />
-              <h3 className="mt-3 text-sm font-bold text-[#0a0a0a]">
+              <h3 className="mt-3 text-lg font-bold text-[#0a0a0a]">
                 No Custom Seasons Configured
               </h3>
-              <p className="mt-1 max-w-sm text-xs text-[#6a6a6a]">
+              <p className="mt-1 max-w-sm text-sm text-[#6a6a6a]">
                 You can create custom seasonal periods such as Vassa or holiday
                 youth retreats.
               </p>
@@ -513,7 +513,7 @@ export function SeasonPage() {
                 <button
                   type="button"
                   onClick={handleOpenCreate}
-                  className="mt-4 flex h-9 cursor-pointer items-center gap-1.5 rounded-[12px] bg-[#0a0a0a] px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#1f1f1f]"
+                  className="mt-4 flex h-10 cursor-pointer items-center gap-1.5 rounded-[12px] bg-[#0a0a0a] px-4 text-base font-bold text-white shadow-xs transition-colors hover:bg-[#1f1f1f]"
                 >
                   <PlusIcon className="size-4 text-[#e8b94a]" />
                   <span>Create First Custom Season</span>
@@ -544,7 +544,7 @@ export function SeasonPage() {
                   >
                     {/* Active Ribbon */}
                     {isActive && (
-                      <div className="absolute top-0 right-0 flex items-center gap-1.5 rounded-bl-[14px] bg-[#0a0a0a] px-3 py-1 text-[10px] font-bold text-white shadow-xs">
+                      <div className="absolute top-0 right-0 flex items-center gap-1.5 rounded-bl-[14px] bg-[#0a0a0a] px-3 py-1 text-xs font-bold text-white shadow-xs">
                         <SparklesIcon className="size-3 text-[#e8b94a]" />
                         <span>ACTIVE ON LEADERBOARD</span>
                       </div>
@@ -554,33 +554,33 @@ export function SeasonPage() {
                       {/* Title & Code */}
                       <div className="space-y-1 pr-14">
                         <div className="flex items-center gap-2">
-                          <h3 className="text-sm font-bold text-[#0a0a0a] sm:text-base">
+                          <h3 className="text-base font-bold text-[#0a0a0a]">
                             {season.name}
                           </h3>
                         </div>
                         {season.code && (
-                          <span className="inline-block rounded-[6px] border border-[#e5e5e5] bg-[#faf5e8] px-2 py-0.5 font-mono text-[10px] font-bold text-[#6a6a6a]">
+                          <span className="inline-block rounded-[6px] border border-[#e5e5e5] bg-[#faf5e8] px-2 py-0.5 font-mono text-xs font-bold text-[#6a6a6a]">
                             {season.code}
                           </span>
                         )}
                       </div>
 
                       {/* Description */}
-                      <p className="line-clamp-2 text-xs leading-relaxed text-[#6a6a6a]">
+                      <p className="line-clamp-2 text-sm leading-relaxed text-[#6a6a6a]">
                         {season.description ||
                           "No specific description provided for this custom season."}
                       </p>
 
                       {/* Date Range & Days Left */}
-                      <div className="space-y-1.5 rounded-[12px] border border-[#e5e5e5] bg-[#faf5e8] p-3 text-xs">
-                        <div className="flex items-center justify-between text-[11px] text-[#6a6a6a]">
+                      <div className="space-y-1.5 rounded-[12px] border border-[#e5e5e5] bg-[#faf5e8] p-3 text-base">
+                        <div className="flex items-center justify-between text-xs text-[#6a6a6a]">
                           <span className="flex items-center gap-1">
                             <CalendarIcon className="size-3.5 text-[#0a0a0a]" />
                             <span>Duration</span>
                           </span>
                           {season.days_left !== undefined && (
                             <span className="flex items-center gap-1 font-bold text-[#0a0a0a]">
-                              <ClockIcon className="size-3 text-[#e8b94a]" />
+                              <ClockIcon className="size-3.5 text-[#e8b94a]" />
                               <span>{season.days_left} days left</span>
                             </span>
                           )}
@@ -592,8 +592,8 @@ export function SeasonPage() {
                       </div>
 
                       {/* Attendance Progress */}
-                      <div className="space-y-1.5 rounded-[12px] border border-[#e5e5e5] bg-[#faf5e8] p-3 text-xs">
-                        <div className="flex items-center justify-between text-[11px]">
+                      <div className="space-y-1.5 rounded-[12px] border border-[#e5e5e5] bg-[#faf5e8] p-3 text-sm">
+                        <div className="flex items-center justify-between text-xs">
                           <span className="flex items-center gap-1 text-[#6a6a6a]">
                             <UsersIcon className="size-3.5 text-[#0a0a0a]" />
                             <span>Community Goal</span>
@@ -617,7 +617,7 @@ export function SeasonPage() {
                     <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#e5e5e5] pt-3">
                       <div>
                         {isActive ? (
-                          <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-800">
+                          <span className="inline-flex items-center gap-1 text-sm font-bold text-emerald-800">
                             <CheckCircleIcon className="size-4 text-emerald-600" />
                             <span>Active Period</span>
                           </span>
@@ -627,7 +627,7 @@ export function SeasonPage() {
                               type="button"
                               disabled={activatingId === season.id}
                               onClick={() => handleActivate(season)}
-                              className="cursor-pointer text-xs font-bold text-[#0a0a0a] underline underline-offset-4 transition-colors hover:text-[#e8b94a] disabled:opacity-50"
+                              className="cursor-pointer text-sm font-bold text-[#0a0a0a] underline underline-offset-4 transition-colors hover:text-[#e8b94a] disabled:opacity-50"
                             >
                               {activatingId === season.id
                                 ? "Activating..."
@@ -681,14 +681,14 @@ export function SeasonPage() {
       >
         <form onSubmit={handleSubmit} className="space-y-4 text-left font-sans">
           {formError && (
-            <div className="flex items-center gap-2 rounded-[10px] border border-rose-200 bg-rose-50 p-3 text-xs font-bold text-rose-800">
+            <div className="flex items-center gap-2 rounded-[10px] border border-rose-200 bg-rose-50 p-3 text-sm font-bold text-rose-800">
               <AlertCircleIcon className="size-4 shrink-0 text-rose-600" />
               <span>{formError}</span>
             </div>
           )}
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-[#0a0a0a]">
+            <label className="text-sm font-bold text-[#0a0a0a]">
               Season Name <span className="text-rose-500">*</span>
             </label>
             <input
@@ -697,16 +697,16 @@ export function SeasonPage() {
               placeholder="e.g. Vassa 2026, Youth Retreat 2026"
               value={formData.name}
               onChange={(e) => handleNameChange(e.target.value)}
-              className="h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-3.5 text-xs text-[#0a0a0a] shadow-xs transition-all outline-none focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a] sm:text-sm"
+              className="h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-3.5 text-base text-[#0a0a0a] shadow-xs transition-all outline-none focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a]"
             />
           </div>
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-[#0a0a0a]">
+              <label className="text-sm font-bold text-[#0a0a0a]">
                 Season Code (Auto-synced, Read-Only)
               </label>
-              <span className="text-[10px] font-bold text-[#6a6a6a]">
+              <span className="text-xs font-bold text-[#6a6a6a]">
                 UPPERCASE KEBAB-CASE
               </span>
             </div>
@@ -715,9 +715,9 @@ export function SeasonPage() {
               disabled
               readOnly
               value={formData.code}
-              className="h-11 w-full cursor-not-allowed rounded-[12px] border border-[#e5e5e5] bg-[#f5f0e6] px-3.5 font-mono text-xs font-bold text-[#6a6a6a] shadow-xs outline-none sm:text-sm"
+              className="h-11 w-full cursor-not-allowed rounded-[12px] border border-[#e5e5e5] bg-[#f5f0e6] px-3.5 font-mono text-base font-bold text-[#6a6a6a] shadow-xs outline-none"
             />
-            <p className="text-[10px] text-[#6a6a6a]">
+            <p className="text-xs text-[#6a6a6a]">
               The code is automatically generated from the season name and is
               read-only to preserve relational integrity.
             </p>
@@ -725,7 +725,7 @@ export function SeasonPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-[#0a0a0a]">
+              <label className="text-sm font-bold text-[#0a0a0a]">
                 Start Date <span className="text-rose-500">*</span>
               </label>
               <input
@@ -735,11 +735,11 @@ export function SeasonPage() {
                 onChange={(e) =>
                   setFormData({ ...formData, start_date: e.target.value })
                 }
-                className="h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-3.5 text-xs text-[#0a0a0a] shadow-xs transition-all outline-none focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a] sm:text-sm"
+                className="h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-3.5 text-base text-[#0a0a0a] shadow-xs transition-all outline-none focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a]"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-[#0a0a0a]">
+              <label className="text-sm font-bold text-[#0a0a0a]">
                 End Date <span className="text-rose-500">*</span>
               </label>
               <input
@@ -749,13 +749,13 @@ export function SeasonPage() {
                 onChange={(e) =>
                   setFormData({ ...formData, end_date: e.target.value })
                 }
-                className="h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-3.5 text-xs text-[#0a0a0a] shadow-xs transition-all outline-none focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a] sm:text-sm"
+                className="h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-3.5 text-base text-[#0a0a0a] shadow-xs transition-all outline-none focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a]"
               />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-[#0a0a0a]">
+            <label className="text-sm font-bold text-[#0a0a0a]">
               Community Attendance Goal
             </label>
             <input
@@ -771,16 +771,16 @@ export function SeasonPage() {
                 })
               }
               placeholder="e.g. 500"
-              className="h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-3.5 text-base text-[#0a0a0a] shadow-xs transition-all outline-none focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a] sm:text-sm"
+              className="h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-3.5 text-base text-[#0a0a0a] shadow-xs transition-all outline-none focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a]"
             />
-            <p className="text-[10px] text-[#6a6a6a]">
+            <p className="text-xs text-[#6a6a6a]">
               Collective community milestone goal for all members combined (e.g.
               500 attendances).
             </p>
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-[#0a0a0a]">
+            <label className="text-sm font-bold text-[#0a0a0a]">
               Description / Spiritual Focus (Optional)
             </label>
             <textarea
@@ -790,7 +790,7 @@ export function SeasonPage() {
                 setFormData({ ...formData, description: e.target.value })
               }
               placeholder="Describe season focus or retreat theme..."
-              className="w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-3.5 py-2.5 text-xs text-[#0a0a0a] shadow-xs transition-all outline-none focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a] sm:text-sm"
+              className="w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-3.5 py-2.5 text-base text-[#0a0a0a] shadow-xs transition-all outline-none focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a]"
             />
           </div>
 
@@ -803,13 +803,13 @@ export function SeasonPage() {
                 onChange={(e) =>
                   setFormData({ ...formData, is_active: e.target.checked })
                 }
-                className="mt-0.5 size-4 rounded border-[#e5e5e5] text-[#0a0a0a] focus:ring-[#0a0a0a]"
+                className="mt-1 size-4 rounded border-[#e5e5e5] text-[#0a0a0a] focus:ring-[#0a0a0a]"
               />
               <div className="space-y-0.5">
-                <span className="text-xs font-bold text-[#0a0a0a]">
+                <span className="text-base font-bold text-[#0a0a0a]">
                   Set as Active Custom Season
                 </span>
-                <p className="text-[11px] text-[#6a6a6a]">
+                <p className="text-sm text-[#6a6a6a]">
                   Only 1 custom season can be active at a time. Activating this
                   will automatically archive any previously active custom
                   season.
@@ -822,14 +822,14 @@ export function SeasonPage() {
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="h-10 cursor-pointer rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-4 text-xs font-bold text-[#0a0a0a] transition-colors hover:bg-[#faf5e8]"
+              className="h-10 cursor-pointer rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-4 text-base font-bold text-[#0a0a0a] transition-colors hover:bg-[#faf5e8]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="h-10 cursor-pointer rounded-[12px] bg-[#0a0a0a] px-5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#1f1f1f] disabled:opacity-50"
+              className="h-10 cursor-pointer rounded-[12px] bg-[#0a0a0a] px-5 text-base font-bold text-white shadow-xs transition-colors hover:bg-[#1f1f1f] disabled:opacity-50"
             >
               {submitting
                 ? "Saving..."
@@ -850,17 +850,17 @@ export function SeasonPage() {
       >
         <div className="space-y-4 text-left font-sans">
           {deleteError && (
-            <div className="flex items-center gap-2 rounded-[10px] border border-rose-200 bg-rose-50 p-3 text-xs font-bold text-rose-800">
+            <div className="flex items-center gap-2 rounded-[10px] border border-rose-200 bg-rose-50 p-3 text-sm font-bold text-rose-800">
               <AlertCircleIcon className="size-4 shrink-0 text-rose-600" />
               <span>{deleteError}</span>
             </div>
           )}
 
-          <div className="rounded-[12px] border border-rose-200 bg-rose-50/50 p-3.5 text-xs text-rose-900">
-            <p className="font-bold">
+          <div className="rounded-[12px] border border-rose-200 bg-rose-50/50 p-3.5 text-sm text-rose-900">
+            <p className="text-base font-bold">
               Confirm deletion of season: &ldquo;{deletingSeason?.name}&rdquo;
             </p>
-            <p className="mt-1 text-[11px] text-rose-700">
+            <p className="mt-1 text-sm text-rose-700">
               This action cannot be undone. Seasons that are currently linked to
               existing event records cannot be deleted to preserve attendance
               audit integrity.
@@ -871,7 +871,7 @@ export function SeasonPage() {
             <button
               type="button"
               onClick={() => setDeleteModalOpen(false)}
-              className="h-10 cursor-pointer rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-4 text-xs font-bold text-[#0a0a0a] transition-colors hover:bg-[#faf5e8]"
+              className="h-10 cursor-pointer rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-4 text-base font-bold text-[#0a0a0a] transition-colors hover:bg-[#faf5e8]"
             >
               Cancel
             </button>
@@ -879,7 +879,7 @@ export function SeasonPage() {
               type="button"
               disabled={isDeleting}
               onClick={handleConfirmDelete}
-              className="h-10 cursor-pointer rounded-[12px] bg-rose-600 px-5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-rose-700 disabled:opacity-50"
+              className="h-10 cursor-pointer rounded-[12px] bg-rose-600 px-5 text-base font-bold text-white shadow-xs transition-colors hover:bg-rose-700 disabled:opacity-50"
             >
               {isDeleting ? "Deleting..." : "Delete Season"}
             </button>
@@ -895,13 +895,13 @@ export function SeasonPage() {
         description="This season cannot be deleted because it is linked to existing event records."
       >
         <div className="space-y-4 text-left font-sans">
-          <div className="flex items-start gap-3 rounded-[12px] border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900">
+          <div className="flex items-start gap-3 rounded-[12px] border border-amber-200 bg-amber-50 p-3.5 text-sm text-amber-900">
             <AlertTriangleIcon className="mt-0.5 size-5 shrink-0 text-amber-600" />
             <div className="space-y-1">
-              <p className="font-bold">
+              <p className="text-base font-bold">
                 Historical Attendance Integrity Protected
               </p>
-              <p className="text-[11px] leading-relaxed text-amber-800">
+              <p className="text-sm leading-relaxed text-amber-800">
                 &ldquo;{conflictSeason?.name}&rdquo; has recorded events and
                 attendance transactions. To protect member points and attendance
                 history, the database prevents hard deletion.
@@ -909,7 +909,7 @@ export function SeasonPage() {
             </div>
           </div>
 
-          <p className="text-xs text-[#6a6a6a]">
+          <p className="text-sm text-[#6a6a6a]">
             Instead of deleting, you can deactivate this season so it no longer
             appears as the active custom season on the leaderboard.
           </p>
@@ -918,7 +918,7 @@ export function SeasonPage() {
             <button
               type="button"
               onClick={() => setConflictSeason(null)}
-              className="h-10 cursor-pointer rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-4 text-xs font-bold text-[#0a0a0a] transition-colors hover:bg-[#faf5e8]"
+              className="h-10 cursor-pointer rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-4 text-base font-bold text-[#0a0a0a] transition-colors hover:bg-[#faf5e8]"
             >
               Close
             </button>
@@ -926,7 +926,7 @@ export function SeasonPage() {
               <button
                 type="button"
                 onClick={handleDeactivateConflictSeason}
-                className="h-10 cursor-pointer rounded-[12px] bg-[#0a0a0a] px-5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#1f1f1f]"
+                className="h-10 cursor-pointer rounded-[12px] bg-[#0a0a0a] px-5 text-base font-bold text-white shadow-xs transition-colors hover:bg-[#1f1f1f]"
               >
                 Deactivate Instead
               </button>

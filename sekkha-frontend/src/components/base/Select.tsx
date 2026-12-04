@@ -105,7 +105,7 @@ export function Select({
         {label && (
           <label
             htmlFor={selectId}
-            className="text-xs font-semibold tracking-tight text-[#0a0a0a]"
+            className="text-sm font-semibold tracking-tight text-[#0a0a0a]"
           >
             {label}
           </label>
@@ -119,7 +119,7 @@ export function Select({
           {children}
         </ShadcnSelect>
         {hasError && (
-          <p className="animate-in text-xs font-medium text-[#ef4444] fade-in">
+          <p className="animate-in text-[13px] font-medium text-[#ef4444] fade-in">
             {error}
           </p>
         )}
@@ -132,7 +132,7 @@ export function Select({
       {label && (
         <label
           htmlFor={selectId}
-          className="text-xs font-semibold tracking-tight text-[#0a0a0a]"
+          className="text-sm font-semibold tracking-tight text-[#0a0a0a]"
         >
           {label}
         </label>
@@ -147,7 +147,7 @@ export function Select({
         <SelectTrigger
           id={selectId}
           className={cn(
-            "h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-4 py-2.5 text-sm text-[#0a0a0a] shadow-2xs outline-none hover:bg-[#faf5e8] focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a]",
+            "h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-4 py-2.5 text-base text-[#0a0a0a] shadow-2xs outline-none hover:bg-[#faf5e8] focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a]",
             hasError && "border-[#ef4444] bg-[#ef4444]/5 text-[#ef4444]",
             className
           )}
@@ -174,13 +174,13 @@ export function Select({
                       key={opt.value}
                       value={opt.value}
                       disabled={opt.disabled}
-                      className="rounded-[8px] px-3 py-2 text-sm text-[#0a0a0a] hover:bg-[#f5f0e0] focus:bg-[#f5f0e0]"
+                      className="rounded-[8px] px-3 py-2 text-base text-[#0a0a0a] hover:bg-[#f5f0e0] focus:bg-[#f5f0e0]"
                     >
                       {opt.label}
                     </SelectItem>
                   ))
                 ) : emptyText ? (
-                  <p className="px-3 py-2.5 text-xs text-[#6a6a6a]">
+                  <p className="px-3 py-2.5 text-sm text-[#6a6a6a]">
                     {emptyText}
                   </p>
                 ) : null}
@@ -201,7 +201,7 @@ export function Select({
                   key={opt.value}
                   value={opt.value}
                   disabled={opt.disabled}
-                  className="rounded-[8px] px-3 py-2 text-sm text-[#0a0a0a] hover:bg-[#f5f0e0] focus:bg-[#f5f0e0]"
+                  className="rounded-[8px] px-3 py-2 text-base text-[#0a0a0a] hover:bg-[#f5f0e0] focus:bg-[#f5f0e0]"
                 >
                   {opt.label}
                 </SelectItem>
@@ -211,7 +211,7 @@ export function Select({
         </SelectContent>
       </ShadcnSelect>
       {hasError && (
-        <p className="animate-in text-xs font-medium text-[#ef4444] fade-in">
+        <p className="animate-in text-[13px] font-medium text-[#ef4444] fade-in">
           {error}
         </p>
       )}

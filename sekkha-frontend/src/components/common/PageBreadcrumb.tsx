@@ -92,7 +92,7 @@ export function PageBreadcrumb({
                       {idx > 0 && <BreadcrumbSeparator />}
                       <BreadcrumbItem>
                         {isLast ? (
-                          <BreadcrumbPage className="text-sm font-bold text-[#0a0a0a]">
+                          <BreadcrumbPage className="text-base font-bold text-[#0a0a0a]">
                             {item.label}
                           </BreadcrumbPage>
                         ) : (
@@ -105,7 +105,7 @@ export function PageBreadcrumb({
                                   item.onClick()
                                 }
                               }}
-                              className="cursor-pointer text-sm font-medium text-[#6a6a6a] transition-colors hover:text-[#0a0a0a]"
+                              className="cursor-pointer text-base font-medium text-[#6a6a6a] transition-colors hover:text-[#0a0a0a]"
                             >
                               {item.label}
                             </Link>
@@ -121,7 +121,7 @@ export function PageBreadcrumb({
 
           {/* Mobile Page Title */}
           <div className="block min-w-0 flex-1 text-left md:hidden">
-            <h1 className="truncate text-base font-bold tracking-tight text-[#0a0a0a]">
+            <h1 className="text-2xl truncate font-bold tracking-tight text-[#0a0a0a] sm:text-3xl">
               {lastItem.label}
             </h1>
           </div>

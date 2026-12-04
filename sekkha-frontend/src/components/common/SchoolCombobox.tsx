@@ -190,7 +190,7 @@ export function SchoolCombobox({
         aria-expanded={open}
         aria-haspopup="listbox"
         className={cn(
-          "flex h-11 w-full items-center justify-between gap-2 rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-3.5 py-2 text-left text-sm transition-all outline-none",
+          "flex h-11 w-full items-center justify-between gap-2 rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-3.5 py-2 text-left text-base transition-all outline-none",
           "hover:bg-[#faf5e8] focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a]",
           error &&
           "border-[#ef4444] bg-[#ef4444]/5 focus:border-[#ef4444] focus:ring-[#ef4444]",
@@ -207,11 +207,11 @@ export function SchoolCombobox({
               </span>
               {selectedSchool && (
                 <div className="flex shrink-0 items-center gap-1.5">
-                  <span className="rounded-full border border-[#e5e5e5] bg-[#f5f0e0] px-2 py-0.5 text-[10px] font-bold text-[#6a6a6a]">
+                  <span className="rounded-full border border-[#e5e5e5] bg-[#f5f0e0] px-2 py-0.5 text-xs font-bold text-[#6a6a6a]">
                     {selectedSchool.type}
                   </span>
                   {selectedSchool.status === "pending" && (
-                    <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold text-amber-700">
+                    <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-xs font-bold text-amber-700">
                       Pending Approval
                     </span>
                   )}
@@ -264,7 +264,7 @@ export function SchoolCombobox({
                 onChange={(e) => setSearch(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="Type school name..."
-                className="h-9 w-full rounded-[8px] border border-[#e5e5e5] bg-white pr-8 pl-9 text-xs font-medium text-[#0a0a0a] transition-all outline-none placeholder:text-[#767676] focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a]"
+                className="h-10 w-full rounded-[8px] border border-[#e5e5e5] bg-white pr-8 pl-9 text-base font-medium text-[#0a0a0a] transition-all outline-none placeholder:text-[#767676] focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a]"
               />
               {search && (
                 <button
@@ -286,15 +286,15 @@ export function SchoolCombobox({
             className="max-h-60 space-y-1 divide-y-0 overflow-y-auto overscroll-contain p-1.5"
           >
             {loading ? (
-              <li className="py-6 text-center text-xs text-[#6a6a6a]">
+              <li className="py-6 text-center text-sm text-[#6a6a6a]">
                 Loading schools data...
               </li>
             ) : filteredSchools.length === 0 ? (
               <li className="space-y-2 px-4 py-6 text-center">
-                <p className="text-xs font-semibold text-[#0a0a0a]">
+                <p className="text-base font-semibold text-[#0a0a0a]">
                   School not found
                 </p>
-                <p className="text-[11px] text-[#6a6a6a]">
+                <p className="text-sm text-[#6a6a6a]">
                   Your school or campus is not registered in Sekkha yet.
                 </p>
                 {onRequestSchool && (
@@ -306,7 +306,7 @@ export function SchoolCombobox({
                       setOpen(false)
                       onRequestSchool(search)
                     }}
-                    className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] bg-[#0a0a0a] px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition-all hover:bg-[#1f1f1f]"
+                    className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] bg-[#0a0a0a] px-4 py-2 text-sm font-semibold text-white shadow-xs transition-all hover:bg-[#1f1f1f]"
                   >
                     <Plus className="size-3.5" />
                     <span>Request New School</span>
@@ -336,7 +336,7 @@ export function SchoolCombobox({
                       <div className="flex items-center gap-1.5">
                         <span
                           className={cn(
-                            "truncate text-xs font-semibold text-[#0a0a0a]",
+                            "truncate text-base font-semibold text-[#0a0a0a]",
                             isSelected && "font-bold"
                           )}
                         >
@@ -344,11 +344,11 @@ export function SchoolCombobox({
                         </span>
                       </div>
                       <div className="mt-0.5 flex items-center gap-1.5">
-                        <span className="py-0.2 rounded-[4px] bg-[#ebe6d6] px-1.5 text-[9px] font-bold text-[#0a0a0a]">
+                        <span className="py-0.2 rounded-[4px] bg-[#ebe6d6] px-1.5 text-xs font-bold text-[#0a0a0a]">
                           {item.type}
                         </span>
                         {item.status === "pending" && (
-                          <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.2 text-[9px] font-bold text-amber-700">
+                          <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.2 text-xs font-bold text-amber-700">
                             Pending Approval
                           </span>
                         )}
@@ -357,7 +357,7 @@ export function SchoolCombobox({
 
                     <div className="flex shrink-0 items-center gap-2">
                       {item.userCount !== undefined && item.userCount > 0 && (
-                        <span className="flex items-center gap-1 rounded-full border border-[#22c55e]/30 bg-[#22c55e]/10 px-2 py-0.5 text-[10px] font-bold text-[#22c55e]">
+                        <span className="flex items-center gap-1 rounded-full border border-[#22c55e]/30 bg-[#22c55e]/10 px-2 py-0.5 text-xs font-bold text-[#22c55e]">
                           <Users className="size-2.5" />
                           <span>{item.userCount} Members</span>
                         </span>
@@ -396,7 +396,7 @@ export function SchoolCombobox({
                   setOpen(false)
                   onRequestSchool(search)
                 }}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] px-2.5 py-1 text-xs font-semibold text-[#0a0a0a] transition-colors hover:bg-[#faf5e8]"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] px-2.5 py-1.5 text-sm font-semibold text-[#0a0a0a] transition-colors hover:bg-[#faf5e8]"
               >
                 <Plus className="size-3.5 text-[#0a0a0a]" />
                 <span>Can't find your school? Request "{search.trim()}"</span>
@@ -405,7 +405,7 @@ export function SchoolCombobox({
           )}
 
           {/* Footer Note */}
-          <div className="flex items-center justify-between border-t border-[#e5e5e5] bg-[#faf5e8] px-3 py-2 text-[11px] text-[#6a6a6a]">
+          <div className="flex items-center justify-between border-t border-[#e5e5e5] bg-[#faf5e8] px-3 py-2 text-xs text-[#6a6a6a]">
             <span>Verified & Pending Schools</span>
             <span className="font-semibold text-[#0a0a0a]">
               {totalSchools > schools.length

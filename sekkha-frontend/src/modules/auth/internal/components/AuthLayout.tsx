@@ -26,7 +26,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
             <h1 className="text-2xl font-bold tracking-tight text-[#0a0a0a] sm:text-3xl">
               Sekkha
             </h1>
-            <p className="mt-1 text-xs font-medium text-[#6a6a6a] sm:text-sm">
+            <p className="mt-1 text-sm font-medium text-[#6a6a6a]">
               Youth Community & Attendance Platform
             </p>
           </div>

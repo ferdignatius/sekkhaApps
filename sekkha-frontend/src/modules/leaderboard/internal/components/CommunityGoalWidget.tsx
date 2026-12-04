@@ -30,15 +30,15 @@ export function CommunityGoalWidget({
             <div className="flex size-8 items-center justify-center rounded-sm border border-hairline bg-surface-soft text-ink">
               <UsersIcon className="size-4" aria-hidden="true" />
             </div>
-            <h3 className="text-xs font-bold text-ink">{displayTitle}</h3>
+            <h3 className="text-base font-bold text-ink">{displayTitle}</h3>
           </div>
-          <span className="rounded-xs border border-hairline bg-surface-soft px-2 py-0.5 text-xs font-extrabold tabular-nums text-ink">
+          <span className="rounded-xs border border-hairline bg-surface-soft px-2 py-0.5 text-sm font-extrabold tabular-nums text-ink">
             {pct}%
           </span>
         </div>
 
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between text-[11px] font-semibold tabular-nums text-text-muted">
+          <div className="flex items-center justify-between text-sm font-semibold tabular-nums text-text-muted">
             <span>Achieved: {current}</span>
             <span>Target: {effectiveTarget} Check-Ins</span>
           </div>
@@ -57,7 +57,7 @@ export function CommunityGoalWidget({
           </div>
         </div>
 
-        <div className="flex items-start gap-2 rounded-md border border-hairline bg-surface-soft p-3 text-xs font-medium text-text-muted">
+        <div className="flex items-start gap-2 rounded-md border border-hairline bg-surface-soft p-3 text-sm font-medium text-text-muted">
           <SparklesIcon
             className="mt-0.5 size-4 shrink-0 text-clay-ochre"
             aria-hidden="true"

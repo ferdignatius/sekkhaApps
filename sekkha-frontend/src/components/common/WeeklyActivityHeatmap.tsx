@@ -147,7 +147,7 @@ export function WeeklyActivityHeatmap({
             <CalendarDaysIcon className="size-3.5" aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-bold text-ink">
+            <p className="text-base font-bold text-ink">
               {isLoading ? (
                 "Loading activity..."
               ) : (
@@ -165,7 +165,7 @@ export function WeeklyActivityHeatmap({
         <Badge
           variant="secondary"
           size="sm"
-          className="shrink-0 px-2 py-0.5 font-mono text-[10px]"
+          className="shrink-0 px-2 py-0.5 font-mono text-xs"
         >
           52 Weeks
         </Badge>
@@ -222,10 +222,10 @@ export function WeeklyActivityHeatmap({
                 <PopoverContent
                   side="top"
                   sideOffset={6}
-                  className="w-auto min-w-[170px] gap-1 rounded-[14px] border border-hairline bg-canvas px-3.5 py-2.5 text-left text-xs text-ink shadow-lg"
+                  className="w-auto min-w-[180px] gap-1 rounded-[14px] border border-hairline bg-canvas px-3.5 py-2.5 text-left text-base text-ink shadow-lg"
                 >
                   <p className="font-bold text-ink">{weekRange}</p>
-                  <p className="font-mono text-[11px] font-semibold text-clay-teal tabular-nums">
+                  <p className="font-mono text-sm font-semibold text-clay-teal tabular-nums">
                     {wk.count} {wk.count === 1 ? "activity" : "activities"}
                   </p>
                 </PopoverContent>
@@ -236,7 +236,7 @@ export function WeeklyActivityHeatmap({
       )}
 
       {/* Compact Intensity Legend */}
-      <div className="mt-3 flex items-center justify-end gap-1.5 text-[10px] font-medium text-text-muted">
+      <div className="mt-3 flex items-center justify-end gap-1.5 text-xs font-medium text-text-muted">
         <span>Less</span>
         {LEVEL_CLASSES.map((cls, idx) => (
           <span

@@ -71,7 +71,7 @@ export function AuthForm({
           <Link
             to="/login"
             search={{ redirectTo: undefined }}
-            className={`flex-1 cursor-pointer rounded-full py-2 text-center text-xs font-semibold transition-all ${
+            className={`flex-1 cursor-pointer rounded-full py-2 text-center text-sm font-semibold transition-all ${
               !isSignUp
                 ? "bg-[#0a0a0a] text-white shadow-xs"
                 : "text-[#6a6a6a] hover:text-[#0a0a0a]"
@@ -81,7 +81,7 @@ export function AuthForm({
           </Link>
           <Link
             to="/sign-up"
-            className={`flex-1 cursor-pointer rounded-full py-2 text-center text-xs font-semibold transition-all ${
+            className={`flex-1 cursor-pointer rounded-full py-2 text-center text-sm font-semibold transition-all ${
               isSignUp
                 ? "bg-[#0a0a0a] text-white shadow-xs"
                 : "text-[#6a6a6a] hover:text-[#0a0a0a]"
@@ -169,7 +169,7 @@ export function AuthForm({
           )}
 
           {isSignUp && (
-            <div className="flex items-start gap-2.5 pt-1 text-left text-xs text-ink">
+            <div className="flex items-start gap-2.5 pt-1 text-left text-sm text-ink">
               <input
                 type="checkbox"
                 id="agreeToPrivacy"
@@ -207,7 +207,7 @@ export function AuthForm({
           <div className="-mt-1 flex justify-end">
             <Link
               to="/forgot-password"
-              className="cursor-pointer text-xs font-semibold text-[#0a0a0a] hover:underline"
+              className="cursor-pointer text-sm font-semibold text-[#0a0a0a] hover:underline"
             >
               Forgot password?
             </Link>
@@ -255,7 +255,7 @@ export function AuthForm({
         </Button>
         {!isSignUp && onPasskeySignIn && (
           <>
-            <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-text-muted">
+            <div className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.12em] text-text-muted">
               <span className="h-px flex-1 bg-hairline" />
               <span>Or use a passkey</span>
               <span className="h-px flex-1 bg-hairline" />

@@ -143,7 +143,7 @@ export function RequestSchoolModal({
     >
       <div className="space-y-4 text-left">
         {error && (
-          <div className="flex items-center gap-2 rounded-[12px] border border-[#ef4444]/20 bg-[#ef4444]/10 p-3 text-xs font-medium text-[#ef4444]">
+          <div className="flex items-center gap-2 rounded-[12px] border border-[#ef4444]/20 bg-[#ef4444]/10 p-3 text-sm font-medium text-[#ef4444]">
             <AlertTriangleIcon className="size-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -162,7 +162,7 @@ export function RequestSchoolModal({
 
           {(loadingSimilar || similarSchools.length > 0) && (
             <div className="space-y-2 rounded-[14px] border border-[#e5dec9] bg-[#faf5e8] p-3">
-              <p className="text-[11px] font-semibold text-[#6a6a6a]">
+              <p className="text-xs font-semibold text-[#6a6a6a]">
                 {loadingSimilar
                   ? "Checking similar schools..."
                   : "Similar schools found — tap to use instead:"}
@@ -177,18 +177,18 @@ export function RequestSchoolModal({
                         onOpenChange(false)
                         ;(onSelectExisting ?? onCreated)(item)
                       }}
-                      className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-[10px] border border-[#e5dec9] bg-[#fffaf0] px-2.5 py-2 text-left text-xs transition-colors hover:border-[#0a0a0a]/40 hover:bg-[#f5efe0]"
+                      className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-[10px] border border-[#e5dec9] bg-[#fffaf0] px-3 py-2.5 text-left text-base transition-colors hover:border-[#0a0a0a]/40 hover:bg-[#f5efe0]"
                     >
                       <div className="min-w-0">
                         <p className="truncate font-semibold text-[#0a0a0a]">
                           {item.name}
                         </p>
-                        <p className="text-[10px] text-[#6a6a6a]">
+                        <p className="text-xs text-[#6a6a6a]">
                           {item.type || "Umum"}
                           {item.status === "pending" ? " · Pending review" : ""}
                         </p>
                       </div>
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#0a0a0a] px-2 py-0.5 text-[10px] font-semibold text-white">
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#0a0a0a] px-2.5 py-1 text-xs font-semibold text-white">
                         <CheckIcon className="size-3" />
                         Select
                       </span>

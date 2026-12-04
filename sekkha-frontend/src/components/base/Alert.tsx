@@ -69,7 +69,7 @@ export function Alert({
     <div
       role="alert"
       className={cn(
-        "flex items-start gap-3 rounded-[16px] border p-4 font-sans text-sm text-[#0a0a0a] shadow-xs transition-all",
+        "flex items-start gap-3 rounded-[16px] border p-4 font-sans text-base text-[#0a0a0a] shadow-xs transition-all",
         config.container,
         className
       )}
@@ -80,12 +80,12 @@ export function Alert({
       </div>
       <div className="flex-1 space-y-1 text-left">
         {title && (
-          <p className="text-sm leading-tight font-semibold text-[#0a0a0a]">
+          <p className="text-base leading-tight font-semibold text-[#0a0a0a]">
             {title}
           </p>
         )}
         {description && (
-          <div className="text-xs leading-relaxed text-[#3a3a3a]">
+          <div className="text-sm leading-relaxed text-[#3a3a3a]">
             {description}
           </div>
         )}

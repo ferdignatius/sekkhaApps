@@ -282,7 +282,7 @@ export function ManyToOneSelect({
       {label && (
         <label
           htmlFor={selectId}
-          className="text-xs font-semibold tracking-tight text-[#0a0a0a]"
+          className="text-sm font-semibold tracking-tight text-[#0a0a0a]"
         >
           {label}
         </label>
@@ -305,7 +305,7 @@ export function ManyToOneSelect({
           }}
           onKeyDown={handleKeyDown}
           className={cn(
-            "flex h-11 w-full items-center justify-between gap-2 rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-4 py-2.5 text-left text-sm text-[#0a0a0a] shadow-2xs transition-all outline-none",
+            "flex h-11 w-full items-center justify-between gap-2 rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-4 py-2.5 text-left text-base text-[#0a0a0a] shadow-2xs transition-all outline-none",
             "hover:bg-[#faf5e8] focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a]",
             hasError &&
               "border-[#ef4444] bg-[#ef4444]/5 text-[#ef4444] focus:border-[#ef4444] focus:ring-[#ef4444]",
@@ -369,7 +369,7 @@ export function ManyToOneSelect({
                   onChange={(e) => handleSearchChange(e.target.value)}
                   onKeyDown={handleKeyDown}
                   placeholder={searchPlaceholder}
-                  className="h-9 w-full rounded-[8px] border border-[#e5e5e5] bg-[#ffffff] pr-8 pl-9 text-xs font-medium text-[#0a0a0a] transition-all outline-none placeholder:text-[#767676] focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a]"
+                  className="h-10 w-full rounded-[8px] border border-[#e5e5e5] bg-[#ffffff] pr-8 pl-9 text-base font-medium text-[#0a0a0a] transition-all outline-none placeholder:text-[#767676] focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a]"
                 />
                 {currentSearch ? (
                   <button
@@ -398,15 +398,15 @@ export function ManyToOneSelect({
               className="max-h-48 overflow-y-auto overscroll-contain p-1.5 focus:outline-none"
             >
               {loading ? (
-                <li className="flex items-center justify-center gap-1.5 py-6 text-center text-xs text-[#6a6a6a]">
+                <li className="flex items-center justify-center gap-1.5 py-6 text-center text-sm text-[#6a6a6a]">
                   <Loader2Icon
-                    className="size-3.5 animate-spin"
+                    className="size-4 animate-spin"
                     aria-hidden="true"
                   />
                   <span>Loading...</span>
                 </li>
               ) : displayedOptions.length === 0 ? (
-                <li className="px-3 py-5 text-center text-xs text-[#6a6a6a]">
+                <li className="px-3 py-5 text-center text-sm text-[#6a6a6a]">
                   <p>{emptyText}</p>
                   {renderEmptyAction?.(currentSearch, () => setIsOpen(false))}
                 </li>
@@ -426,7 +426,7 @@ export function ManyToOneSelect({
                       onClick={() => handleSelect(opt)}
                       onMouseEnter={() => setHighlightedIndex(idx)}
                       className={cn(
-                        "flex cursor-pointer items-center justify-between rounded-[8px] px-3 py-2 text-sm text-[#0a0a0a] transition-colors",
+                        "flex cursor-pointer items-center justify-between rounded-[8px] px-3 py-2 text-base text-[#0a0a0a] transition-colors",
                         isHighlighted && "bg-[#faf5e8]",
                         isSelected && "bg-[#f5f0e0] font-semibold",
                         opt.disabled && "cursor-not-allowed opacity-50"
@@ -463,7 +463,7 @@ export function ManyToOneSelect({
       </div>
 
       {hasError && (
-        <p className="animate-in text-xs font-medium text-[#ef4444] fade-in">
+        <p className="animate-in text-[13px] font-medium text-[#ef4444] fade-in">
           {error}
         </p>
       )}

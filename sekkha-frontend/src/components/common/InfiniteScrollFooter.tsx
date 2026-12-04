@@ -39,7 +39,7 @@ export function InfiniteScrollFooter({
         <div
           role="status"
           className={cn(
-            "inline-flex items-center justify-center gap-1.5 text-[11px] font-medium",
+            "inline-flex items-center justify-center gap-1.5 text-xs font-medium",
             mutedText
           )}
         >
@@ -60,7 +60,7 @@ export function InfiniteScrollFooter({
               onLoadMore()
             }}
             className={cn(
-              "w-full cursor-pointer rounded-[8px] px-2 py-1 text-[11px] font-medium transition-colors",
+              "w-full cursor-pointer rounded-[8px] px-2 py-1.5 text-xs font-medium transition-colors",
               buttonText
             )}
           >
@@ -70,12 +70,12 @@ export function InfiniteScrollFooter({
               : ""}
           </button>
         ) : (
-          <p className={cn("text-[11px] font-medium", mutedText)}>
+          <p className={cn("text-xs font-medium", mutedText)}>
             Scroll to load more
           </p>
         )
       ) : loadedCount > 5 ? (
-        <p className={cn("text-[10px] font-medium", mutedText)}>
+        <p className={cn("text-xs font-medium", mutedText)}>
           All {loadedCount} {itemLabel} loaded
         </p>
       ) : null}

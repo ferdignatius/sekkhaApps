@@ -184,8 +184,8 @@ export function PersonalProfileSection({
     <Card className="space-y-5 border-hairline bg-canvas p-5 shadow-none sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-4">
         <div>
-          <h3 className="text-base font-bold text-ink">Personal Information</h3>
-          <p className="text-xs text-text-muted">
+          <h3 className="text-lg font-bold text-ink">Personal Information</h3>
+          <p className="text-sm text-text-muted">
             Manage your member identity, contact details, and school
             affiliation.
           </p>
@@ -200,9 +200,9 @@ export function PersonalProfileSection({
               setError(null)
               setIsEditing(true)
             }}
-            className="h-11 gap-1.5 rounded-[12px] px-4 text-xs font-bold"
+            className="h-11 gap-1.5 rounded-[12px] px-4 text-base font-bold"
           >
-            <PencilIcon className="size-3.5" />
+            <PencilIcon className="size-4" />
             <span>Edit Profile</span>
           </Button>
         )}
@@ -211,47 +211,47 @@ export function PersonalProfileSection({
       {!isEditing ? (
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           <div className="rounded-[16px] border border-hairline bg-surface-soft/55 p-3.5">
-            <div className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-text-muted uppercase">
+            <div className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-text-muted uppercase">
               <UserIcon className="size-3.5" />
               <span>Full Name</span>
             </div>
-            <p className="mt-1.5 text-sm font-bold text-ink">
+            <p className="mt-1.5 text-base font-bold text-ink">
               {profile.name || "Not set"}
             </p>
           </div>
 
           <div className="rounded-[16px] border border-hairline bg-surface-soft/55 p-3.5">
-            <div className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-text-muted uppercase">
+            <div className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-text-muted uppercase">
               <AtSignIcon className="size-3.5" />
               <span>Username</span>
             </div>
-            <p className="mt-1.5 font-mono text-sm font-bold text-ink">
+            <p className="mt-1.5 font-mono text-base font-bold text-ink">
               @{profile.username}
             </p>
           </div>
 
           <div className="rounded-[16px] border border-hairline bg-surface-soft/55 p-3.5 sm:col-span-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-text-muted uppercase">
+              <div className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-text-muted uppercase">
                 <MailIcon className="size-3.5" />
                 <span>Email Address</span>
               </div>
               {profile.email_verified ? (
-                <Badge variant="mint" className="gap-1 text-[10px]">
+                <Badge variant="mint" className="gap-1 text-xs">
                   <ShieldCheckIcon className="size-3" />
                   <span>Verified</span>
                 </Badge>
               ) : (
-                <Badge variant="ochre" className="gap-1 text-[10px]">
+                <Badge variant="ochre" className="gap-1 text-xs">
                   <AlertCircleIcon className="size-3" />
                   <span>Unverified</span>
                 </Badge>
               )}
             </div>
-            <p className="mt-1.5 truncate text-sm font-bold text-ink">
+            <p className="mt-1.5 truncate text-base font-bold text-ink">
               {profile.email || "Not set"}
             </p>
-            <p className="mt-1 text-xs text-text-muted">
+            <p className="mt-1 text-[13px] text-text-muted">
               Read-only here. Update your verified email in{" "}
               {onGoToSecurity ? (
                 <button
@@ -272,17 +272,17 @@ export function PersonalProfileSection({
 
           <div className="rounded-[16px] border border-hairline bg-surface-soft/55 p-3.5 sm:col-span-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-text-muted uppercase">
+              <div className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-text-muted uppercase">
                 <GraduationCapIcon className="size-3.5" />
                 <span>School / University</span>
               </div>
               {profile.school_status === "pending" && (
-                <Badge variant="ochre" className="text-[10px]">
+                <Badge variant="ochre" className="text-xs">
                   Pending review
                 </Badge>
               )}
             </div>
-            <p className="mt-1.5 text-sm font-bold text-ink">
+            <p className="mt-1.5 text-base font-bold text-ink">
               {profile.school || "Not set"}
             </p>
           </div>
@@ -290,7 +290,7 @@ export function PersonalProfileSection({
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <Alert variant="destructive" className="text-xs">
+            <Alert variant="destructive" className="text-sm">
               {error}
             </Alert>
           )}
@@ -349,7 +349,7 @@ export function PersonalProfileSection({
                           setRequestInitialName(query.trim())
                           setIsRequestModalOpen(true)
                         }}
-                        className="h-8 gap-1 rounded-full px-3 text-[11px] font-bold"
+                        className="h-9 gap-1 rounded-full px-3.5 text-sm font-bold"
                       >
                         <PlusIcon className="size-3.5" />
                         <span>Request &quot;{query.trim()}&quot;</span>
@@ -362,26 +362,26 @@ export function PersonalProfileSection({
 
             <div className="rounded-[16px] border border-hairline bg-surface-soft/55 p-3.5 sm:col-span-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-text-muted uppercase">
+                <div className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-text-muted uppercase">
                   <MailIcon className="size-3.5" />
                   <span>Email Address</span>
                 </div>
                 {profile.email_verified ? (
-                  <Badge variant="mint" className="gap-1 text-[10px]">
+                  <Badge variant="mint" className="gap-1 text-xs">
                     <ShieldCheckIcon className="size-3" />
                     <span>Verified</span>
                   </Badge>
                 ) : (
-                  <Badge variant="ochre" className="gap-1 text-[10px]">
+                  <Badge variant="ochre" className="gap-1 text-xs">
                     <AlertCircleIcon className="size-3" />
                     <span>Unverified</span>
                   </Badge>
                 )}
               </div>
-              <p className="mt-1.5 truncate text-sm font-bold text-ink">
+              <p className="mt-1.5 truncate text-base font-bold text-ink">
                 {profile.email || "Not set"}
               </p>
-              <p className="mt-1 text-xs text-text-muted">
+              <p className="mt-1 text-[13px] text-text-muted">
                 Read-only here. Update your verified email in{" "}
                 {onGoToSecurity ? (
                   <button
@@ -410,7 +410,7 @@ export function PersonalProfileSection({
               variant="secondary"
               disabled={saving}
               onClick={handleCancel}
-              className="h-11 gap-1.5 rounded-[12px] px-4 text-xs font-bold"
+              className="h-11 gap-1.5 rounded-[12px] px-4 text-base font-bold"
             >
               <XIcon className="size-4" />
               <span>Cancel</span>
@@ -420,7 +420,7 @@ export function PersonalProfileSection({
               type="submit"
               variant="filled"
               disabled={saving}
-              className="h-11 gap-1.5 rounded-[12px] px-5 text-xs font-bold"
+              className="h-11 gap-1.5 rounded-[12px] px-5 text-base font-bold"
             >
               {saving ? (
                 <>

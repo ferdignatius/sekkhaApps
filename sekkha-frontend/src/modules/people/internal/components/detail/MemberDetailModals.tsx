@@ -81,14 +81,14 @@ export function MemberDetailModals({
         <Dialog open={showRoleModal} onOpenChange={onRoleModalChange}>
           <DialogContent className="border-hairline bg-canvas sm:max-w-md">
             <DialogHeader className="border-b border-hairline pb-3 text-left">
-              <DialogTitle className="flex items-center gap-2 text-base font-bold text-ink">
+              <DialogTitle className="flex items-center gap-2 text-lg font-bold text-ink">
                 <ShieldCheckIcon
                   className="size-5 text-clay-teal"
                   aria-hidden="true"
                 />
                 <span>Change Member Role</span>
               </DialogTitle>
-              <DialogDescription className="text-xs text-text-muted">
+              <DialogDescription className="text-sm text-text-muted">
                 Adjust community governance privileges for{" "}
                 <strong className="text-ink">{member.name}</strong>.
               </DialogDescription>
@@ -104,7 +104,7 @@ export function MemberDetailModals({
               />
 
               {/* Live Permission Scope Preview */}
-              <div className="rounded-md border border-hairline bg-surface-soft p-3 text-xs">
+              <div className="rounded-md border border-hairline bg-surface-soft p-3 text-sm">
                 <p className="font-bold text-ink">Access Scope Preview</p>
                 <p className="mt-1 leading-relaxed text-text-muted">
                   {getRoleDescription(newRole)}
@@ -170,10 +170,10 @@ export function MemberDetailModals({
                   <CheckCircle2Icon className="size-5" aria-hidden="true" />
                 </div>
                 <DialogHeader className="text-left">
-                  <DialogTitle className="text-base font-bold text-ink sm:text-lg">
+                  <DialogTitle className="text-lg font-bold text-ink">
                     Temporary Password Regenerated!
                   </DialogTitle>
-                  <DialogDescription className="text-xs text-text-muted">
+                  <DialogDescription className="text-sm text-text-muted">
                     Share these one-time credentials with the member so they can
                     sign in.
                   </DialogDescription>
@@ -183,21 +183,21 @@ export function MemberDetailModals({
               {/* High-Contrast Credentials Summary Card */}
               <div className="space-y-3 rounded-lg border border-clay-ochre/40 bg-surface-soft p-4">
                 <div>
-                  <span className="block text-[10px] font-bold tracking-wider text-text-muted uppercase">
+                  <span className="block text-xs font-bold tracking-wider text-text-muted uppercase">
                     Full Name
                   </span>
-                  <span className="text-sm font-bold text-ink">
+                  <span className="text-base font-bold text-ink">
                     {resetCredentials.name}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 border-t border-hairline pt-2.5">
                   <div>
-                    <span className="block text-[10px] font-bold tracking-wider text-text-muted uppercase">
+                    <span className="block text-xs font-bold tracking-wider text-text-muted uppercase">
                       Member ID
                     </span>
                     <div className="flex items-center gap-1.5">
-                      <span className="font-mono text-sm font-bold text-clay-teal">
+                      <span className="font-mono text-base font-bold text-clay-teal">
                         {resetCredentials.user_number}
                       </span>
                       <button
@@ -217,11 +217,11 @@ export function MemberDetailModals({
                   </div>
 
                   <div>
-                    <span className="block text-[10px] font-bold tracking-wider text-text-muted uppercase">
+                    <span className="block text-xs font-bold tracking-wider text-text-muted uppercase">
                       Username
                     </span>
                     <div className="flex items-center gap-1.5">
-                      <span className="font-mono text-sm font-bold text-clay-teal">
+                      <span className="font-mono text-base font-bold text-clay-teal">
                         @{resetCredentials.username}
                       </span>
                       <button
@@ -240,15 +240,15 @@ export function MemberDetailModals({
 
                 <div className="border-t border-hairline pt-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="block text-[10px] font-bold tracking-wider text-text-muted uppercase">
+                    <span className="block text-xs font-bold tracking-wider text-text-muted uppercase">
                       New Temporary Password
                     </span>
-                    <span className="text-[10px] font-semibold text-rose-600">
+                    <span className="text-xs font-semibold text-rose-600">
                       *Shown once only
                     </span>
                   </div>
                   <div className="mt-1.5 flex items-center justify-between rounded-sm border border-hairline bg-canvas px-3 py-2">
-                    <span className="font-mono text-xs font-extrabold text-ink select-all sm:text-sm">
+                    <span className="font-mono text-base font-extrabold text-ink select-all">
                       {resetCredentials.temporary_password}
                     </span>
                     <button
@@ -260,7 +260,7 @@ export function MemberDetailModals({
                         )
                       }
                       aria-label="Copy temporary password"
-                      className="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-ink hover:underline"
+                      className="inline-flex cursor-pointer items-center gap-1 text-sm font-bold text-ink hover:underline"
                     >
                       <CopyIcon className="size-3.5" aria-hidden="true" />
                       <span>Copy</span>
@@ -293,7 +293,7 @@ export function MemberDetailModals({
                   </span>
                 </Button>
 
-                <p className="text-center text-[11px] text-text-muted">
+                <p className="text-center text-xs text-text-muted">
                   Member can claim their account and set a permanent password at{" "}
                   <strong>/login</strong>.
                 </p>

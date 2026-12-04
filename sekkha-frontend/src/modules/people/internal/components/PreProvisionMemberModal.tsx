@@ -146,10 +146,10 @@ export function PreProvisionMemberModal({
             <CheckCircleIcon className="size-6" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-[#0a0a0a] sm:text-lg">
+            <h3 className="text-lg font-bold text-[#0a0a0a]">
               Member Pre-Provisioned!
             </h3>
-            <p className="text-xs text-[#6a6a6a]">
+            <p className="text-sm text-[#6a6a6a]">
               Share these temporary credentials with the member for initial
               login.
             </p>
@@ -158,21 +158,21 @@ export function PreProvisionMemberModal({
 
         <div className="space-y-3 rounded-[16px] border border-[#e8b94a]/40 bg-[#faf5e8] p-4">
           <div>
-            <span className="block text-[10px] font-bold tracking-wider text-[#6a6a6a] uppercase">
+            <span className="block text-xs font-bold tracking-wider text-[#6a6a6a] uppercase">
               Full Name
             </span>
-            <span className="text-sm font-bold text-[#0a0a0a]">
+            <span className="text-base font-bold text-[#0a0a0a]">
               {createdCredentials.name}
             </span>
           </div>
 
           <div className="grid grid-cols-2 gap-3 border-t border-[#e6decb]/80 pt-2.5">
             <div>
-              <span className="block text-[10px] font-bold tracking-wider text-[#6a6a6a] uppercase">
+              <span className="block text-xs font-bold tracking-wider text-[#6a6a6a] uppercase">
                 Member ID
               </span>
               <div className="flex items-center gap-1.5">
-                <span className="font-mono text-sm font-bold text-[#1a3a3a]">
+                <span className="font-mono text-base font-bold text-[#1a3a3a]">
                   {createdCredentials.user_number}
                 </span>
                 <button
@@ -186,17 +186,17 @@ export function PreProvisionMemberModal({
                   className="cursor-pointer text-[#6a6a6a] hover:text-[#0a0a0a]"
                   title="Copy Member ID"
                 >
-                  <CopyIcon className="size-3" />
+                  <CopyIcon className="size-3.5" />
                 </button>
               </div>
             </div>
 
             <div>
-              <span className="block text-[10px] font-bold tracking-wider text-[#6a6a6a] uppercase">
+              <span className="block text-xs font-bold tracking-wider text-[#6a6a6a] uppercase">
                 Username
               </span>
               <div className="flex items-center gap-1.5">
-                <span className="font-mono text-sm font-bold text-[#1a3a3a]">
+                <span className="font-mono text-base font-bold text-[#1a3a3a]">
                   @{createdCredentials.username}
                 </span>
                 <button
@@ -210,7 +210,7 @@ export function PreProvisionMemberModal({
                   className="cursor-pointer text-[#6a6a6a] hover:text-[#0a0a0a]"
                   title="Copy Username"
                 >
-                  <CopyIcon className="size-3" />
+                  <CopyIcon className="size-3.5" />
                 </button>
               </div>
             </div>
@@ -218,15 +218,15 @@ export function PreProvisionMemberModal({
 
           <div className="border-t border-[#e6decb]/80 pt-2.5">
             <div className="flex items-center justify-between">
-              <span className="block text-[10px] font-bold tracking-wider text-[#6a6a6a] uppercase">
+              <span className="block text-xs font-bold tracking-wider text-[#6a6a6a] uppercase">
                 Temporary Password
               </span>
-              <span className="text-[10px] font-semibold text-rose-600">
+              <span className="text-xs font-semibold text-rose-600">
                 *Shown once only
               </span>
             </div>
             <div className="mt-1 flex items-center justify-between rounded-[8px] border border-[#e5e5e5] bg-[#fffaf0] px-3 py-2">
-              <span className="font-mono text-xs font-extrabold text-[#0a0a0a] select-all sm:text-sm">
+              <span className="font-mono text-base font-extrabold text-[#0a0a0a] select-all">
                 {createdCredentials.temporary_password}
               </span>
               <button
@@ -237,9 +237,9 @@ export function PreProvisionMemberModal({
                     "Password copied!"
                   )
                 }
-                className="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-[#0a0a0a] hover:underline"
+                className="inline-flex cursor-pointer items-center gap-1 text-sm font-bold text-[#0a0a0a] hover:underline"
               >
-                <CopyIcon className="size-3" />
+                <CopyIcon className="size-3.5" />
                 <span>Copy</span>
               </button>
             </div>
@@ -270,7 +270,7 @@ export function PreProvisionMemberModal({
             </span>
           </Button>
 
-          <p className="text-center text-[11px] text-[#6a6a6a]">
+          <p className="text-center text-xs text-[#6a6a6a]">
             Member can activate their account and set permanent password at{" "}
             <strong>/login</strong>.
           </p>
@@ -325,7 +325,7 @@ export function PreProvisionMemberModal({
             <div className="space-y-1.5">
               <label
                 htmlFor="people-create-name"
-                className="text-xs font-bold text-[#0a0a0a]"
+                className="text-sm font-bold text-[#0a0a0a]"
               >
                 Full Name <span className="text-[#ef4444]">*</span>
               </label>
@@ -338,7 +338,7 @@ export function PreProvisionMemberModal({
                   setCreateForm({ ...createForm, name: e.target.value })
                 }
                 placeholder="e.g. Budi Santoso"
-                className="h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-3.5 text-sm text-[#0a0a0a] transition-colors outline-none focus:border-[#0a0a0a] focus:ring-2 focus:ring-[#0a0a0a]/15"
+                className="h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-3.5 text-base text-[#0a0a0a] transition-colors outline-none focus:border-[#0a0a0a] focus:ring-2 focus:ring-[#0a0a0a]/15"
               />
             </div>
 
@@ -383,7 +383,7 @@ export function PreProvisionMemberModal({
                   })),
                 ]}
               />
-              <p className="text-[11px] text-[#6a6a6a]">
+              <p className="text-xs text-[#6a6a6a]">
                 {schoolsLoading
                   ? "Loading active schools from Master Data..."
                   : verifiedSchools.length > 0
@@ -398,14 +398,14 @@ export function PreProvisionMemberModal({
               type="button"
               disabled={submitting}
               onClick={() => onOpenChange(false)}
-              className="min-h-11 flex-1 cursor-pointer rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-4 text-sm font-semibold text-[#0a0a0a] transition-colors hover:bg-[#f5f0e0] disabled:opacity-50 sm:flex-none"
+              className="min-h-11 flex-1 cursor-pointer rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-4 text-base font-semibold text-[#0a0a0a] transition-colors hover:bg-[#f5f0e0] disabled:opacity-50 sm:flex-none"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[12px] bg-[#0a0a0a] px-5 text-sm font-bold text-white transition-colors hover:bg-[#1f1f1f] disabled:cursor-wait disabled:opacity-50 sm:flex-none"
+              className="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-[12px] bg-[#0a0a0a] px-5 text-base font-bold text-white transition-colors hover:bg-[#1f1f1f] disabled:cursor-wait disabled:opacity-50 sm:flex-none"
             >
               {submitting && (
                 <span

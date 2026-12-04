@@ -484,7 +484,7 @@ export function QrScannerCamera({
             className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-[#fffaf0]/95 text-[#0a0a0a] backdrop-blur-xs"
           >
             <RefreshCwIcon className="size-8 animate-spin text-[#e8b94a]" />
-            <p className="text-caption font-medium text-[#6a6a6a]">
+            <p className="text-sm font-medium text-[#6a6a6a]">
               Connecting to camera...
             </p>
           </div>
@@ -497,10 +497,10 @@ export function QrScannerCamera({
               <ShieldAlertIcon className="size-6" />
             </div>
             <div className="space-y-1">
-              <p className="text-caption-bold text-[#0a0a0a]">
+              <p className="text-base font-bold text-[#0a0a0a]">
                 Camera Blocked (Non-HTTPS)
               </p>
-              <p className="text-caption max-w-xs leading-relaxed text-[#6a6a6a]">
+              <p className="max-w-xs text-sm leading-relaxed text-[#6a6a6a]">
                 Browser only permits camera access on <code>localhost</code> or{" "}
                 <code>https://</code>.
               </p>
@@ -508,7 +508,7 @@ export function QrScannerCamera({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="text-caption-bold flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[12px] bg-[#0a0a0a] px-3.5 py-2 font-bold text-white shadow-sm transition-all hover:bg-[#262626] focus-visible:ring-2 focus-visible:ring-[#0a0a0a] focus-visible:ring-offset-2 focus-visible:ring-offset-[#fffaf0] focus-visible:outline-none"
+              className="flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[12px] bg-[#0a0a0a] px-4 py-2 text-base font-bold text-white shadow-sm transition-all hover:bg-[#262626] focus-visible:ring-2 focus-visible:ring-[#0a0a0a] focus-visible:ring-offset-2 focus-visible:ring-offset-[#fffaf0] focus-visible:outline-none"
             >
               <ImageIcon className="size-4" />
               <span>Upload QR Code Image</span>
@@ -527,10 +527,10 @@ export function QrScannerCamera({
               <VideoOffIcon className="size-5" />
             </div>
             <div className="space-y-1">
-              <p className="text-caption-bold text-rose-700">
+              <p className="text-base font-bold text-rose-700">
                 Camera Unavailable
               </p>
-              <p className="max-w-xs text-[11px] leading-relaxed text-[#6a6a6a]">
+              <p className="max-w-xs text-sm leading-relaxed text-[#6a6a6a]">
                 {cameraError}
               </p>
             </div>
@@ -539,7 +539,7 @@ export function QrScannerCamera({
               <button
                 type="button"
                 onClick={handleRetry}
-                className="text-caption flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[12px] border border-[#e5e5e5] bg-[#faf5e8] px-3 py-1.5 font-semibold text-[#0a0a0a] shadow-xs transition-all hover:bg-[#ebe6d6] focus-visible:ring-2 focus-visible:ring-[#0a0a0a] focus-visible:outline-none"
+                className="flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[12px] border border-[#e5e5e5] bg-[#faf5e8] px-3.5 py-1.5 text-sm font-semibold text-[#0a0a0a] shadow-xs transition-all hover:bg-[#ebe6d6] focus-visible:ring-2 focus-visible:ring-[#0a0a0a] focus-visible:outline-none"
               >
                 <RefreshCwIcon className="size-3.5" />
                 <span>Try Again</span>
@@ -548,9 +548,9 @@ export function QrScannerCamera({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="text-caption flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[12px] bg-[#0a0a0a] px-3 py-1.5 font-bold text-white shadow-xs transition-all hover:bg-[#262626] focus-visible:ring-2 focus-visible:ring-[#0a0a0a] focus-visible:ring-offset-2 focus-visible:ring-offset-[#fffaf0] focus-visible:outline-none"
+                className="flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[12px] bg-[#0a0a0a] px-4 py-1.5 text-base font-bold text-white shadow-xs transition-all hover:bg-[#262626] focus-visible:ring-2 focus-visible:ring-[#0a0a0a] focus-visible:ring-offset-2 focus-visible:ring-offset-[#fffaf0] focus-visible:outline-none"
               >
-                <ImageIcon className="size-3.5" />
+                <ImageIcon className="size-4" />
                 <span>Select QR Image</span>
               </button>
 
@@ -558,7 +558,7 @@ export function QrScannerCamera({
                 <button
                   type="button"
                   onClick={onSwitchToManual}
-                  className="text-caption flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[12px] border border-white/20 bg-white/10 px-3 py-1.5 font-semibold text-white shadow-xs transition-all hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-[#e8b94a] focus-visible:outline-none"
+                  className="flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-[12px] border border-white/20 bg-white/10 px-3.5 py-1.5 text-sm font-semibold text-white shadow-xs transition-all hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-[#e8b94a] focus-visible:outline-none"
                 >
                   <UserPlusIcon className="size-3.5" />
                   <span>Manual Entry</span>
@@ -572,7 +572,7 @@ export function QrScannerCamera({
         {processingFile && (
           <div className="absolute inset-0 z-25 flex flex-col items-center justify-center gap-2 bg-[#102828]/95 text-white backdrop-blur-xs">
             <RefreshCwIcon className="size-7 animate-spin text-amber-400" />
-            <p className="text-caption font-medium">
+            <p className="text-sm font-medium">
               Scanning QR from image...
             </p>
           </div>
@@ -582,7 +582,7 @@ export function QrScannerCamera({
         {!isInitializing && !cameraError && isScanningActive && !isPaused && (
           <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center">
             {/* Top Instruction Pill */}
-            <p className="mb-4 rounded-full bg-black/45 px-3.5 py-1 text-[11px] font-medium tracking-wide text-white/95 shadow-sm backdrop-blur-sm">
+            <p className="mb-4 rounded-full bg-black/45 px-3.5 py-1 text-xs font-medium tracking-wide text-white/95 shadow-sm backdrop-blur-sm">
               Point camera anywhere at member&apos;s QR code
             </p>
 
@@ -610,7 +610,7 @@ export function QrScannerCamera({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/25 bg-[#102828]/85 px-3.5 py-1.5 text-xs font-semibold text-amber-300 shadow-lg backdrop-blur-md transition-colors hover:bg-[#1a3a3a]"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/25 bg-[#102828]/85 px-3.5 py-1.5 text-sm font-semibold text-amber-300 shadow-lg backdrop-blur-md transition-colors hover:bg-[#1a3a3a]"
                 >
                   <ImageIcon className="size-3.5" />
                   <span>Upload QR Image</span>
@@ -624,7 +624,7 @@ export function QrScannerCamera({
         {lastScannedText && (
           <div className="absolute inset-0 z-30 flex animate-in flex-col items-center justify-center gap-2 bg-emerald-950/85 text-emerald-300 backdrop-blur-xs duration-200 fade-in zoom-in">
             <CheckCircle2Icon className="size-14 animate-bounce text-emerald-400" />
-            <p className="text-title-sm font-bold text-white">
+            <p className="text-lg font-bold text-white">
               QR Code Detected!
             </p>
           </div>
@@ -647,7 +647,7 @@ export function QrScannerCamera({
             <div className="flex min-w-0 flex-1 items-center gap-1.5">
               <label
                 htmlFor="camera-select"
-                className="flex shrink-0 items-center gap-1 text-[11px] font-semibold text-slate-400"
+                className="flex shrink-0 items-center gap-1 text-sm font-semibold text-slate-400"
               >
                 <CameraIcon className="size-3.5" />
                 <span>Camera:</span>
@@ -656,7 +656,7 @@ export function QrScannerCamera({
                 id="camera-select"
                 value={selectedCameraId}
                 onChange={(e) => handleCameraChange(e.target.value)}
-                className="flex-1 truncate rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] text-slate-200 outline-none focus:border-amber-400"
+                className="h-10 flex-1 truncate rounded-lg border border-slate-700 bg-slate-900 px-2.5 text-base text-slate-200 outline-none focus:border-amber-400"
               >
                 {cameras.map((cam, idx) => (
                   <option key={cam.id} value={cam.id}>
@@ -666,13 +666,13 @@ export function QrScannerCamera({
               </select>
             </div>
           ) : (
-            <span className="text-[11px] text-slate-400">Scanner Active</span>
+            <span className="text-xs text-slate-400">Scanner Active</span>
           )}
 
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] font-medium text-slate-300 transition-all hover:border-slate-500 hover:text-white"
+            className="flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm font-medium text-slate-300 transition-all hover:border-slate-500 hover:text-white"
             title="Scan from photo or screenshot"
           >
             <ImageIcon className="size-3.5 text-amber-400" />

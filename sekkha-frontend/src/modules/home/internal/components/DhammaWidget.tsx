@@ -159,11 +159,11 @@ export function DhammaWidget() {
             <div className="min-w-0">
               <h3
                 id="dhamma-heading"
-                className="truncate text-sm leading-tight font-bold text-[#0a0a0a]"
+                className="truncate text-base leading-tight font-bold text-[#0a0a0a]"
               >
                 Daily Dhamma Reflection
               </h3>
-              <p className="text-[11px] text-[#6a6a6a]">
+              <p className="truncate text-sm text-[#6a6a6a]">
                 Dhammapada Inspiration
               </p>
             </div>
@@ -180,14 +180,14 @@ export function DhammaWidget() {
         </div>
 
         {/* Chapter Title Badge */}
-        <div className="mb-2 flex items-center gap-1.5 px-0.5 text-xs font-semibold text-[#0a0a0a]">
+        <div className="mb-2 flex items-center gap-1.5 px-0.5 text-sm font-semibold text-[#0a0a0a]">
           <BookOpenIcon className="size-3.5 shrink-0 text-[#e8b94a]" />
           <span className="truncate">{currentQuote.chapterTitle}</span>
         </div>
 
         {/* Quote Card Body with Warm Surface */}
         <blockquote className="relative my-2 rounded-[20px] border border-[#e5e5e5]/80 bg-[#fffaf0]/90 p-4.5 shadow-2xs backdrop-blur-sm transition-all sm:p-5">
-          <p className="text-xs leading-relaxed font-medium text-[#0a0a0a] italic sm:text-sm">
+          <p className="text-base leading-relaxed font-medium text-[#0a0a0a] italic">
             &ldquo;{currentQuote.verse}&rdquo;
           </p>
 
@@ -197,13 +197,13 @@ export function DhammaWidget() {
               <button
                 type="button"
                 onClick={() => setShowFootnote(!showFootnote)}
-                className="flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-[#6a6a6a] transition-colors hover:text-[#0a0a0a]"
+                className="flex cursor-pointer items-center gap-1 text-sm font-semibold text-[#6a6a6a] transition-colors hover:text-[#0a0a0a]"
               >
-                <InfoIcon className="size-3 text-[#e8b94a]" />
+                <InfoIcon className="size-3.5 text-[#e8b94a]" />
                 <span>{showFootnote ? "Hide footnote" : "View footnote"}</span>
               </button>
               {showFootnote && (
-                <p className="mt-1.5 animate-in rounded-[10px] border border-[#e5e5e5] bg-[#faf5e8] p-2.5 text-[11px] leading-relaxed text-[#6a6a6a] duration-200 fade-in">
+                <p className="mt-1.5 animate-in rounded-[10px] border border-[#e5e5e5] bg-[#faf5e8] p-2.5 text-xs leading-relaxed text-[#6a6a6a] duration-200 fade-in">
                   {currentQuote.footnote}
                 </p>
               )}
@@ -214,7 +214,7 @@ export function DhammaWidget() {
 
       {/* Action Footer */}
       <div className="mt-3.5 flex items-center justify-between text-xs">
-        <span className="hidden text-[11px] font-medium text-[#6a6a6a] sm:inline">
+        <span className="hidden text-xs font-medium text-[#6a6a6a] sm:inline">
           <BookOpenText className="mr-1 inline size-3.5 text-[#e8b94a]" />
           Share this wisdom
         </span>
@@ -226,7 +226,7 @@ export function DhammaWidget() {
             variant="outlined"
             size="sm"
             onClick={handleRefresh}
-            className="min-h-[44px] gap-2 rounded-full border border-[#e5e5e5] bg-[#faf5e8] px-4 text-xs font-bold text-[#0a0a0a] shadow-xs hover:bg-[#f5f0e0] active:scale-95"
+            className="min-h-[44px] gap-2 rounded-full border border-[#e5e5e5] bg-[#faf5e8] px-4 font-bold text-[#0a0a0a] shadow-xs hover:bg-[#f5f0e0] active:scale-95"
             title="Shuffle another verse"
           >
             <RotateCwIcon
@@ -241,7 +241,7 @@ export function DhammaWidget() {
             variant={copied ? "filled" : "primary"}
             size="sm"
             onClick={handleShare}
-            className={`min-h-[44px] gap-2 rounded-full px-4 text-xs font-bold shadow-xs active:scale-95 ${copied ? "bg-emerald-600 text-white hover:bg-emerald-700" : "bg-[#0a0a0a] text-white hover:bg-[#1f1f1f]"}`}
+            className={`min-h-[44px] gap-2 rounded-full px-4 font-bold shadow-xs active:scale-95 ${copied ? "bg-emerald-600 text-white hover:bg-emerald-700" : "bg-[#0a0a0a] text-white hover:bg-[#1f1f1f]"}`}
             title="Copy and share reflection"
           >
             {copied ? (

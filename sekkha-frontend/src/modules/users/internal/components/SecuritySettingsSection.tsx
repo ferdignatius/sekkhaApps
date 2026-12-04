@@ -331,17 +331,17 @@ export function SecuritySettingsSection({
             <KeyRoundIcon className="size-4.5 text-[#e8b94a]" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-[#0a0a0a] sm:text-base">
+            <h3 className="text-lg font-bold text-[#0a0a0a]">
               Change Account Password
             </h3>
-            <p className="text-xs text-[#6a6a6a]">
+            <p className="text-sm text-[#6a6a6a]">
               Ensure your account stays secure with a strong password
             </p>
           </div>
         </div>
 
         {passwordSuccess && (
-          <div className="flex items-center gap-2 rounded-[12px] border border-emerald-200 bg-emerald-50 p-3 text-xs font-bold text-emerald-800">
+          <div className="flex items-center gap-2 rounded-[12px] border border-emerald-200 bg-emerald-50 p-3 text-sm font-bold text-emerald-800">
             <CheckCircleIcon className="size-4 shrink-0 text-emerald-600" />
             <span>Password updated successfully! All other sessions have been signed out.</span>
           </div>
@@ -350,7 +350,7 @@ export function SecuritySettingsSection({
         {/* ── STEP 1: PASSWORD INPUT FORM ── */}
         {passwordStep === "inputs" && (
           <form onSubmit={handleRequestPasswordOtp} className="space-y-4">
-            <div className="flex items-center gap-2 rounded-[12px] border border-amber-200/80 bg-amber-50/70 p-3 text-xs font-medium text-amber-900">
+            <div className="flex items-center gap-2 rounded-[12px] border border-amber-200/80 bg-amber-50/70 p-3 text-sm font-medium text-amber-900">
               <ShieldCheckIcon className="size-4 shrink-0 text-amber-600" />
               <span>
                 2-Factor Security Protection (2FA): Password change requests are verified with a 6-digit verification code sent to your registered email.
@@ -360,7 +360,7 @@ export function SecuritySettingsSection({
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               {/* Current Password */}
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-[#0a0a0a]">
+                <label className="text-sm font-bold text-[#0a0a0a]">
                   Current Password
                 </label>
                 <div className="relative">
@@ -375,7 +375,7 @@ export function SecuritySettingsSection({
                       }))
                     }
                     placeholder="Enter current password"
-                    className="h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#faf5e8] pr-10 pl-3.5 text-xs font-semibold text-[#0a0a0a] transition-colors outline-none focus:border-[#0a0a0a] focus:bg-[#fffaf0] sm:text-sm"
+                    className="h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#faf5e8] pr-10 pl-3.5 text-base font-semibold text-[#0a0a0a] transition-colors outline-none focus:border-[#0a0a0a] focus:bg-[#fffaf0]"
                   />
                   <button
                     type="button"
@@ -393,7 +393,7 @@ export function SecuritySettingsSection({
 
               {/* New Password */}
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-[#0a0a0a]">
+                <label className="text-sm font-bold text-[#0a0a0a]">
                   New Password (min 8 characters)
                 </label>
                 <div className="relative">
@@ -409,7 +409,7 @@ export function SecuritySettingsSection({
                       }))
                     }
                     placeholder="At least 8 characters"
-                    className="h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#faf5e8] pr-10 pl-3.5 text-xs font-semibold text-[#0a0a0a] transition-colors outline-none focus:border-[#0a0a0a] focus:bg-[#fffaf0] sm:text-sm"
+                    className="h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#faf5e8] pr-10 pl-3.5 text-base font-semibold text-[#0a0a0a] transition-colors outline-none focus:border-[#0a0a0a] focus:bg-[#fffaf0]"
                   />
                   <button
                     type="button"
@@ -427,7 +427,7 @@ export function SecuritySettingsSection({
 
               {/* Confirm New Password */}
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-[#0a0a0a]">
+                <label className="text-sm font-bold text-[#0a0a0a]">
                   Confirm New Password
                 </label>
                 <input
@@ -441,7 +441,7 @@ export function SecuritySettingsSection({
                     }))
                   }
                   placeholder="Re-enter new password"
-                  className="h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#faf5e8] px-3.5 text-xs font-semibold text-[#0a0a0a] transition-colors outline-none focus:border-[#0a0a0a] focus:bg-[#fffaf0] sm:text-sm"
+                  className="h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#faf5e8] px-3.5 text-base font-semibold text-[#0a0a0a] transition-colors outline-none focus:border-[#0a0a0a] focus:bg-[#fffaf0]"
                 />
               </div>
             </div>
@@ -450,7 +450,7 @@ export function SecuritySettingsSection({
               <button
                 type="submit"
                 disabled={requestingPasswordOtp}
-                className="flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-[12px] bg-[#0a0a0a] px-6 text-xs font-bold text-white shadow-xs transition-all hover:bg-[#1f1f1f] disabled:opacity-50 sm:text-sm"
+                className="flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-[12px] bg-[#0a0a0a] px-6 text-base font-bold text-white shadow-xs transition-all hover:bg-[#1f1f1f] disabled:opacity-50"
               >
                 {requestingPasswordOtp ? (
                   <>
@@ -473,10 +473,10 @@ export function SecuritySettingsSection({
           >
             <div className="flex items-center justify-between border-b border-[#e5e5e5] pb-2.5">
               <div>
-                <h4 className="text-xs font-bold text-[#0a0a0a] sm:text-sm">
+                <h4 className="text-base font-bold text-[#0a0a0a]">
                   Step 2: Enter Verification Code
                 </h4>
-                <p className="text-[11px] text-[#6a6a6a]">
+                <p className="text-sm text-[#6a6a6a]">
                   A 6-digit verification code was sent to{" "}
                   <strong>{passwordMaskedEmail || currentEmail || "your registered email"}</strong>. Valid for 10 minutes.
                 </p>
@@ -487,7 +487,7 @@ export function SecuritySettingsSection({
                   setPasswordStep("inputs")
                   setPasswordOtpError(null)
                 }}
-                className="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-[#6a6a6a] hover:text-[#0a0a0a]"
+                className="inline-flex cursor-pointer items-center gap-1 text-sm font-bold text-[#6a6a6a] hover:text-[#0a0a0a]"
               >
                 <ArrowLeftIcon className="size-3.5" />
                 <span>Edit Password</span>
@@ -495,7 +495,7 @@ export function SecuritySettingsSection({
             </div>
 
             {passwordOtpError && (
-              <div className="flex items-center gap-2 rounded-[10px] border border-rose-200 bg-rose-50 p-2.5 text-xs font-medium text-rose-800">
+              <div className="flex items-center gap-2 rounded-[10px] border border-rose-200 bg-rose-50 p-2.5 text-sm font-medium text-rose-800">
                 <AlertCircleIcon className="size-4 shrink-0 text-rose-600" />
                 <span>{passwordOtpError}</span>
               </div>
@@ -522,7 +522,7 @@ export function SecuritySettingsSection({
             </div>
 
             {/* Resend Cooldown Controls */}
-            <div className="flex items-center justify-center gap-2 text-xs">
+            <div className="flex items-center justify-center gap-2 text-sm">
               <span className="text-[#6a6a6a]">Didn't receive the code?</span>
               {passwordCooldown > 0 ? (
                 <span className="font-semibold text-[#8a7a5a]">
@@ -535,7 +535,7 @@ export function SecuritySettingsSection({
                   onClick={() => handleRequestPasswordOtp()}
                   className="inline-flex cursor-pointer items-center gap-1 font-bold text-[#0a0a0a] underline underline-offset-2 hover:opacity-80 disabled:opacity-50"
                 >
-                  <RefreshCwIcon className="size-3" />
+                  <RefreshCwIcon className="size-3.5" />
                   <span>Resend Code</span>
                 </button>
               )}
@@ -548,7 +548,7 @@ export function SecuritySettingsSection({
                   setPasswordStep("inputs")
                   setPasswordOtpError(null)
                 }}
-                className="flex h-10 cursor-pointer items-center justify-center rounded-[10px] border border-[#e5e5e5] bg-white px-4 text-xs font-bold text-[#0a0a0a] hover:bg-[#faf5e8]"
+                className="flex h-10 cursor-pointer items-center justify-center rounded-[10px] border border-[#e5e5e5] bg-white px-4 text-base font-bold text-[#0a0a0a] hover:bg-[#faf5e8]"
               >
                 Back
               </button>
@@ -556,11 +556,11 @@ export function SecuritySettingsSection({
               <button
                 type="submit"
                 disabled={savingPassword || passwordOtpDigits.join("").length < 6}
-                className="flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] bg-[#0a0a0a] px-5 text-xs font-bold text-white shadow-xs transition-all hover:bg-[#1f1f1f] disabled:opacity-50"
+                className="flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] bg-[#0a0a0a] px-5 text-base font-bold text-white shadow-xs transition-all hover:bg-[#1f1f1f] disabled:opacity-50"
               >
                 {savingPassword ? (
                   <>
-                    <Loader2Icon className="size-3.5 animate-spin" />
+                    <Loader2Icon className="size-4 animate-spin" />
                     <span>Verifying...</span>
                   </>
                 ) : (
@@ -579,10 +579,10 @@ export function SecuritySettingsSection({
             <MailIcon className="size-4.5 text-[#e8b94a]" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-[#0a0a0a] sm:text-base">
+            <h3 className="text-lg font-bold text-[#0a0a0a]">
               Email Address & OTP Verification
             </h3>
-            <p className="text-xs text-[#6a6a6a]">
+            <p className="text-sm text-[#6a6a6a]">
               Change email securely protected by 6-digit cryptographic
               verification
             </p>
@@ -592,10 +592,10 @@ export function SecuritySettingsSection({
         {/* Current Email Status Display */}
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[#e5e5e5] bg-[#faf5e8] p-4">
           <div className="space-y-0.5">
-            <span className="block text-[10px] font-bold tracking-wider text-[#6a6a6a] uppercase">
+            <span className="block text-xs font-bold tracking-wider text-[#6a6a6a] uppercase">
               Current Registered Email
             </span>
-            <p className="text-sm font-bold text-[#0a0a0a]">
+            <p className="text-base font-bold text-[#0a0a0a]">
               {currentEmail || "No email registered yet"}
             </p>
           </div>
@@ -616,9 +616,10 @@ export function SecuritySettingsSection({
             {emailStep === "idle" && (
               <Button
                 variant="outlined"
+                size="sm"
                 type="button"
                 onClick={() => setEmailStep("request")}
-                className="rounded-[10px] text-xs font-semibold"
+                className="rounded-[10px] text-sm font-semibold"
               >
                 Change Email
               </Button>
@@ -634,7 +635,7 @@ export function SecuritySettingsSection({
             className="animate-in space-y-3.5 rounded-[16px] border border-[#e5e5e5] bg-[#faf5e8] p-4 duration-200 fade-in"
           >
             <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold text-[#0a0a0a] sm:text-sm">
+              <h4 className="text-base font-bold text-[#0a0a0a]">
                 Step 1: Enter New Email Address
               </h4>
               <button
@@ -643,21 +644,21 @@ export function SecuritySettingsSection({
                   setEmailStep("idle")
                   setOtpError(null)
                 }}
-                className="cursor-pointer text-xs font-bold text-[#6a6a6a] hover:text-[#0a0a0a]"
+                className="cursor-pointer text-sm font-bold text-[#6a6a6a] hover:text-[#0a0a0a]"
               >
                 Cancel
               </button>
             </div>
 
             {otpError && (
-              <div className="flex items-center gap-2 rounded-[10px] border border-rose-200 bg-rose-50 p-2.5 text-xs font-medium text-rose-800">
+              <div className="flex items-center gap-2 rounded-[10px] border border-rose-200 bg-rose-50 p-2.5 text-sm font-medium text-rose-800">
                 <AlertCircleIcon className="size-4 shrink-0 text-rose-600" />
                 <span>{otpError}</span>
               </div>
             )}
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-[#0a0a0a]">
+              <label className="text-sm font-semibold text-[#0a0a0a]">
                 New Email Address
               </label>
               <input
@@ -669,9 +670,9 @@ export function SecuritySettingsSection({
                   if (otpError) setOtpError(null)
                 }}
                 placeholder="e.g. yourname@gmail.com"
-                className="h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-3.5 text-xs font-semibold text-[#0a0a0a] transition-colors outline-none focus:border-[#0a0a0a] sm:text-sm"
+                className="h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-3.5 text-base font-semibold text-[#0a0a0a] transition-colors outline-none focus:border-[#0a0a0a]"
               />
-              <p className="text-[11px] text-[#6a6a6a]">
+              <p className="text-xs text-[#6a6a6a]">
                 Only @gmail.com email addresses are currently supported.
               </p>
             </div>
@@ -681,7 +682,7 @@ export function SecuritySettingsSection({
                 variant="filled"
                 type="submit"
                 disabled={sendingOtp}
-                className="rounded-[12px] text-xs font-bold sm:text-sm"
+                className="rounded-[12px] text-base font-bold"
               >
                 {sendingOtp ? (
                   <>
@@ -704,10 +705,10 @@ export function SecuritySettingsSection({
           >
             <div className="flex items-center justify-between border-b border-[#e5e5e5] pb-2.5">
               <div>
-                <h4 className="text-xs font-bold text-[#0a0a0a] sm:text-sm">
+                <h4 className="text-base font-bold text-[#0a0a0a]">
                   Step 2: Enter 6-Digit Verification Code
                 </h4>
-                <p className="text-[11px] text-[#6a6a6a]">
+                <p className="text-sm text-[#6a6a6a]">
                   Sent to <strong>{newEmail}</strong>. Code valid for 10
                   minutes.
                 </p>
@@ -719,21 +720,21 @@ export function SecuritySettingsSection({
                   setEmailStep("request")
                   setOtpError(null)
                 }}
-                className="cursor-pointer text-xs font-bold text-[#6a6a6a] hover:text-[#0a0a0a]"
+                className="cursor-pointer text-sm font-bold text-[#6a6a6a] hover:text-[#0a0a0a]"
               >
                 Change Email
               </button>
             </div>
 
             {otpError && (
-              <div className="flex items-center gap-2 rounded-[10px] border border-rose-200 bg-rose-50 p-2.5 text-xs font-medium text-rose-800">
+              <div className="flex items-center gap-2 rounded-[10px] border border-rose-200 bg-rose-50 p-2.5 text-sm font-medium text-rose-800">
                 <AlertCircleIcon className="size-4 shrink-0 text-rose-600" />
                 <span>{otpError}</span>
               </div>
             )}
 
             {emailSuccess && (
-              <div className="flex items-center gap-2 rounded-[10px] border border-emerald-200 bg-emerald-50 p-2.5 text-xs font-bold text-emerald-800">
+              <div className="flex items-center gap-2 rounded-[10px] border border-emerald-200 bg-emerald-50 p-2.5 text-sm font-bold text-emerald-800">
                 <CheckCircleIcon className="size-4 shrink-0 text-emerald-600" />
                 <span>Email successfully updated!</span>
               </div>
@@ -775,7 +776,7 @@ export function SecuritySettingsSection({
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
               <div>
                 {cooldown > 0 ? (
-                  <span className="text-xs text-[#6a6a6a]">
+                  <span className="text-sm text-[#6a6a6a]">
                     Resend code in <strong>{cooldown}s</strong>
                   </span>
                 ) : (
@@ -783,9 +784,9 @@ export function SecuritySettingsSection({
                     type="button"
                     onClick={handleRequestOtp}
                     disabled={sendingOtp}
-                    className="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-[#0a0a0a] hover:underline"
+                    className="inline-flex cursor-pointer items-center gap-1 text-sm font-bold text-[#0a0a0a] hover:underline"
                   >
-                    <RefreshCwIcon className="size-3" />
+                    <RefreshCwIcon className="size-3.5" />
                     <span>Resend Code</span>
                   </button>
                 )}
@@ -798,18 +799,18 @@ export function SecuritySettingsSection({
                     setEmailPassword("")
                     setEmailStep("idle")
                   }}
-                  className="h-10 cursor-pointer rounded-[10px] border border-[#e5e5e5] bg-[#fffaf0] px-4 text-xs font-semibold text-[#0a0a0a] hover:bg-[#faf5e8]"
+                  className="h-10 cursor-pointer rounded-[10px] border border-[#e5e5e5] bg-[#fffaf0] px-4 text-base font-semibold text-[#0a0a0a] hover:bg-[#faf5e8]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={verifyingOtp || !emailPassword || otpDigits.join("").length !== 6}
-                  className="flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] bg-[#0a0a0a] px-5 text-xs font-bold text-white shadow-xs transition-all hover:bg-[#1f1f1f] disabled:opacity-50"
+                  className="flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] bg-[#0a0a0a] px-5 text-base font-bold text-white shadow-xs transition-all hover:bg-[#1f1f1f] disabled:opacity-50"
                 >
                   {verifyingOtp ? (
                     <>
-                      <Loader2Icon className="size-3.5 animate-spin" />
+                      <Loader2Icon className="size-4 animate-spin" />
                       <span>Verifying...</span>
                     </>
                   ) : (
@@ -831,10 +832,10 @@ export function SecuritySettingsSection({
                 <Trash2Icon className="size-4.5 text-white" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-rose-950 sm:text-base">
+                <h3 className="text-lg font-bold text-rose-950">
                   Danger Zone — Delete Account
                 </h3>
-                <p className="text-xs text-rose-800/80">
+                <p className="text-sm text-rose-800/80">
                   Permanently remove your Sekkha account and personal data
                 </p>
               </div>
@@ -842,10 +843,10 @@ export function SecuritySettingsSection({
 
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
               <div>
-                <p className="text-xs font-bold text-rose-950">
+                <p className="text-base font-bold text-rose-950">
                   Delete My Account
                 </p>
-                <p className="text-[11px] text-rose-800/80">
+                <p className="text-sm text-rose-800/80">
                   Once deleted, your profile, points, and streak history cannot be recovered.
                 </p>
               </div>
@@ -854,9 +855,9 @@ export function SecuritySettingsSection({
                 type="button"
                 variant="destructive"
                 onClick={() => setShowDeleteModal(true)}
-                className="h-11 shrink-0 gap-1.5 rounded-[12px] px-4 text-xs font-bold"
+                className="h-11 shrink-0 gap-1.5 rounded-[12px] px-4 text-base font-bold"
               >
-                <Trash2Icon className="size-3.5" />
+                <Trash2Icon className="size-4" />
                 <span>Delete Account</span>
               </Button>
             </div>

@@ -52,7 +52,7 @@ export function MemberGovernanceCard({
       className="space-y-3 rounded-xl border-hairline bg-canvas p-4 shadow-xs sm:p-5"
     >
       <div className="flex items-center justify-between">
-        <h2 className="text-[11px] font-bold tracking-wider text-text-muted uppercase">
+        <h2 className="text-xs font-bold tracking-wider text-text-muted uppercase">
           Administrative Actions
         </h2>
       </div>
@@ -66,8 +66,8 @@ export function MemberGovernanceCard({
           title={resetTooltip}
           className={
             isResetDisabled
-              ? "w-full justify-start gap-2.5 rounded-md border border-hairline px-3.5 text-xs font-bold opacity-65"
-              : "w-full justify-start gap-2.5 rounded-md border border-clay-ochre/40 bg-clay-ochre/15 px-3.5 text-xs font-bold text-ink hover:bg-clay-ochre/25"
+              ? "w-full justify-start gap-2.5 rounded-md border border-hairline px-3.5 text-base font-bold opacity-65"
+              : "w-full justify-start gap-2.5 rounded-md border border-clay-ochre/40 bg-clay-ochre/15 px-3.5 text-base font-bold text-ink hover:bg-clay-ochre/25"
           }
         >
           <KeyIcon className="size-4 shrink-0" aria-hidden="true" />
@@ -81,6 +81,7 @@ export function MemberGovernanceCard({
             <Button
               type="button"
               variant="outlined"
+              size="sm"
               disabled={isSelf}
               onClick={onOpenRoleModal}
               title={
@@ -88,7 +89,7 @@ export function MemberGovernanceCard({
                   ? "You cannot change your own role or account data."
                   : "Change Account Role (Admin only)"
               }
-              className="w-full gap-1.5 rounded-md px-3 text-xs font-bold"
+              className="w-full gap-1.5 rounded-md px-3 text-sm font-bold"
             >
               <ShieldCheckIcon className="size-4 shrink-0" aria-hidden="true" />
               <span>Change Role</span>
@@ -97,6 +98,7 @@ export function MemberGovernanceCard({
             <Button
               type="button"
               variant={isSelf ? "outlined" : "danger"}
+              size="sm"
               disabled={isSelf}
               onClick={onOpenDeleteModal}
               title={
@@ -106,8 +108,8 @@ export function MemberGovernanceCard({
               }
               className={
                 isSelf
-                  ? "w-full gap-1.5 rounded-md px-3 text-xs font-bold"
-                  : "w-full gap-1.5 rounded-md border border-rose-200 bg-rose-50 px-3 text-xs font-bold text-rose-700 hover:bg-rose-100 hover:text-rose-800"
+                  ? "w-full gap-1.5 rounded-md px-3 text-sm font-bold"
+                  : "w-full gap-1.5 rounded-md border border-rose-200 bg-rose-50 px-3 text-sm font-bold text-rose-700 hover:bg-rose-100 hover:text-rose-800"
               }
             >
               <Trash2Icon className="size-4 shrink-0" aria-hidden="true" />
@@ -118,7 +120,7 @@ export function MemberGovernanceCard({
       </div>
 
       {!isSelf && !isPrivilegedTargetForOrganizer && member.is_claimed && (
-        <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-text-muted">
+        <p className="flex items-start gap-1.5 text-xs leading-relaxed text-text-muted">
           <InfoIcon className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
           <span>
             Account has been claimed by the member. Temporary password reset is

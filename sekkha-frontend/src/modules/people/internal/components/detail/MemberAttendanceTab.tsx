@@ -33,18 +33,18 @@ export function MemberAttendanceTab({
     >
       <div className="flex items-center justify-between gap-3 border-b border-hairline bg-surface-soft px-4 py-3 sm:px-5">
         <div className="min-w-0">
-          <h3 className="flex items-center gap-2 text-sm font-bold text-ink">
+          <h3 className="flex items-center gap-2 text-lg font-bold text-ink">
             <CalendarCheckIcon
               className="size-4 shrink-0 text-clay-teal"
               aria-hidden="true"
             />
             <span className="truncate">Recent Attendance</span>
           </h3>
-          <p className="mt-0.5 pl-6 text-[11px] font-medium text-text-muted">
+          <p className="mt-0.5 pl-6 text-sm font-medium text-text-muted">
             Last 5 Events
           </p>
         </div>
-        <span className="shrink-0 rounded-full border border-hairline bg-canvas px-2.5 py-0.5 text-[11px] font-semibold text-text-muted">
+        <span className="shrink-0 rounded-full border border-hairline bg-canvas px-2.5 py-0.5 text-xs font-semibold text-text-muted">
           {lifetimeCount > recentAttendances.length
             ? `Showing latest ${recentAttendances.length} of ${lifetimeCount}`
             : `${recentAttendances.length} ${recentAttendances.length === 1 ? "Event" : "Events"}`}
@@ -80,24 +80,24 @@ export function MemberAttendanceTab({
                 <div className="flex min-w-0 flex-1 items-start gap-3">
                   {/* Calendar Tile */}
                   <div
-                    className="flex size-11 shrink-0 flex-col items-center justify-center rounded-xl border border-hairline bg-surface-soft text-center"
+                    className="flex size-12 shrink-0 flex-col items-center justify-center rounded-xl border border-hairline bg-surface-soft text-center"
                     aria-hidden="true"
                   >
-                    <span className="text-[9px] font-bold tracking-wider text-text-muted uppercase">
+                    <span className="text-xs leading-none font-bold tracking-wider text-text-muted uppercase">
                       {monthShort}
                     </span>
-                    <span className="text-sm leading-tight font-extrabold text-ink">
+                    <span className="mt-0.5 text-base leading-tight font-extrabold text-ink">
                       {dayNum}
                     </span>
                   </div>
 
                   <div className="min-w-0 flex-1 space-y-1">
-                    <p className="truncate text-sm font-bold text-ink">
+                    <p className="truncate text-base font-bold text-ink">
                       {att.event_title}
                     </p>
-                    <p className="flex items-center gap-1 text-[11px] text-text-muted">
+                    <p className="flex items-center gap-1 text-sm text-text-muted">
                       <ClockIcon
-                        className="size-3 shrink-0"
+                        className="size-3.5 shrink-0"
                         aria-hidden="true"
                       />
                       <span className="truncate">
@@ -139,10 +139,10 @@ export function MemberAttendanceTab({
           <div className="mx-auto flex size-11 items-center justify-center rounded-xl border border-hairline bg-surface-soft text-text-muted">
             <ClockIcon className="size-5" aria-hidden="true" />
           </div>
-          <h4 className="text-sm font-bold text-ink">
+          <h4 className="text-base font-bold text-ink">
             No recorded attendance yet
           </h4>
-          <p className="mx-auto max-w-xs text-xs leading-relaxed text-text-muted">
+          <p className="mx-auto max-w-xs text-sm leading-relaxed text-text-muted">
             Check-ins and karma rewards will appear in this timeline once this
             member participates in an event.
           </p>

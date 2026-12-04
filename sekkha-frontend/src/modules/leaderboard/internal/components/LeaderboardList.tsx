@@ -73,7 +73,7 @@ function LeaderboardRow({
       }`}
     >
       <span
-        className={`w-12 shrink-0 text-center text-xs font-extrabold ${
+        className={`min-w-12 shrink-0 text-center text-base font-extrabold tabular-nums ${
           isMe ? "text-ink" : "text-text-muted"
         }`}
       >
@@ -81,7 +81,7 @@ function LeaderboardRow({
       </span>
 
       <div
-        className={`flex size-9 shrink-0 items-center justify-center rounded-sm text-xs font-bold uppercase sm:size-10 ${
+        className={`flex size-9 shrink-0 items-center justify-center rounded-sm text-xs font-bold uppercase sm:size-10 sm:text-sm ${
           isMe
             ? "bg-ink text-clay-ochre"
             : "border border-hairline bg-surface-soft text-ink"
@@ -93,20 +93,20 @@ function LeaderboardRow({
 
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-1.5">
-          <p className="truncate text-xs font-bold text-ink sm:text-sm">
+          <p className="truncate text-base font-bold text-ink">
             {displayName}
           </p>
           {isMe && (
             <span
               data-testid="self-you-badge"
-              className="shrink-0 rounded-full bg-clay-ochre px-2 py-0.5 text-[9px] font-extrabold text-ink uppercase"
+              className="shrink-0 rounded-full bg-clay-ochre px-2 py-0.5 text-xs font-extrabold text-ink uppercase"
             >
               You
             </span>
           )}
         </div>
 
-        <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11px] leading-tight">
+        <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-sm leading-tight">
           <span className="font-medium text-text-muted">{roleCaption}</span>
           {hint && (
             <span className="truncate font-semibold text-clay-teal">
@@ -117,11 +117,11 @@ function LeaderboardRow({
       </div>
 
       <div className="shrink-0 text-right">
-        <span className="text-xs font-extrabold text-ink sm:text-sm">
+        <span className="text-base font-extrabold text-ink tabular-nums">
           {hasNoPoints ? "No points" : entry.value.toLocaleString("en-US")}
         </span>
         {!hasNoPoints && (
-          <span className="block text-[10px] font-medium text-text-muted capitalize">
+          <span className="block text-xs font-medium text-text-muted capitalize">
             {metricUnit}
           </span>
         )}
@@ -172,7 +172,7 @@ function GroupedLeaderboardRow({
         className="flex min-h-[60px] w-full cursor-pointer items-center gap-3 px-3.5 py-3 text-left transition-colors hover:bg-surface-soft/70 sm:px-4"
       >
         <span
-          className={`w-12 shrink-0 text-center text-xs font-extrabold ${
+          className={`min-w-12 shrink-0 text-center text-base font-extrabold tabular-nums ${
             hasMe ? "text-ink" : "text-text-muted"
           }`}
         >
@@ -187,7 +187,7 @@ function GroupedLeaderboardRow({
               <Avatar key={entry.user_id} className="size-8 sm:size-9">
                 {photo && <AvatarImage src={photo} alt="" />}
                 <AvatarFallback
-                  className={`text-[10px] font-bold uppercase ${
+                  className={`text-xs font-bold uppercase ${
                     isMe
                       ? "bg-ink text-clay-ochre"
                       : "border border-hairline bg-surface-soft text-ink"
@@ -199,7 +199,7 @@ function GroupedLeaderboardRow({
             )
           })}
           {overflowCount > 0 && (
-            <AvatarGroupCount className="size-8 border border-hairline bg-surface-card text-[10px] font-bold text-ink sm:size-9">
+            <AvatarGroupCount className="size-8 border border-hairline bg-surface-card text-xs font-bold text-ink sm:size-9">
               +{overflowCount}
             </AvatarGroupCount>
           )}
@@ -207,7 +207,7 @@ function GroupedLeaderboardRow({
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
-            <p className="truncate text-xs font-bold text-ink sm:text-sm">
+            <p className="truncate text-base font-bold text-ink">
               {formatDisplayHandle(first.username, first.name)} &amp;{" "}
               {ordered.length - 1}{" "}
               {ordered.length - 1 === 1 ? "other" : "others"}
@@ -215,17 +215,17 @@ function GroupedLeaderboardRow({
             {hasMe && (
               <span
                 data-testid="self-you-badge"
-                className="shrink-0 rounded-full bg-clay-ochre px-2 py-0.5 text-[9px] font-extrabold text-ink uppercase"
+                className="shrink-0 rounded-full bg-clay-ochre px-2 py-0.5 text-xs font-extrabold text-ink uppercase"
               >
                 You
               </span>
             )}
           </div>
-          <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11px] leading-tight">
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-sm leading-tight">
             <span className="inline-flex items-center gap-1 font-medium text-text-muted">
               <span>{ordered.length} tied</span>
               <ChevronDownIcon
-                className={`size-3 transition-transform ${
+                className={`size-3.5 transition-transform ${
                   expanded ? "rotate-180" : ""
                 }`}
                 aria-hidden="true"
@@ -240,11 +240,11 @@ function GroupedLeaderboardRow({
         </div>
 
         <div className="shrink-0 text-right">
-          <span className="text-xs font-extrabold text-ink sm:text-sm">
+          <span className="text-base font-extrabold text-ink tabular-nums">
             {hasNoPoints ? "No points" : first.value.toLocaleString("en-US")}
           </span>
           {!hasNoPoints && (
-            <span className="block text-[10px] font-medium text-text-muted capitalize">
+            <span className="block text-xs font-medium text-text-muted capitalize">
               {metricUnit}
             </span>
           )}
@@ -261,19 +261,19 @@ function GroupedLeaderboardRow({
             return (
               <li
                 key={entry.user_id}
-                className="flex items-center justify-between gap-2 px-4 py-2 text-xs"
+                className="flex items-center justify-between gap-2 px-4 py-2.5 text-base"
               >
                 <div className="flex min-w-0 items-center gap-2">
                   <span className="font-semibold text-ink">
                     {formatDisplayHandle(entry.username, entry.name)}
                   </span>
                   {isMe && (
-                    <span className="rounded-full bg-clay-ochre px-1.5 py-px text-[9px] font-extrabold text-ink uppercase">
+                    <span className="rounded-full bg-clay-ochre px-2 py-0.5 text-xs font-extrabold text-ink uppercase">
                       You
                     </span>
                   )}
                 </div>
-                <span className="shrink-0 text-[11px] text-text-muted">
+                <span className="shrink-0 text-sm text-text-muted">
                   {formatLeaderboardRoleLabel(entry.role)}
                 </span>
               </li>
@@ -322,7 +322,7 @@ export function LeaderboardList({
       {rest.length > 0 && (
         <>
           <div className="flex items-center justify-between px-1">
-            <p className="text-[11px] font-bold tracking-wider text-text-muted uppercase">
+            <p className="text-xs font-bold tracking-wider text-text-muted uppercase">
               Rankings
             </p>
           </div>

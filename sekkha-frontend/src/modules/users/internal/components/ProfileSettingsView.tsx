@@ -81,10 +81,10 @@ export function ProfileSettingsView({
               aria-hidden="true"
             />
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-ink">
+              <p className="text-base font-semibold text-ink">
                 Password &amp; Email Security
               </p>
-              <p className="truncate text-xs text-text-muted">
+              <p className="truncate text-sm text-text-muted">
                 {currentEmail
                   ? emailVerified
                     ? currentEmail
@@ -107,8 +107,8 @@ export function ProfileSettingsView({
           <div className="flex min-w-0 items-center gap-3">
             <FingerprintIcon className="size-4.5 shrink-0 text-text-muted" aria-hidden="true" />
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-ink">Biometric Sign-In (Passkeys)</p>
-              <p className="truncate text-xs text-text-muted">Manage device passkeys</p>
+              <p className="text-base font-semibold text-ink">Biometric Sign-In (Passkeys)</p>
+              <p className="truncate text-sm text-text-muted">Manage device passkeys</p>
             </div>
           </div>
           <ChevronRightIcon className="size-4 shrink-0 text-text-muted" aria-hidden="true" />
@@ -124,8 +124,8 @@ export function ProfileSettingsView({
               aria-hidden="true"
             />
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-ink">Install App</p>
-              <p className="text-xs text-text-muted">
+              <p className="text-base font-semibold text-ink">Install App</p>
+              <p className="text-sm text-text-muted">
                 {isInstalled
                   ? "Installed on this device"
                   : "Add Sekkha to your home screen"}
@@ -141,7 +141,7 @@ export function ProfileSettingsView({
 
       {/* ── GROUP 2: HELP AND SUPPORT & LEGAL ── */}
       <div className="space-y-2.5">
-        <h2 className="px-1 text-sm font-bold text-ink">Help and Support</h2>
+        <h2 className="px-1 text-lg font-bold text-ink">Help and Support</h2>
 
         <div className="divide-y divide-hairline overflow-hidden rounded-[20px] border border-hairline bg-canvas shadow-2xs">
           <button
@@ -154,7 +154,7 @@ export function ProfileSettingsView({
                 className="size-4.5 shrink-0 text-text-muted"
                 aria-hidden="true"
               />
-              <span className="text-sm font-semibold text-ink">
+              <span className="text-base font-semibold text-ink">
                 Help &amp; Support
               </span>
             </div>
@@ -174,7 +174,7 @@ export function ProfileSettingsView({
                 className="size-4.5 shrink-0 text-text-muted"
                 aria-hidden="true"
               />
-              <span className="text-sm font-semibold text-ink">
+              <span className="text-base font-semibold text-ink">
                 About Sekkha
               </span>
             </div>
@@ -193,7 +193,7 @@ export function ProfileSettingsView({
                 className="size-4.5 shrink-0 text-text-muted"
                 aria-hidden="true"
               />
-              <span className="text-sm font-semibold text-ink">
+              <span className="text-base font-semibold text-ink">
                 Privacy Policy
               </span>
             </div>
@@ -211,7 +211,7 @@ export function ProfileSettingsView({
           type="button"
           variant="outlined"
           onClick={onRequestSignOut}
-          className="h-12 w-full justify-center gap-2 rounded-[16px] border-hairline bg-canvas text-sm font-bold text-ink shadow-2xs hover:bg-surface-soft"
+          className="h-12 w-full justify-center gap-2 rounded-[16px] border-hairline bg-canvas text-base font-bold text-ink shadow-2xs hover:bg-surface-soft"
         >
           <LogOutIcon className="size-4" aria-hidden="true" />
           <span>Sign Out</span>
@@ -220,7 +220,7 @@ export function ProfileSettingsView({
         <button
           type="button"
           onClick={() => setDeleteDialogOpen(true)}
-          className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-[16px] border border-rose-200 bg-rose-50/90 text-sm font-bold text-rose-600 transition-colors hover:bg-rose-100 active:scale-[0.99]"
+          className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-[16px] border border-rose-200 bg-rose-50/90 text-base font-bold text-rose-600 transition-colors hover:bg-rose-100 active:scale-[0.99]"
         >
           <Trash2Icon className="size-4" aria-hidden="true" />
           <span>Delete Account</span>
@@ -237,23 +237,23 @@ export function ProfileSettingsView({
       <Dialog open={helpOpen} onOpenChange={setHelpOpen}>
         <DialogContent className="rounded-[24px] border border-hairline bg-canvas p-5 text-left sm:max-w-md sm:p-6">
           <DialogHeader className="text-left">
-            <DialogTitle className="text-base font-bold text-ink">
+            <DialogTitle className="text-lg font-bold text-ink">
               Help &amp; Support
             </DialogTitle>
-            <DialogDescription className="text-xs leading-relaxed text-text-muted">
+            <DialogDescription className="text-sm leading-relaxed text-text-muted">
               Quick answers for event check-in, karma points, and account help.
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-3 text-xs leading-relaxed text-ink">
+          <div className="space-y-3 text-sm leading-relaxed text-ink">
             <div className="rounded-[14px] border border-hairline bg-surface-soft p-3.5">
-              <p className="font-bold">Event Check-In &amp; QR Pass</p>
+              <p className="text-base font-bold">Event Check-In &amp; QR Pass</p>
               <p className="mt-1 text-text-muted">
                 Show your Member Pass QR to an organizer during an active event
                 to record attendance and earn karma points.
               </p>
             </div>
             <div className="rounded-[14px] border border-hairline bg-surface-soft p-3.5">
-              <p className="font-bold">Weekly Streak &amp; Bye-Weeks</p>
+              <p className="text-base font-bold">Weekly Streak &amp; Bye-Weeks</p>
               <p className="mt-1 text-text-muted">
                 Attend at least one qualifying community event per week to grow
                 your streak. Weeks without community events are automatically
@@ -262,11 +262,11 @@ export function ProfileSettingsView({
             </div>
             <div className="flex items-start gap-2.5 rounded-[14px] border border-hairline bg-surface-soft p-3.5">
               <MailIcon
-                className="mt-0.5 size-4 shrink-0 text-text-muted"
+                className="mt-1 size-4 shrink-0 text-text-muted"
                 aria-hidden="true"
               />
               <div>
-                <p className="font-bold">Youth Secretariat Contact</p>
+                <p className="text-base font-bold">Youth Secretariat Contact</p>
                 <p className="mt-0.5 text-text-muted">
                   sekretariat@sekkha.local · privacy@sekkha.local
                 </p>
@@ -279,21 +279,21 @@ export function ProfileSettingsView({
       <Dialog open={aboutOpen} onOpenChange={setAboutOpen}>
         <DialogContent className="rounded-[24px] border border-hairline bg-canvas p-5 text-left sm:max-w-sm sm:p-6">
           <DialogHeader className="text-left">
-            <DialogTitle className="text-base font-bold text-ink">
+            <DialogTitle className="text-lg font-bold text-ink">
               About Sekkha
             </DialogTitle>
-            <DialogDescription className="text-xs leading-relaxed text-text-muted">
+            <DialogDescription className="text-sm leading-relaxed text-text-muted">
               Buddhist temple youth community platform for attendance, service
               duties, and mindful participation.
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-2 rounded-[14px] border border-hairline bg-surface-soft p-3.5 text-xs">
+          <div className="space-y-2 rounded-[14px] border border-hairline bg-surface-soft p-3.5 text-base">
             <div className="flex items-center justify-between">
-              <span className="text-text-muted">Application</span>
+              <span className="text-sm text-text-muted">Application</span>
               <span className="font-bold text-ink">Sekkha</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-text-muted">Version</span>
+              <span className="text-sm text-text-muted">Version</span>
               <span className="font-mono font-bold text-ink">v{version}</span>
             </div>
           </div>

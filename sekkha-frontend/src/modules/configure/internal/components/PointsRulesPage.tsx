@@ -157,10 +157,10 @@ export function PointsRulesPage() {
               <Bolt className="size-6 text-[#e8b94a]" />
             </div>
             <div className="min-w-0">
-              <h1 className="text-base font-bold text-[#0a0a0a] sm:text-xl">
+              <h1 className="text-2xl font-bold text-[#0a0a0a] sm:text-3xl">
                 Karma Points Rules & Economy Policy
               </h1>
-              <p className="text-xs text-[#6a6a6a]">
+              <p className="text-sm text-[#6a6a6a]">
                 Fixed system gamification engine rules with anti-inflation
                 parameter tuning.
               </p>
@@ -176,13 +176,13 @@ export function PointsRulesPage() {
         </div>
 
         {/* Anti-Inflation Economy Banner (PRD Section 1 & Section 6) */}
-        <div className="flex items-start gap-3 rounded-[16px] border border-[#e5e5e5] bg-[#faf5e8] p-4 text-xs text-[#0a0a0a] shadow-xs">
+        <div className="flex items-start gap-3 rounded-[16px] border border-[#e5e5e5] bg-[#faf5e8] p-4 text-sm text-[#0a0a0a] shadow-xs">
           <InfoIcon className="mt-0.5 size-5 shrink-0 text-[#e8b94a]" />
           <div className="space-y-1">
-            <p className="text-xs font-bold text-[#0a0a0a]">
+            <p className="text-base font-bold text-[#0a0a0a]">
               Karma Points Scarcity & Anti-Inflation Guardrail
             </p>
-            <p className="text-xs leading-relaxed text-[#6a6a6a]">
+            <p className="text-sm leading-relaxed text-[#6a6a6a]">
               Points represent genuine effort and dedication. To prevent points
               from becoming cheapened vanity metrics, every rule is strictly
               capped between <strong>0 and 100 points</strong>, paired with a
@@ -195,7 +195,7 @@ export function PointsRulesPage() {
         {!isAdmin && (
           <div
             role="status"
-            className="flex items-start gap-3 rounded-[16px] border border-[#e8b94a]/50 bg-[#e8b94a]/10 p-4 text-xs text-[#3a3a3a]"
+            className="flex items-start gap-3 rounded-[16px] border border-[#e8b94a]/50 bg-[#e8b94a]/10 p-4 text-sm text-[#3a3a3a]"
           >
             <ShieldCheckIcon className="mt-0.5 size-5 shrink-0 text-[#855f05]" />
             <p className="leading-relaxed">
@@ -208,7 +208,7 @@ export function PointsRulesPage() {
 
         {/* Error Alert */}
         {error && (
-          <div className="flex items-center gap-2 rounded-[12px] border border-rose-200 bg-rose-50 p-4 text-xs font-bold text-rose-800">
+          <div className="flex items-center gap-2 rounded-[12px] border border-rose-200 bg-rose-50 p-4 text-sm font-bold text-rose-800">
             <AlertCircleIcon className="size-5 shrink-0 text-rose-600" />
             <span>{error}</span>
           </div>
@@ -245,15 +245,15 @@ export function PointsRulesPage() {
                         {section.icon}
                       </div>
                       <div>
-                        <h2 className="text-sm font-bold text-[#0a0a0a] sm:text-base">
+                        <h2 className="text-lg font-bold text-[#0a0a0a]">
                           {section.title}
                         </h2>
-                        <p className="text-xs text-[#6a6a6a]">
+                        <p className="text-sm text-[#6a6a6a]">
                           {section.subtitle}
                         </p>
                       </div>
                     </div>
-                    <span className="self-start rounded-full border border-[#e5e5e5] bg-[#faf5e8] px-2.5 py-0.5 text-[11px] font-bold text-[#0a0a0a] sm:self-auto">
+                    <span className="self-start rounded-full border border-[#e5e5e5] bg-[#faf5e8] px-2.5 py-0.5 text-xs font-bold text-[#0a0a0a] sm:self-auto">
                       {section.badge}
                     </span>
                   </div>
@@ -267,12 +267,12 @@ export function PointsRulesPage() {
                       >
                         <div className="space-y-2.5">
                           <div className="flex items-center justify-between gap-2">
-                            <code className="rounded-[6px] border border-[#e5e5e5] bg-[#fffaf0] px-2 py-0.5 font-mono text-[10px] font-bold text-[#6a6a6a]">
+                            <code className="rounded-[6px] border border-[#e5e5e5] bg-[#fffaf0] px-2 py-0.5 font-mono text-xs font-bold text-[#6a6a6a]">
                               {rule.code}
                             </code>
-                            <div className="inline-flex items-baseline gap-1 rounded-[8px] bg-[#0a0a0a] px-2.5 py-0.5 font-mono text-xs font-bold text-white shadow-xs">
+                            <div className="inline-flex items-baseline gap-1 rounded-[8px] bg-[#0a0a0a] px-2.5 py-0.5 font-mono text-sm font-bold text-white shadow-xs">
                               <span>+{rule.points}</span>
-                              <span className="text-[10px] font-normal opacity-80">
+                              <span className="text-xs font-normal opacity-80">
                                 Pts
                               </span>
                             </div>
@@ -280,16 +280,16 @@ export function PointsRulesPage() {
 
                           <div className="space-y-1">
                             <div className="flex items-center gap-1.5">
-                              <h3 className="text-xs font-bold text-[#0a0a0a] sm:text-sm">
+                              <h3 className="text-base font-bold text-[#0a0a0a]">
                                 {rule.label}
                               </h3>
                               {rule.is_active === false && (
-                                <span className="py-0.2 rounded bg-rose-100 px-1.5 text-[9px] font-bold text-rose-700">
+                                <span className="rounded bg-rose-100 px-1.5 py-0.5 text-xs font-bold text-rose-700">
                                   Disabled
                                 </span>
                               )}
                             </div>
-                            <p className="text-xs leading-relaxed text-[#6a6a6a]">
+                            <p className="text-sm leading-relaxed text-[#6a6a6a]">
                               {rule.description ||
                                 "No additional description provided."}
                             </p>
@@ -297,8 +297,8 @@ export function PointsRulesPage() {
                         </div>
 
                         <div className="mt-3 flex items-center justify-between border-t border-[#e5e5e5] pt-2.5">
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-800">
-                            <CheckCircleIcon className="size-3 text-emerald-600" />
+                          <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-800">
+                            <CheckCircleIcon className="size-3.5 text-emerald-600" />
                             <span>Engine Policy</span>
                           </span>
                           {isAdmin && (
@@ -306,9 +306,9 @@ export function PointsRulesPage() {
                               type="button"
                               onClick={() => handleOpenTune(rule)}
                               aria-label={`Tune ${rule.label}`}
-                              className="flex items-center gap-1 rounded-[8px] border border-[#e5e5e5] bg-[#fffaf0] px-2.5 py-1 text-[11px] font-bold text-[#0a0a0a] shadow-xs transition-colors hover:bg-[#faf5e8]"
+                              className="flex items-center gap-1 rounded-[8px] border border-[#e5e5e5] bg-[#fffaf0] px-3 py-1.5 text-sm font-bold text-[#0a0a0a] shadow-xs transition-colors hover:bg-[#faf5e8]"
                             >
-                              <PencilIcon className="size-3" />
+                              <PencilIcon className="size-3.5" />
                               <span>Tune Policy</span>
                             </button>
                           )}
@@ -325,16 +325,16 @@ export function PointsRulesPage() {
               <div className="flex items-start gap-3">
                 <Bolt className="mt-0.5 size-5 shrink-0 text-[#e8b94a]" />
                 <div className="space-y-1.5">
-                  <h3 className="text-xs font-bold text-[#0a0a0a] sm:text-sm">
+                  <h3 className="text-base font-bold text-[#0a0a0a]">
                     Looking to configure attendance points or service duties?
                   </h3>
-                  <p className="text-xs leading-relaxed text-[#6a6a6a]">
+                  <p className="text-sm leading-relaxed text-[#6a6a6a]">
                     Point Rules above exclusively govern automated background
                     gamification (4-week consistency streak and verified claimed
                     members' welcome bonus). To set or adjust attendance points
                     and volunteer duties for your temple:
                   </p>
-                  <div className="flex flex-wrap gap-2 pt-1 text-xs">
+                  <div className="flex flex-wrap gap-2 pt-1 text-sm">
                     <Link
                       to="/configure/master/event-type"
                       className="inline-flex items-center gap-1 rounded-[10px] border border-[#e5e5e5] bg-[#fffaf0] px-3 py-1.5 font-bold text-[#0a0a0a] shadow-xs hover:bg-[#f0ebd8]"
@@ -370,7 +370,7 @@ export function PointsRulesPage() {
       >
         <form onSubmit={handleSubmit} className="space-y-4 text-left font-sans">
           {formError && (
-            <div className="flex items-center gap-2 rounded-[10px] border border-rose-200 bg-rose-50 p-3 text-xs font-bold text-rose-800">
+            <div className="flex items-center gap-2 rounded-[10px] border border-rose-200 bg-rose-50 p-3 text-sm font-bold text-rose-800">
               <AlertCircleIcon className="size-4 shrink-0 text-rose-600" />
               <span>{formError}</span>
             </div>
@@ -378,10 +378,10 @@ export function PointsRulesPage() {
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-[#0a0a0a]">
+              <label className="text-sm font-bold text-[#0a0a0a]">
                 System Code
               </label>
-              <span className="text-[10px] font-bold text-[#6a6a6a]">
+              <span className="text-xs font-bold text-[#6a6a6a]">
                 FIXED LEDGER IDENTIFIER
               </span>
             </div>
@@ -389,12 +389,12 @@ export function PointsRulesPage() {
               disabled
               readOnly
               value={editingRule?.code || ""}
-              className="h-11 w-full cursor-not-allowed rounded-[12px] border border-[#e5e5e5] bg-[#f5f0e6] px-3.5 font-mono text-xs font-bold text-[#6a6a6a] shadow-xs outline-none sm:text-sm"
+              className="h-11 w-full cursor-not-allowed rounded-[12px] border border-[#e5e5e5] bg-[#f5f0e6] px-3.5 font-mono text-base font-bold text-[#6a6a6a] shadow-xs outline-none"
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-[#0a0a0a]">
+            <label className="text-sm font-bold text-[#0a0a0a]">
               Rule Label <span className="text-rose-500">*</span>
             </label>
             <input
@@ -404,17 +404,17 @@ export function PointsRulesPage() {
                 setFormData({ ...formData, label: e.target.value })
               }
               placeholder="e.g. Weekly Regular Puja"
-              className="h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-3.5 text-xs text-[#0a0a0a] shadow-xs transition-all outline-none focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a] sm:text-sm"
+              className="h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-3.5 text-base text-[#0a0a0a] shadow-xs transition-all outline-none focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a]"
             />
           </div>
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-[#0a0a0a]">
+              <label className="text-sm font-bold text-[#0a0a0a]">
                 Awarded Karma Points (+Pts){" "}
                 <span className="text-rose-500">*</span>
               </label>
-              <span className="text-[10px] font-bold text-[#6a6a6a]">
+              <span className="text-xs font-bold text-[#6a6a6a]">
                 CEILING: 0 – 100 PTS
               </span>
             </div>
@@ -431,16 +431,16 @@ export function PointsRulesPage() {
                 })
               }
               placeholder="0 – 100"
-              className="h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-3.5 text-base font-bold text-[#0a0a0a] shadow-xs transition-all outline-none focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a] sm:text-sm"
+              className="h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-3.5 text-base font-bold text-[#0a0a0a] shadow-xs transition-all outline-none focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a]"
             />
-            <p className="text-[10px] text-[#6a6a6a]">
+            <p className="text-xs text-[#6a6a6a]">
               Values are capped at 100 to prevent point inflation and maintain
               healthy gamification economy.
             </p>
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-[#0a0a0a]">
+            <label className="text-sm font-bold text-[#0a0a0a]">
               Description & Operational Context
             </label>
             <textarea
@@ -450,7 +450,7 @@ export function PointsRulesPage() {
                 setFormData({ ...formData, description: e.target.value })
               }
               placeholder="Describe when and how these points are awarded..."
-              className="w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-3.5 py-2 text-xs text-[#0a0a0a] shadow-xs transition-all outline-none focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a] sm:text-sm"
+              className="w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-3.5 py-2 text-base text-[#0a0a0a] shadow-xs transition-all outline-none focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a]"
             />
           </div>
 
@@ -464,7 +464,7 @@ export function PointsRulesPage() {
                 }
                 className="size-4 rounded border-[#e5e5e5] text-[#0a0a0a] focus:ring-[#0a0a0a]"
               />
-              <span className="text-xs font-bold text-[#0a0a0a]">
+              <span className="text-sm font-bold text-[#0a0a0a]">
                 Rule is Active in System
               </span>
             </label>
@@ -474,14 +474,14 @@ export function PointsRulesPage() {
             <button
               type="button"
               onClick={() => setEditingRule(null)}
-              className="h-10 cursor-pointer rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-4 text-xs font-bold text-[#0a0a0a] transition-colors hover:bg-[#faf5e8]"
+              className="h-10 cursor-pointer rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-4 text-base font-bold text-[#0a0a0a] transition-colors hover:bg-[#faf5e8]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="h-10 cursor-pointer rounded-[12px] bg-[#0a0a0a] px-5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#1f1f1f] disabled:opacity-50"
+              className="h-10 cursor-pointer rounded-[12px] bg-[#0a0a0a] px-5 text-base font-bold text-white shadow-xs transition-colors hover:bg-[#1f1f1f] disabled:opacity-50"
             >
               {submitting ? "Saving..." : "Save Policy"}
             </button>

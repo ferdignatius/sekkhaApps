@@ -329,7 +329,7 @@ export function PeoplePage() {
                 title="Filter account status"
                 className={`flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border transition-all active:scale-95 sm:h-10 ${
                   hasAccountFilter
-                    ? "border-[#0a0a0a] bg-[#0a0a0a] px-3 text-xs font-semibold text-white shadow-xs"
+                    ? "border-[#0a0a0a] bg-[#0a0a0a] px-3 text-sm font-semibold text-white shadow-xs"
                     : "w-9 border-[#ded6c2] bg-[#faf5e8]/90 text-[#0a0a0a] shadow-2xs hover:bg-[#f5efe0] sm:w-10"
                 }`}
               >
@@ -342,9 +342,9 @@ export function PeoplePage() {
               </button>
 
               {filterDropdownOpen && (
-                <div className="absolute top-full right-0 z-50 mt-2 w-56 animate-in space-y-2 rounded-[22px] border border-[#ded5c0] bg-[#faf5e8]/95 p-2.5 text-left shadow-[0_16px_40px_rgba(0,0,0,0.14)] ring-1 ring-black/[0.05] backdrop-blur-2xl zoom-in-95 fade-in">
+                <div className="absolute top-full right-0 z-50 mt-2 w-60 animate-in space-y-2 rounded-[22px] border border-[#ded5c0] bg-[#faf5e8]/95 p-2.5 text-left shadow-[0_16px_40px_rgba(0,0,0,0.14)] ring-1 ring-black/[0.05] backdrop-blur-2xl zoom-in-95 fade-in">
                   <div className="space-y-0.5">
-                    <p className="px-2.5 py-1 text-[10px] font-bold tracking-wider text-[#6a6a6a] uppercase">
+                    <p className="px-2.5 py-1 text-xs font-bold tracking-wider text-[#6a6a6a] uppercase">
                       Account Status
                     </p>
                     {(
@@ -363,7 +363,7 @@ export function PeoplePage() {
                             setClaimStatusFilter(st.id)
                             setFilterDropdownOpen(false)
                           }}
-                          className={`flex w-full cursor-pointer items-center justify-between rounded-[12px] px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                          className={`flex w-full cursor-pointer items-center justify-between rounded-[12px] min-h-11 px-2.5 py-2 text-base font-semibold transition-colors ${
                             isSelected
                               ? "bg-[#fffaf0] font-bold text-[#0a0a0a] shadow-2xs"
                               : "text-[#6a6a6a] hover:bg-[#fffaf0]/80 hover:text-[#0a0a0a]"
@@ -387,7 +387,7 @@ export function PeoplePage() {
                           setClaimStatusFilter("all")
                           setFilterDropdownOpen(false)
                         }}
-                        className="w-full cursor-pointer rounded-[12px] px-2.5 py-1.5 text-center text-xs font-bold text-[#0a0a0a] hover:bg-[#fffaf0]"
+                        className="w-full cursor-pointer rounded-[12px] px-2.5 py-1.5 text-center text-sm font-bold text-[#0a0a0a] hover:bg-[#fffaf0]"
                       >
                         Reset Status
                       </button>
@@ -455,7 +455,7 @@ export function PeoplePage() {
                   }
                 }}
                 placeholder="Search name, @username, Member ID..."
-                className="h-10 w-full rounded-[13px] border border-[#e5dec9] bg-[#faf5e8] pr-4 pl-10 text-xs text-[#0a0a0a] shadow-2xs transition-all outline-none placeholder:text-[#8a8678] focus:border-[#0a0a0a] focus:bg-[#fffaf0] focus:ring-1 focus:ring-[#0a0a0a] sm:h-11 sm:text-sm"
+                className="h-10 w-full rounded-[13px] border border-[#e5dec9] bg-[#faf5e8] pr-4 pl-10 text-base text-[#0a0a0a] shadow-2xs transition-all outline-none placeholder:text-[#8a8678] focus:border-[#0a0a0a] focus:bg-[#fffaf0] focus:ring-1 focus:ring-[#0a0a0a] sm:h-11"
               />
             </div>
           </div>
@@ -475,7 +475,7 @@ export function PeoplePage() {
           ) : (
             <AlertTriangleIcon className="size-5" />
           )}
-          <span className="text-xs font-bold">{toastMessage.text}</span>
+          <span className="text-sm font-bold">{toastMessage.text}</span>
         </div>
       )}
 
@@ -485,10 +485,10 @@ export function PeoplePage() {
           <div className="flex w-full flex-1 flex-col space-y-3 sm:space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <h2 className="text-sm font-bold text-ink">
+                <h2 className="text-lg font-bold text-ink">
                   Members Directory
                 </h2>
-                <p className="text-xs text-text-muted">
+                <p className="text-sm text-text-muted">
                   Showing {members.length} of {totalItems} members
                   {(roleFilter !== "all" || claimStatusFilter !== "all") &&
                     " (filtered)"}
@@ -502,7 +502,7 @@ export function PeoplePage() {
                     setRoleFilter("all")
                     setClaimStatusFilter("all")
                   }}
-                  className="min-h-[36px] shrink-0 cursor-pointer text-xs font-bold text-ink hover:underline"
+                  className="min-h-[36px] shrink-0 cursor-pointer text-sm font-bold text-ink hover:underline"
                 >
                   Clear filters
                 </button>
@@ -534,7 +534,7 @@ export function PeoplePage() {
                         opt.id === "all" || isSelected ? "all" : opt.id
                       )
                     }
-                    className={`inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition-all active:scale-95 ${
+                    className={`inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-bold transition-all active:scale-95 ${
                       isSelected
                         ? "border-[#0a0a0a] bg-[#0a0a0a] text-white shadow-2xs"
                         : "border-[#e5dec9] bg-[#fffaf0] text-[#0a0a0a] hover:bg-[#faf5e8]"
@@ -577,10 +577,10 @@ export function PeoplePage() {
             ) : members.length === 0 ? (
               <div className="flex min-h-[240px] flex-col items-center justify-center rounded-xl border border-dashed border-hairline bg-canvas p-8 text-center">
                 <UsersIcon className="mb-2 size-10 text-text-muted/40" />
-                <p className="text-sm font-bold text-ink">
+                <p className="text-base font-bold text-ink">
                   No members found
                 </p>
-                <p className="mt-1 max-w-xs text-xs text-text-muted">
+                <p className="mt-1 max-w-xs text-sm text-text-muted">
                   Try adjusting your search query or filter settings.
                 </p>
               </div>
@@ -608,7 +608,7 @@ export function PeoplePage() {
                       {/* Top: Avatar & Single Role Badge */}
                       <div className="flex items-center justify-between gap-1.5">
                         <div
-                          className={`flex size-8 shrink-0 items-center justify-center rounded-lg border text-[11px] font-bold uppercase sm:size-9 sm:text-xs ${getRoleAvatarClass(m.role)}`}
+                          className={`flex size-8 shrink-0 items-center justify-center rounded-lg border text-xs font-bold uppercase sm:size-9 ${getRoleAvatarClass(m.role)}`}
                           aria-hidden="true"
                         >
                           {initials}
@@ -622,7 +622,7 @@ export function PeoplePage() {
                       {/* Middle: Name + Compact Identifier */}
                       <div className="min-w-0 space-y-0.5">
                         <h3
-                          className="truncate text-xs font-bold text-ink group-hover:text-clay-teal sm:text-sm"
+                          className="truncate text-base font-bold text-ink group-hover:text-clay-teal"
                           title={m.name}
                         >
                           {m.name}
@@ -632,7 +632,7 @@ export function PeoplePage() {
                             </span>
                           )}
                         </h3>
-                        <p className="truncate font-mono text-[11px] font-medium text-clay-teal">
+                        <p className="truncate font-mono text-sm font-medium text-clay-teal">
                           {m.username
                             ? `@${m.username}`
                             : m.user_number
@@ -645,7 +645,7 @@ export function PeoplePage() {
                       {(!m.is_claimed || m.user_number) && (
                         <div className="flex items-center justify-between gap-1.5">
                           {!m.is_claimed ? (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700">
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700">
                               <span
                                 className="size-1.5 rounded-full bg-amber-500"
                                 aria-hidden="true"
@@ -663,7 +663,7 @@ export function PeoplePage() {
                                 e.stopPropagation()
                                 handleCopy(m.user_number, "Member ID copied!")
                               }}
-                              className="hidden cursor-pointer items-center gap-1 rounded-xs px-1 py-0.5 font-mono text-[11px] text-text-muted transition-colors hover:bg-surface-card hover:text-ink sm:inline-flex"
+                              className="hidden cursor-pointer items-center gap-1 rounded-xs px-1 py-0.5 font-mono text-xs text-text-muted transition-colors hover:bg-surface-card hover:text-ink sm:inline-flex"
                               title="Click to copy Member ID"
                             >
                               <span>{m.user_number}</span>
@@ -734,10 +734,10 @@ export function PeoplePage() {
                   <ShieldCheckIcon className="size-4.5 text-[#e8b94a]" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-[#0a0a0a] sm:text-base">
+                  <h3 className="text-lg font-bold text-[#0a0a0a]">
                     Change User Role
                   </h3>
-                  <p className="text-[11px] text-[#6a6a6a] sm:text-xs">
+                  <p className="text-sm text-[#6a6a6a]">
                     Manage permissions & account roles
                   </p>
                 </div>
@@ -753,14 +753,14 @@ export function PeoplePage() {
 
             <div className="space-y-2.5 rounded-[16px] border border-[#e5e5e5] bg-[#faf5e8] p-3.5">
               <div className="flex items-center gap-3">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-[#e8b94a] text-xs font-bold text-[#0a0a0a] uppercase shadow-2xs">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-[#e8b94a] text-sm font-bold text-[#0a0a0a] uppercase shadow-2xs">
                   {editingMember.name.slice(0, 2).toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs font-bold text-[#0a0a0a] sm:text-sm">
+                  <p className="truncate text-base font-bold text-[#0a0a0a]">
                     {editingMember.name}
                   </p>
-                  <p className="font-mono text-[11px] font-bold text-[#1a3a3a]">
+                  <p className="font-mono text-sm font-bold text-[#1a3a3a]">
                     {editingMember.user_number || "—"}
                   </p>
                 </div>
@@ -772,7 +772,7 @@ export function PeoplePage() {
 
             <form onSubmit={handleUpdateMember} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-[#0a0a0a]">
+                <label className="text-sm font-bold text-[#0a0a0a]">
                   Select New Role
                 </label>
                 <select
@@ -780,7 +780,7 @@ export function PeoplePage() {
                   onChange={(e) =>
                     setUpdateForm({ role: e.target.value as any })
                   }
-                  className="h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-3.5 text-xs font-semibold text-[#0a0a0a] outline-none focus:border-[#0a0a0a] sm:text-sm"
+                  className="h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-3.5 text-base font-semibold text-[#0a0a0a] outline-none focus:border-[#0a0a0a]"
                 >
                   <option value="member">Member (Regular Community)</option>
                   <option value="activist">
@@ -799,14 +799,14 @@ export function PeoplePage() {
                 <button
                   type="button"
                   onClick={() => setEditingMember(null)}
-                  className="h-11 flex-1 cursor-pointer rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] text-xs font-semibold text-[#0a0a0a] hover:bg-[#faf5e8] sm:text-sm"
+                  className="h-11 flex-1 cursor-pointer rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] text-base font-semibold text-[#0a0a0a] hover:bg-[#faf5e8]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="h-11 flex-1 cursor-pointer rounded-[12px] bg-[#0a0a0a] text-xs font-bold text-white shadow-xs hover:bg-[#1f1f1f] disabled:opacity-50 sm:text-sm"
+                  className="h-11 flex-1 cursor-pointer rounded-[12px] bg-[#0a0a0a] text-base font-bold text-white shadow-xs hover:bg-[#1f1f1f] disabled:opacity-50"
                 >
                   {submitting ? "Saving..." : "Save Role"}
                 </button>
@@ -825,16 +825,16 @@ export function PeoplePage() {
                 <Trash2Icon className="size-5" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-[#0a0a0a] sm:text-base">
+                <h3 className="text-lg font-bold text-[#0a0a0a]">
                   Delete Member?
                 </h3>
-                <p className="text-xs text-[#6a6a6a]">
+                <p className="text-sm text-[#6a6a6a]">
                   This action cannot be undone
                 </p>
               </div>
             </div>
 
-            <p className="text-xs leading-relaxed text-[#6a6a6a] sm:text-sm">
+            <p className="text-base leading-relaxed text-[#6a6a6a]">
               Are you sure you want to delete{" "}
               <strong>"{deletingMember.name}"</strong> (
               {deletingMember.user_number || "No ID"})?

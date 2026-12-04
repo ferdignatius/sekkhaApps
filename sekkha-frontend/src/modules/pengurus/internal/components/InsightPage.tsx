@@ -326,11 +326,11 @@ export function InsightPage() {
                 <span className="flex size-8.5 shrink-0 items-center justify-center rounded-xl bg-[#1a3a3a] text-[#e8b94a] sm:size-9">
                   <BarChart3Icon className="size-4.5 sm:size-5" />
                 </span>
-                <h1 className="text-heading-5 sm:text-heading-4 font-bold text-ink">
+                <h1 className="text-2xl font-bold text-ink sm:text-3xl">
                   Community Insights
                 </h1>
               </div>
-              <p className="text-caption sm:text-body-sm max-w-2xl leading-relaxed text-text-muted">
+              <p className="max-w-2xl text-sm leading-relaxed text-text-muted">
                 Macro analytics dashboard, attendance trends & role comparison
                 for community organizers.
               </p>
@@ -341,7 +341,7 @@ export function InsightPage() {
               <button
                 type="button"
                 onClick={loadMetrics}
-                className="text-caption-bold flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-hairline bg-canvas px-3.5 py-2 font-bold text-ink shadow-2xs transition hover:bg-surface-card sm:w-auto"
+                className="flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-hairline bg-canvas px-3.5 py-2 text-sm font-bold text-ink shadow-2xs transition hover:bg-surface-card sm:w-auto"
                 title="Refresh Data"
               >
                 <RefreshCwIcon
@@ -358,12 +358,12 @@ export function InsightPage() {
             <div className="flex flex-col items-stretch justify-between gap-2.5 border-b border-hairline pb-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3 sm:pb-4">
               <div className="flex w-full flex-col items-stretch gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
                 {/* 1. Dropdown Basis Waktu */}
-                <div className="text-caption-bold flex w-full items-center gap-1.5 rounded-xl border border-hairline bg-canvas px-3 py-2 font-bold text-ink shadow-2xs sm:w-auto">
+                <div className="flex min-h-10 w-full items-center gap-1.5 rounded-xl border border-hairline bg-canvas px-3 py-2 text-base font-bold text-ink shadow-2xs sm:w-auto">
                   <CalendarIcon className="size-4 shrink-0 text-[#1a3a3a]" />
                   <select
                     value={timeUnit}
                     onChange={(e) => setTimeUnit(e.target.value as TimeUnit)}
-                    className="text-caption sm:text-caption-bold w-full cursor-pointer bg-transparent font-bold text-ink outline-none"
+                    className="w-full cursor-pointer bg-transparent text-base font-bold text-ink outline-none"
                   >
                     <option value="year">Scale: Yearly (12 Months)</option>
                     <option value="month">Scale: Monthly (Weekly)</option>
@@ -380,7 +380,7 @@ export function InsightPage() {
                     onClick={() =>
                       setIsCategorySelectOpen(!isCategorySelectOpen)
                     }
-                    className={`text-caption-bold flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3.5 py-2 shadow-2xs transition sm:w-auto sm:justify-start sm:px-4 ${
+                    className={`flex min-h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3.5 py-2 text-base font-semibold shadow-2xs transition sm:w-auto sm:justify-start sm:px-4 ${
                       selectedCategories.length > 0 &&
                       !selectedCategories.includes("all")
                         ? "border border-[#1a3a3a] bg-[#1a3a3a] font-bold text-[#e8b94a] shadow-xs"
@@ -447,7 +447,7 @@ export function InsightPage() {
                                 e.preventDefault()
                                 toggleCategorySelection(cat.id)
                               }}
-                              className="text-caption-bold flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-2 text-ink transition select-none hover:bg-surface-soft"
+                              className="flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-2 text-sm font-semibold text-ink transition select-none hover:bg-surface-soft"
                             >
                               <div className="flex min-w-0 items-center gap-2.5">
                                 <div
@@ -499,7 +499,7 @@ export function InsightPage() {
                 <button
                   type="button"
                   onClick={() => setIsMultiSelectOpen(!isMultiSelectOpen)}
-                  className={`text-caption-bold flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3.5 py-2 shadow-2xs transition sm:w-auto sm:justify-start sm:px-4 ${
+                  className={`flex min-h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3.5 py-2 text-base font-semibold shadow-2xs transition sm:w-auto sm:justify-start sm:px-4 ${
                     selectedPeriods.length > 1
                       ? "border border-[#1a3a3a] bg-[#1a3a3a] font-bold text-[#e8b94a] shadow-xs"
                       : "border border-hairline bg-canvas text-ink hover:bg-surface-card"
@@ -558,7 +558,7 @@ export function InsightPage() {
                                 e.preventDefault()
                                 togglePeriodSelection(periodKey)
                               }}
-                              className="text-caption-bold flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-2 text-ink transition select-none hover:bg-surface-soft"
+                              className="flex cursor-pointer items-center justify-between rounded-xl px-2.5 py-2 text-sm font-semibold text-ink transition select-none hover:bg-surface-soft"
                             >
                               <div className="flex min-w-0 items-center gap-2.5">
                                 <div
@@ -618,7 +618,7 @@ export function InsightPage() {
 
             {/* Bottom Row: Role Segment Filter & Active Comparison Notice */}
             <div className="flex flex-col justify-between gap-3 pt-1 sm:flex-row sm:items-center">
-              <div className="text-micro text-text-muted">
+              <div className="text-sm text-text-muted">
                 {selectedPeriods.length > 1 ? (
                   <span className="font-semibold text-[#1a3a3a]">
                     *Comparing charts:{" "}
@@ -656,7 +656,7 @@ export function InsightPage() {
             <div className="flex h-64 items-center justify-center rounded-3xl border border-hairline bg-surface-soft">
               <div className="flex flex-col items-center gap-2 text-text-muted">
                 <RefreshCwIcon className="size-7 animate-spin text-[#1a3a3a]" />
-                <p className="text-body-sm font-semibold">
+                <p className="text-base font-semibold">
                   Loading Member & Organizer insights...
                 </p>
               </div>
@@ -669,7 +669,7 @@ export function InsightPage() {
                 <div className="flex flex-col justify-between rounded-2xl border border-hairline bg-surface-soft p-4 shadow-xs transition hover:shadow-md sm:p-4.5">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="text-caption font-medium text-text-muted">
+                      <p className="text-sm font-medium text-text-muted">
                         Total Active Members
                       </p>
                       <h3 className="text-heading-4 sm:text-heading-3 mt-1 font-extrabold text-ink">
@@ -694,7 +694,7 @@ export function InsightPage() {
                 <div className="flex flex-col justify-between rounded-2xl border border-hairline bg-surface-soft p-4 shadow-xs transition hover:shadow-md sm:p-4.5">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="text-caption font-medium text-text-muted">
+                      <p className="text-sm font-medium text-text-muted">
                         Avg Attendance Rate
                       </p>
                       <h3 className="text-heading-4 sm:text-heading-3 mt-1 font-extrabold text-ink">
@@ -719,7 +719,7 @@ export function InsightPage() {
                 <div className="flex flex-col justify-between rounded-2xl border border-hairline bg-surface-soft p-4 shadow-xs transition hover:shadow-md sm:p-4.5">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="text-caption font-medium text-text-muted">
+                      <p className="text-sm font-medium text-text-muted">
                         Routine Retention Rate
                       </p>
                       <h3 className="text-heading-4 sm:text-heading-3 mt-1 font-extrabold text-ink">
@@ -744,7 +744,7 @@ export function InsightPage() {
                 <div className="flex flex-col justify-between rounded-2xl border border-hairline bg-surface-soft p-4 shadow-xs transition hover:shadow-md sm:p-4.5">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="text-caption font-medium text-text-muted">
+                      <p className="text-sm font-medium text-text-muted">
                         Total Seva Duties
                       </p>
                       <h3 className="text-heading-4 sm:text-heading-3 mt-1 font-extrabold text-ink">
@@ -771,7 +771,7 @@ export function InsightPage() {
               <Card className="overflow-hidden p-0">
                 <CardHeader className="flex flex-col gap-3 p-4 pb-2 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                   <div className="space-y-1">
-                    <CardTitle className="text-body-sm sm:text-body-sm-medium flex flex-wrap items-center gap-2 font-bold text-ink">
+                    <CardTitle className="flex flex-wrap items-center gap-2 text-base font-bold text-ink sm:text-lg">
                       <span>Community Attendance Trend</span>
                       <span className="text-micro-bold rounded-lg bg-amber-500/10 px-2 py-0.5 font-bold text-amber-800">
                         {data.categoryLabel}
@@ -780,7 +780,7 @@ export function InsightPage() {
                         {selectedPeriods.join(" vs ")}
                       </span>
                     </CardTitle>
-                    <CardDescription className="text-caption text-text-muted">
+                    <CardDescription className="text-sm text-text-muted">
                       {timeUnit === "year"
                         ? `12-month attendance trend (January - December) by active period comparison.`
                         : `Weekly attendance trend by active period comparison.`}
@@ -789,7 +789,7 @@ export function InsightPage() {
 
                   <div className="flex w-full flex-wrap items-center justify-between gap-3 sm:w-auto sm:justify-end">
                     {/* Dynamic Legend for Active Periods */}
-                    <div className="text-micro flex flex-wrap items-center gap-2.5 font-bold">
+                    <div className="flex flex-wrap items-center gap-2.5 text-sm font-bold">
                       {selectedPeriods.map((periodKey, idx) => {
                         const color = SERIES_COLORS[idx % SERIES_COLORS.length]
                         return (
@@ -812,7 +812,7 @@ export function InsightPage() {
                       <button
                         type="button"
                         onClick={() => setChartType("line")}
-                        className={`text-caption-bold flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 transition ${
+                        className={`flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-sm font-bold transition ${
                           chartType === "line"
                             ? "bg-primary font-bold text-primary-foreground shadow-2xs"
                             : "text-text-muted hover:text-ink"
@@ -820,13 +820,13 @@ export function InsightPage() {
                         title="Line Chart View"
                       >
                         <LineChartIcon className="size-3.5 sm:size-4" />
-                        <span className="text-micro font-bold">Line</span>
+                        <span>Line</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={() => setChartType("bar")}
-                        className={`text-caption-bold flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 transition ${
+                        className={`flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-sm font-bold transition ${
                           chartType === "bar"
                             ? "bg-primary font-bold text-primary-foreground shadow-2xs"
                             : "text-text-muted hover:text-ink"
@@ -834,7 +834,7 @@ export function InsightPage() {
                         title="Bar Chart View"
                       >
                         <BarChart3Icon className="size-3.5 sm:size-4" />
-                        <span className="text-micro font-bold">Bar</span>
+                        <span>Bar</span>
                       </button>
                     </div>
                   </div>
@@ -868,7 +868,7 @@ export function InsightPage() {
                           axisLine={false}
                           interval={0}
                           padding={{ left: 16, right: 16 }}
-                          tick={{ fontSize: 10, fill: "#64748B" }}
+                          tick={{ fontSize: 12, fill: "#64748B" }}
                         />
                         <YAxis
                           domain={[
@@ -936,7 +936,7 @@ export function InsightPage() {
                           axisLine={false}
                           interval={0}
                           padding={{ left: 16, right: 16 }}
-                          tick={{ fontSize: 10, fill: "#64748B" }}
+                          tick={{ fontSize: 12, fill: "#64748B" }}
                         />
                         <YAxis
                           domain={[
@@ -973,35 +973,35 @@ export function InsightPage() {
                 {/* 1. ROLE UMAT Card */}
                 <div className="space-y-3 rounded-2xl border border-hairline bg-surface-soft p-4 shadow-xs sm:rounded-3xl sm:p-5">
                   <div className="flex items-center justify-between">
-                    <span className="text-caption-bold rounded-md bg-[#1a3a3a] px-2.5 py-1 font-extrabold text-[#e8b94a]">
+                    <span className="rounded-md bg-[#1a3a3a] px-2.5 py-1 text-xs font-extrabold text-[#e8b94a]">
                       ROLE MEMBERS
                     </span>
-                    <span className="text-caption-bold font-extrabold text-ink">
+                    <span className="text-base font-extrabold text-ink">
                       {data.roleComparison.umat.totalCount} People
                     </span>
                   </div>
-                  <div className="text-micro space-y-2 border-t border-hairline pt-2 text-text-muted">
-                    <div className="flex justify-between">
+                  <div className="space-y-2 border-t border-hairline pt-2.5 text-sm text-text-muted">
+                    <div className="flex items-baseline justify-between gap-2">
                       <span>Avg Attendance:</span>
-                      <strong className="text-ink">
+                      <strong className="text-base text-ink">
                         {data.roleComparison.umat.avgAttendancePercent}%
                       </strong>
                     </div>
-                    <div className="flex justify-between">
+                    <div className="flex items-baseline justify-between gap-2">
                       <span>Avg Absence:</span>
-                      <strong className="font-bold text-amber-700">
+                      <strong className="text-base font-bold text-amber-700">
                         {data.roleComparison.umat.avgAbsenceRate}
                       </strong>
                     </div>
-                    <div className="flex justify-between">
+                    <div className="flex items-baseline justify-between gap-2">
                       <span>Events / Month:</span>
-                      <strong className="text-ink">
+                      <strong className="text-base text-ink">
                         {data.roleComparison.umat.avgMonthlyEvents}x Events
                       </strong>
                     </div>
-                    <div className="flex justify-between">
+                    <div className="flex items-baseline justify-between gap-2">
                       <span>Attendance Streak:</span>
-                      <strong className="font-bold text-emerald-700">
+                      <strong className="text-base font-bold text-emerald-700">
                         {data.roleComparison.umat.topStreak}x Weeks
                       </strong>
                     </div>
@@ -1011,35 +1011,35 @@ export function InsightPage() {
                 {/* 2. ROLE AKTIVIS Card */}
                 <div className="space-y-3 rounded-2xl border border-hairline bg-surface-soft p-4 shadow-xs sm:rounded-3xl sm:p-5">
                   <div className="flex items-center justify-between">
-                    <span className="text-caption-bold rounded-md bg-amber-500/15 px-2.5 py-1 font-extrabold text-amber-800">
+                    <span className="rounded-md bg-amber-500/15 px-2.5 py-1 text-xs font-extrabold text-amber-800">
                       ROLE ACTIVISTS
                     </span>
-                    <span className="text-caption-bold font-extrabold text-ink">
+                    <span className="text-base font-extrabold text-ink">
                       {data.roleComparison.aktivis.totalCount} People
                     </span>
                   </div>
-                  <div className="text-micro space-y-2 border-t border-hairline pt-2 text-text-muted">
-                    <div className="flex justify-between">
+                  <div className="space-y-2 border-t border-hairline pt-2.5 text-sm text-text-muted">
+                    <div className="flex items-baseline justify-between gap-2">
                       <span>Avg Attendance:</span>
-                      <strong className="text-ink">
+                      <strong className="text-base text-ink">
                         {data.roleComparison.aktivis.avgAttendancePercent}%
                       </strong>
                     </div>
-                    <div className="flex justify-between">
+                    <div className="flex items-baseline justify-between gap-2">
                       <span>Avg Absence:</span>
-                      <strong className="font-bold text-amber-700">
+                      <strong className="text-base font-bold text-amber-700">
                         {data.roleComparison.aktivis.avgAbsenceRate}
                       </strong>
                     </div>
-                    <div className="flex justify-between">
+                    <div className="flex items-baseline justify-between gap-2">
                       <span>Events / Month:</span>
-                      <strong className="text-ink">
+                      <strong className="text-base text-ink">
                         {data.roleComparison.aktivis.avgMonthlyEvents}x Events
                       </strong>
                     </div>
-                    <div className="flex justify-between">
+                    <div className="flex items-baseline justify-between gap-2">
                       <span>Attendance Streak:</span>
-                      <strong className="font-bold text-emerald-700">
+                      <strong className="text-base font-bold text-emerald-700">
                         {data.roleComparison.aktivis.topStreak}x Weeks
                       </strong>
                     </div>
@@ -1049,35 +1049,35 @@ export function InsightPage() {
                 {/* 3. ROLE PENGURUS Card */}
                 <div className="space-y-3 rounded-2xl border border-purple-500/30 bg-purple-500/5 p-4 shadow-xs sm:rounded-3xl sm:p-5">
                   <div className="flex items-center justify-between">
-                    <span className="text-caption-bold rounded-md bg-purple-500/20 px-2.5 py-1 font-extrabold text-purple-800">
+                    <span className="rounded-md bg-purple-500/20 px-2.5 py-1 text-xs font-extrabold text-purple-800">
                       ROLE ORGANIZERS
                     </span>
-                    <span className="text-caption-bold font-extrabold text-ink">
+                    <span className="text-base font-extrabold text-ink">
                       {data.roleComparison.pengurus.totalCount} People
                     </span>
                   </div>
-                  <div className="text-micro space-y-2 border-t border-purple-500/20 pt-2 text-text-muted">
-                    <div className="flex justify-between">
+                  <div className="space-y-2 border-t border-purple-500/20 pt-2.5 text-sm text-text-muted">
+                    <div className="flex items-baseline justify-between gap-2">
                       <span>Avg Attendance:</span>
-                      <strong className="text-ink">
+                      <strong className="text-base text-ink">
                         {data.roleComparison.pengurus.avgAttendancePercent}%
                       </strong>
                     </div>
-                    <div className="flex justify-between">
+                    <div className="flex items-baseline justify-between gap-2">
                       <span>Avg Absence:</span>
-                      <strong className="font-bold text-emerald-700">
+                      <strong className="text-base font-bold text-emerald-700">
                         {data.roleComparison.pengurus.avgAbsenceRate}
                       </strong>
                     </div>
-                    <div className="flex justify-between">
+                    <div className="flex items-baseline justify-between gap-2">
                       <span>Events / Month:</span>
-                      <strong className="text-ink">
+                      <strong className="text-base text-ink">
                         {data.roleComparison.pengurus.avgMonthlyEvents}x Events
                       </strong>
                     </div>
-                    <div className="flex justify-between">
+                    <div className="flex items-baseline justify-between gap-2">
                       <span>Attendance Streak:</span>
-                      <strong className="font-bold text-purple-800">
+                      <strong className="text-base font-bold text-purple-800">
                         {data.roleComparison.pengurus.topStreak}x Weeks
                       </strong>
                     </div>
@@ -1087,8 +1087,8 @@ export function InsightPage() {
 
               {/* ── 5. EVENT CATEGORY BREAKDOWN ── */}
               <div className="space-y-3.5 rounded-2xl border border-hairline bg-surface-soft p-4 shadow-xs sm:space-y-4 sm:rounded-3xl sm:p-6">
-                <h2 className="text-caption-bold sm:text-body-sm-medium flex items-center gap-2 font-bold text-ink">
-                  <CalendarIcon className="size-4 text-[#1a3a3a]" />
+                <h2 className="flex items-center gap-2 text-lg font-bold text-ink sm:text-xl">
+                  <CalendarIcon className="size-4.5 text-[#1a3a3a]" />
                   <span>Attendance & Absence Rate by Event Category</span>
                 </h2>
 
@@ -1096,13 +1096,13 @@ export function InsightPage() {
                   {data.eventCategories.map((cat, i) => (
                     <div
                       key={i}
-                      className="space-y-1.5 rounded-2xl border border-hairline bg-canvas p-3 sm:p-3.5"
+                      className="space-y-2 rounded-2xl border border-hairline bg-canvas p-3.5 sm:p-4"
                     >
-                      <div className="text-micro flex items-center justify-between font-bold">
-                        <span className="max-w-[180px] truncate text-ink">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="min-w-0 truncate text-base font-bold text-ink">
                           {cat.categoryName} ({cat.eventCount}x Events)
                         </span>
-                        <span className="shrink-0 text-text-muted">
+                        <span className="shrink-0 text-sm font-semibold text-text-muted">
                           Avg {cat.avgAttendance} Attended
                         </span>
                       </div>

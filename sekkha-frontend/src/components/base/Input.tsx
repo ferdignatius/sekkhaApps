@@ -30,7 +30,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="text-xs font-semibold tracking-tight text-[#0a0a0a]"
+            className="text-sm font-semibold tracking-tight text-[#0a0a0a]"
           >
             {label}
           </label>
@@ -49,7 +49,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
               hasError ? errorId : helperText ? helperId : undefined
             }
             className={cn(
-              "h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-4 py-2.5 text-sm text-[#0a0a0a] shadow-2xs transition-all outline-none placeholder:text-[#767676] hover:border-[#bfbfbf] focus:border-[#0a0a0a] focus:bg-[#fffaf0] focus:ring-2 focus:ring-[#0a0a0a]/15 disabled:cursor-not-allowed disabled:bg-[#e5e5e5]/50 disabled:opacity-60",
+              "h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-4 py-2.5 text-base text-[#0a0a0a] shadow-2xs transition-all outline-none placeholder:text-[#767676] hover:border-[#bfbfbf] focus:border-[#0a0a0a] focus:bg-[#fffaf0] focus:ring-2 focus:ring-[#0a0a0a]/15 disabled:cursor-not-allowed disabled:bg-[#e5e5e5]/50 disabled:opacity-60",
               startIcon && "pl-10",
               endIcon && "pr-10",
               hasError &&
@@ -67,12 +67,12 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         {hasError ? (
           <p
             id={errorId}
-            className="animate-in text-xs font-medium text-[#ef4444] fade-in"
+            className="animate-in text-[13px] font-medium text-[#ef4444] fade-in"
           >
             {error}
           </p>
         ) : helperText ? (
-          <p id={helperId} className="text-xs text-[#6a6a6a]">
+          <p id={helperId} className="text-[13px] text-[#6a6a6a]">
             {helperText}
           </p>
         ) : null}

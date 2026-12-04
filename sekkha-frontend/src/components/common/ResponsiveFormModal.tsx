@@ -215,9 +215,9 @@ export function ResponsiveFormModal({
         >
           <div className="flex shrink-0 items-center justify-between border-b border-[#e5e5e5] pb-3">
             <div>
-              <h3 className="text-base font-bold text-[#0a0a0a]">{title}</h3>
+              <h3 className="text-lg sm:text-xl font-bold text-[#0a0a0a]">{title}</h3>
               {description && (
-                <p className="mt-0.5 text-xs font-medium text-[#6a6a6a]">
+                <p className="mt-0.5 text-sm font-medium text-[#6a6a6a]">
                   {description}
                 </p>
               )}
@@ -314,11 +314,11 @@ export function ResponsiveFormModal({
           className="scrollbar-none flex-1 overscroll-contain overflow-y-auto px-5 pt-3 pb-10"
         >
           <DrawerHeader className="mb-3 border-b border-white/30 px-0 pt-0 pb-3 text-left">
-            <DrawerTitle className="text-sm font-bold text-[#0a0a0a]">
+            <DrawerTitle className="text-lg sm:text-xl font-bold text-[#0a0a0a]">
               {title}
             </DrawerTitle>
             {description && (
-              <DrawerDescription className="mt-0.5 text-xs font-medium text-[#6a6a6a]">
+              <DrawerDescription className="mt-0.5 text-sm font-medium text-[#6a6a6a]">
                 {description}
               </DrawerDescription>
             )}

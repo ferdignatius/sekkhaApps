@@ -118,10 +118,10 @@ export function EventTypePage() {
               <TagIcon className="size-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <h1 className="truncate text-xl font-semibold tracking-tight text-[#0a0a0a]">
+              <h1 className="text-2xl truncate font-semibold tracking-tight text-[#0a0a0a] sm:text-3xl">
                 Event Types Master Data
               </h1>
-              <p className="truncate text-xs text-[#6a6a6a]">
+              <p className="truncate text-sm text-[#6a6a6a]">
                 Manage event categories, default karma rewards, and attendance
                 rules
               </p>
@@ -131,7 +131,7 @@ export function EventTypePage() {
           {isAdmin && (
             <Button
               asChild
-              className="h-10 shrink-0 gap-2 rounded-full bg-[#0a0a0a] px-4 text-xs font-semibold text-white shadow-2xs hover:bg-[#262626]"
+              className="h-10 shrink-0 gap-2 rounded-full bg-[#0a0a0a] px-4 text-base font-semibold text-white shadow-2xs hover:bg-[#262626]"
             >
               <Link to="/configure/master/event-type/new">
                 <PlusIcon className="size-4" aria-hidden="true" />
@@ -143,7 +143,7 @@ export function EventTypePage() {
 
         {/* Load Error Alert */}
         {error && (
-          <div className="flex items-center justify-between gap-3 rounded-[14px] border border-destructive/30 bg-destructive/10 p-3.5 text-xs font-medium text-destructive">
+          <div className="flex items-center justify-between gap-3 rounded-[14px] border border-destructive/30 bg-destructive/10 p-3.5 text-sm font-medium text-destructive">
             <div className="flex items-center gap-2">
               <AlertCircleIcon className="size-4 shrink-0" aria-hidden="true" />
               <span>{error}</span>
@@ -231,7 +231,7 @@ export function EventTypePage() {
                   type="button"
                   aria-pressed={selected}
                   onClick={() => setStatusFilter(chip.key)}
-                  className={`inline-flex min-h-9 shrink-0 cursor-pointer items-center rounded-full border px-3 py-1.5 text-xs font-semibold tabular-nums transition-colors active:scale-95 ${selected
+                  className={`inline-flex min-h-9 shrink-0 cursor-pointer items-center rounded-full border px-3.5 py-1.5 text-sm font-semibold tabular-nums transition-colors active:scale-95 ${selected
                     ? "border-[#0a0a0a] bg-[#0a0a0a] text-white shadow-2xs"
                     : "border-[#e5dec9] bg-[#fffaf0] text-[#0a0a0a] hover:bg-[#faf5e8]"
                     }`}
@@ -259,12 +259,12 @@ export function EventTypePage() {
               className="mx-auto size-9 text-[#6a6a6a]/45"
               aria-hidden="true"
             />
-            <p className="mt-3 text-sm font-semibold text-[#0a0a0a]">
+            <p className="mt-3 text-lg font-semibold text-[#0a0a0a]">
               {hasFilters
                 ? "No event types found"
                 : "No event types configured yet"}
             </p>
-            <p className="mt-1 text-xs text-[#6a6a6a]">
+            <p className="mt-1 text-sm text-[#6a6a6a]">
               {hasFilters
                 ? "Try adjusting your search query or status filter"
                 : "Create an event type to start organizing community events"}
@@ -277,7 +277,7 @@ export function EventTypePage() {
                   setSearch("")
                   setStatusFilter("all")
                 }}
-                className="mt-4 rounded-full border-[#e5dec9] bg-[#fffaf0] text-xs font-semibold text-[#0a0a0a]"
+                className="mt-4 rounded-full border-[#e5dec9] bg-[#fffaf0] text-sm font-semibold text-[#0a0a0a]"
               >
                 Reset Filters
               </Button>
@@ -288,9 +288,9 @@ export function EventTypePage() {
                   onClick={() =>
                     void navigate({ to: "/configure/master/event-type/new" })
                   }
-                  className="mt-4 rounded-full bg-[#0a0a0a] px-4 text-xs font-semibold text-white hover:bg-[#262626]"
+                  className="mt-4 rounded-full bg-[#0a0a0a] px-4 text-base font-semibold text-white hover:bg-[#262626]"
                 >
-                  <PlusIcon className="mr-1.5 size-3.5" aria-hidden="true" />
+                  <PlusIcon className="mr-1.5 size-4" aria-hidden="true" />
                   Add Event Type
                 </Button>
               )
@@ -315,7 +315,7 @@ export function EventTypePage() {
                           style={{ backgroundColor: type.color || "#4262FF" }}
                           aria-hidden="true"
                         />
-                        <p className="truncate text-sm font-semibold text-[#0a0a0a]">
+                        <p className="truncate text-base font-semibold text-[#0a0a0a]">
                           {type.label}
                         </p>
                       </div>
@@ -329,7 +329,7 @@ export function EventTypePage() {
                     </div>
 
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex min-w-0 items-center gap-1.5 truncate text-xs text-[#6a6a6a] tabular-nums">
+                      <div className="flex min-w-0 items-center gap-1.5 truncate text-sm text-[#6a6a6a] tabular-nums">
                         <span>{formatLatePolicy(type)}</span>
                         <span aria-hidden="true">·</span>
                         <span>{isMandatory ? "Streak" : "Optional"}</span>

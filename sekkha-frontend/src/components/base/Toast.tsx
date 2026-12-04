@@ -16,9 +16,9 @@ export function Toaster(props: ToasterProps) {
       toastOptions={{
         classNames: {
           toast:
-            "group toast !rounded-[18px] !border !border-[#e5dec9] !bg-[#fffaf0]/95 !px-4 !py-3 !text-xs !font-semibold !text-[#0a0a0a] !shadow-[0_14px_34px_rgba(10,10,10,0.12)] !backdrop-blur-xl",
-          title: "!text-xs !font-bold !text-[#0a0a0a]",
-          description: "!text-[11px] !font-medium !text-[#6a6a6a]",
+            "group toast !rounded-[18px] !border !border-[#e5dec9] !bg-[#fffaf0]/95 !px-4 !py-3 !text-sm !font-semibold !text-[#0a0a0a] !shadow-[0_14px_34px_rgba(10,10,10,0.12)] !backdrop-blur-xl",
+          title: "!text-sm !font-bold !text-[#0a0a0a]",
+          description: "!text-[13px] !font-medium !text-[#6a6a6a]",
           closeButton:
             "!border-[#e5dec9] !bg-[#faf5e8] !text-[#6a6a6a] hover:!bg-[#f0e8d5] hover:!text-[#0a0a0a]",
           success: "!border-emerald-300/70 !bg-[#fffaf0]/98",

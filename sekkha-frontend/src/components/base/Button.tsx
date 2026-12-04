@@ -67,9 +67,9 @@ const variantClasses: Record<SekkhaButtonVariant, string> = {
 
 const sizeClasses: Record<SekkhaButtonSize, string> = {
   // Apple HIG: minimum 44x44pt touch targets
-  default: "h-11 rounded-md px-5 py-2.5 text-sm", // 44px
+  default: "h-11 rounded-md px-5 py-2.5 text-base", // 44px
   xs: "h-9 rounded-full px-3 text-xs", // 36px - for dense UIs only
-  sm: "h-10 rounded-full px-4 text-xs font-semibold", // 40px - compact
+  sm: "h-10 rounded-full px-4 text-sm font-semibold", // 40px - compact
   lg: "h-12 rounded-md px-6 text-base", // 48px
   icon: "size-11 rounded-full p-0", // 44x44pt minimum
 }

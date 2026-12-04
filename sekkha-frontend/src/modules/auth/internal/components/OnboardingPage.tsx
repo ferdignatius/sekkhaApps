@@ -315,7 +315,7 @@ export function OnboardingPage() {
           <h1 className="text-2xl font-bold tracking-tight text-[#0a0a0a] sm:text-3xl">
             Welcome to Sekkha
           </h1>
-          <p className="mx-auto max-w-md text-xs font-medium text-[#6a6a6a] sm:text-sm">
+          <p className="mx-auto max-w-md text-sm font-medium text-[#6a6a6a]">
             {step === "profile" &&
               "Step 1: Confirm your basic identity to set up your official account"}
             {step === "school" &&
@@ -333,10 +333,10 @@ export function OnboardingPage() {
                 : "border border-[#22c55e]/30 bg-[#22c55e]/15 text-[#22c55e]"
                 }`}
             >
-              <span className="flex size-4 items-center justify-center rounded-full bg-current/20 text-[10px] font-bold sm:size-5 sm:text-[11px]">
+              <span className="flex size-5 items-center justify-center rounded-full bg-current/20 text-xs font-bold">
                 {step !== "profile" ? <CheckIcon className="size-3" /> : "1"}
               </span>
-              <span className="text-[11px] sm:text-xs">Profile Basics</span>
+              <span className="text-xs sm:text-sm">Profile Basics</span>
             </div>
 
             {/* Line 1 */}
@@ -354,10 +354,10 @@ export function OnboardingPage() {
                 : "border border-[#e5e5e5] bg-[#faf5e8] text-[#6a6a6a]"
                 }`}
             >
-              <span className="flex size-4 items-center justify-center rounded-full bg-current/20 text-[10px] font-bold sm:size-5 sm:text-[11px]">
+              <span className="flex size-5 items-center justify-center rounded-full bg-current/20 text-xs font-bold">
                 2
               </span>
-              <span className="text-[11px] sm:text-xs">School / Campus</span>
+              <span className="text-xs sm:text-sm">School / Campus</span>
             </div>
           </div>
         </div>
@@ -366,7 +366,7 @@ export function OnboardingPage() {
         <div className="space-y-6 rounded-[24px] border border-[#e5e5e5] bg-[#ffffff] p-6 shadow-xl shadow-[#0a0a0a]/5 sm:p-8">
           {/* Error Alert */}
           {errorMsg && (
-            <div className="flex animate-in items-center gap-2 rounded-[12px] border border-[#ef4444]/20 bg-[#ef4444]/10 p-3.5 text-xs font-medium text-[#ef4444] fade-in">
+            <div className="flex animate-in items-center gap-2 rounded-[12px] border border-[#ef4444]/20 bg-[#ef4444]/10 p-3.5 text-sm font-medium text-[#ef4444] fade-in">
               <AlertTriangleIcon className="size-4 shrink-0 text-[#ef4444]" />
               <span>{errorMsg}</span>
             </div>
@@ -374,7 +374,7 @@ export function OnboardingPage() {
 
           {/* Success Toast */}
           {successToast && (
-            <div className="flex animate-in items-center gap-2 rounded-[12px] border border-[#22c55e]/20 bg-[#22c55e]/10 p-3.5 text-xs font-medium text-[#22c55e] fade-in">
+            <div className="flex animate-in items-center gap-2 rounded-[12px] border border-[#22c55e]/20 bg-[#22c55e]/10 p-3.5 text-sm font-medium text-[#22c55e] fade-in">
               <CheckCircle2Icon className="size-4 shrink-0 text-[#22c55e]" />
               <span>{successToast}</span>
             </div>
@@ -395,7 +395,7 @@ export function OnboardingPage() {
                     Personal Identity
                   </span>
                 </div>
-                <span className="rounded-full border border-[#0a0a0a] bg-[#0a0a0a] px-2.5 py-0.5 text-[10px] font-bold text-white uppercase">
+                <span className="rounded-full border border-[#0a0a0a] bg-[#0a0a0a] px-2.5 py-0.5 text-xs font-bold text-white uppercase">
                   Required
                 </span>
               </div>
@@ -405,18 +405,18 @@ export function OnboardingPage() {
                 <div className="flex items-center justify-between">
                   <label
                     htmlFor="username-input"
-                    className="flex items-center gap-1 text-xs font-bold text-[#0a0a0a]"
+                    className="flex items-center gap-1 text-sm font-bold text-[#0a0a0a]"
                   >
                     <AtSignIcon className="size-3.5 text-[#0a0a0a]" />
                     <span>Username</span>
                     <span className="text-[#ef4444]">*</span>
                   </label>
-                  <span className="text-[10px] font-semibold text-[#6a6a6a]">
+                  <span className="text-xs font-semibold text-[#6a6a6a]">
                     Min. 3 characters
                   </span>
                 </div>
                 <div className="relative flex items-center">
-                  <span className="pointer-events-none absolute left-3.5 text-sm font-bold text-[#6a6a6a] select-none">
+                  <span className="pointer-events-none absolute left-3.5 text-base font-bold text-[#6a6a6a] select-none">
                     @
                   </span>
                   <input
@@ -433,10 +433,10 @@ export function OnboardingPage() {
                           .replace(/[^a-z0-9_.]/g, ""),
                       })
                     }
-                    className="h-11 w-full rounded-[12px] border border-[#0a0a0a] bg-[#fffaf0] py-2 pr-3.5 pl-8 text-sm font-bold text-[#0a0a0a] transition-all outline-none placeholder:font-medium placeholder:text-[#767676] focus:border-[#0a0a0a] focus:ring-2 focus:ring-[#0a0a0a]"
+                    className="h-11 w-full rounded-[12px] border border-[#0a0a0a] bg-[#fffaf0] py-2 pr-3.5 pl-8 text-base font-bold text-[#0a0a0a] transition-all outline-none placeholder:font-medium placeholder:text-[#767676] focus:border-[#0a0a0a] focus:ring-2 focus:ring-[#0a0a0a]"
                   />
                 </div>
-                <p className="text-[11px] text-[#6a6a6a]">
+                <p className="text-xs text-[#6a6a6a]">
                   Unique username for signing in and mentions in Sekkha.
                 </p>
               </div>
@@ -446,12 +446,12 @@ export function OnboardingPage() {
                 <div className="flex items-center justify-between">
                   <label
                     htmlFor="fullname-input"
-                    className="flex items-center gap-1 text-xs font-semibold text-[#0a0a0a]"
+                    className="flex items-center gap-1 text-sm font-semibold text-[#0a0a0a]"
                   >
                     <span>Full Name</span>
                     <span className="text-[#ef4444]">*</span>
                   </label>
-                  <span className="text-[10px] font-semibold text-[#6a6a6a]">
+                  <span className="text-xs font-semibold text-[#6a6a6a]">
                     Min. 2 characters
                   </span>
                 </div>
@@ -464,9 +464,9 @@ export function OnboardingPage() {
                   onChange={(e) =>
                     setProfileForm({ ...profileForm, name: e.target.value })
                   }
-                  className="h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-3.5 py-2 text-sm text-[#0a0a0a] transition-all outline-none placeholder:text-[#767676] focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a]"
+                  className="h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] px-3.5 py-2 text-base text-[#0a0a0a] transition-all outline-none placeholder:text-[#767676] focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a]"
                 />
-                <p className="text-[11px] text-[#6a6a6a]">
+                <p className="text-xs text-[#6a6a6a]">
                   Official full name for your profile and Sekkha temple
                   membership card.
                 </p>
@@ -477,7 +477,7 @@ export function OnboardingPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] bg-[#0a0a0a] text-sm font-semibold text-white shadow-xs transition-all hover:bg-[#1f1f1f] disabled:opacity-50"
+                  className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] bg-[#0a0a0a] text-base font-semibold text-white shadow-xs transition-all hover:bg-[#1f1f1f] disabled:opacity-50"
                 >
                   {submitting ? (
                     "Saving..."
@@ -504,7 +504,7 @@ export function OnboardingPage() {
                     Select School / Campus
                   </span>
                 </div>
-                <span className="rounded-full border border-[#e5e5e5] bg-[#faf5e8] px-2.5 py-0.5 text-[10px] font-semibold text-[#6a6a6a] uppercase">
+                <span className="rounded-full border border-[#e5e5e5] bg-[#faf5e8] px-2.5 py-0.5 text-xs font-semibold text-[#6a6a6a] uppercase">
                   Optional • Can Skip
                 </span>
               </div>
@@ -554,7 +554,7 @@ export function OnboardingPage() {
                             closeMenu()
                             handleOpenRequestModal(query)
                           }}
-                          className="h-8 gap-1 rounded-full px-3 text-[11px] font-bold"
+                          className="h-9 gap-1 rounded-full px-3.5 text-sm font-bold"
                         >
                           <PlusIcon className="size-3.5" />
                           <span>Request &quot;{query.trim()}&quot;</span>
@@ -567,14 +567,14 @@ export function OnboardingPage() {
 
               {/* Social Proof Peer Widget */}
               {profileForm.school && (
-                <div className="space-y-2 rounded-[16px] border border-[#e5e5e5] bg-[#faf5e8] p-4 text-xs shadow-2xs">
+                <div className="space-y-2 rounded-[16px] border border-[#e5e5e5] bg-[#faf5e8] p-4 text-sm shadow-2xs">
                   <div className="flex items-center justify-between">
-                    <span className="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-[#0a0a0a] uppercase">
+                    <span className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-[#0a0a0a] uppercase">
                       <UsersIcon className="size-3.5 text-[#0a0a0a]" />
                       <span>Alumni Community</span>
                     </span>
                     {stats && stats.totalInSchool > 0 && (
-                      <span className="rounded-full border border-[#22c55e]/30 bg-[#22c55e]/15 px-2 py-0.5 text-[10px] font-bold text-[#22c55e]">
+                      <span className="rounded-full border border-[#22c55e]/30 bg-[#22c55e]/15 px-2.5 py-0.5 text-xs font-bold text-[#22c55e]">
                         Active in Sekkha
                       </span>
                     )}
@@ -620,7 +620,7 @@ export function OnboardingPage() {
                       setErrorMsg(null)
                       setStep("profile")
                     }}
-                    className="h-11 shrink-0 gap-1.5 rounded-[12px] px-4 text-sm font-semibold"
+                    className="h-11 shrink-0 gap-1.5 rounded-[12px] px-4 text-base font-semibold"
                   >
                     <ArrowLeftIcon className="size-4" />
                     <span>Back</span>
@@ -631,7 +631,7 @@ export function OnboardingPage() {
                     variant="primary"
                     disabled={submitting}
                     onClick={() => handleFinishOnboarding(false)}
-                    className="h-11 flex-1 gap-2 rounded-[12px] text-sm font-semibold"
+                    className="h-11 flex-1 gap-2 rounded-[12px] text-base font-semibold"
                   >
                     {submitting ? (
                       "Finishing..."
@@ -648,7 +648,7 @@ export function OnboardingPage() {
                   type="button"
                   disabled={submitting}
                   onClick={() => handleFinishOnboarding(true)}
-                  className="w-full cursor-pointer py-2 text-center text-xs font-semibold text-[#6a6a6a] transition-colors hover:text-[#0a0a0a] disabled:opacity-50"
+                  className="w-full cursor-pointer py-2 text-center text-sm font-semibold text-[#6a6a6a] transition-colors hover:text-[#0a0a0a] disabled:opacity-50"
                 >
                   Skip this step →
                 </button>

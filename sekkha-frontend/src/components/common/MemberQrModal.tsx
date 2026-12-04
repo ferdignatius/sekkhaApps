@@ -75,7 +75,7 @@ export function MemberQrModal({
             viewBox="0 0 256 256"
           />
         ) : (
-          <div className="flex size-[208px] items-center justify-center text-xs font-semibold text-text-muted">
+          <div className="flex size-[208px] items-center justify-center text-sm font-semibold text-text-muted">
             QR Code unavailable
           </div>
         )}
@@ -84,7 +84,7 @@ export function MemberQrModal({
         {memberIdStr || "—"}
       </p>
       {name && (
-        <p className="mt-1 text-xs font-semibold text-text-muted sm:text-sm">
+        <p className="mt-1 text-sm font-semibold text-text-muted sm:text-base">
           {name}
         </p>
       )}
@@ -102,18 +102,18 @@ export function MemberQrModal({
         <DialogContent
           aria-labelledby="member-qr-modal-title"
           showCloseButton={false}
-          className="rounded-[24px] border border-hairline bg-[#fffaf0] p-6 font-sans text-sm text-[#0a0a0a] shadow-lg sm:max-w-md"
+          className="rounded-[24px] border border-hairline bg-[#fffaf0] p-6 font-sans text-base text-[#0a0a0a] shadow-lg sm:max-w-md"
         >
           <div className="mb-3 flex items-start justify-between gap-3 border-b border-[#e5e5e5] pb-3 text-left">
             <DialogHeader className="p-0 text-left">
               <DialogTitle
                 id="member-qr-modal-title"
-                className="text-base font-bold text-[#0a0a0a]"
+                className="text-lg font-bold text-[#0a0a0a]"
               >
                 {title}
               </DialogTitle>
               {description && (
-                <DialogDescription className="mt-0.5 text-xs font-medium text-[#6a6a6a]">
+                <DialogDescription className="mt-0.5 text-sm font-medium text-[#6a6a6a]">
                   {description}
                 </DialogDescription>
               )}
@@ -135,7 +135,7 @@ export function MemberQrModal({
               variant="filled"
               type="button"
               onClick={onClose}
-              className="min-h-[44px] w-full rounded-[14px] text-sm font-semibold active:scale-[0.98]"
+              className="min-h-[44px] w-full rounded-[14px] text-base font-semibold active:scale-[0.98]"
             >
               Done
             </Button>
@@ -163,7 +163,7 @@ export function MemberQrModal({
         <DrawerPrimitive.Content
           data-slot="drawer-content"
           aria-labelledby="member-qr-modal-title"
-          className="fixed inset-x-0 bottom-0 z-[100] flex h-auto max-h-[85dvh] flex-col overflow-hidden rounded-t-[28px] border-t border-[#e5dec9] bg-[#fffaf0] p-0 font-sans text-sm text-[#0a0a0a] shadow-[0_-10px_28px_-4px_rgba(10,10,10,0.12)] backdrop-blur-none outline-none"
+          className="fixed inset-x-0 bottom-0 z-[100] flex h-auto max-h-[85dvh] flex-col overflow-hidden rounded-t-[28px] border-t border-[#e5dec9] bg-[#fffaf0] p-0 font-sans text-base text-[#0a0a0a] shadow-[0_-10px_28px_-4px_rgba(10,10,10,0.12)] backdrop-blur-none outline-none"
         >
           {/* Compact Drag Handle */}
           <div className="flex shrink-0 items-center justify-center bg-[#fffaf0] py-3">
@@ -176,12 +176,12 @@ export function MemberQrModal({
               <DrawerHeader className="p-0 text-left">
                 <DrawerTitle
                   id="member-qr-modal-title"
-                  className="text-sm font-bold text-[#0a0a0a]"
+                  className="text-lg font-bold text-[#0a0a0a]"
                 >
                   {title}
                 </DrawerTitle>
                 {description && (
-                  <DrawerDescription className="mt-0.5 text-xs font-medium text-[#6a6a6a]">
+                  <DrawerDescription className="mt-0.5 text-sm font-medium text-[#6a6a6a]">
                     {description}
                   </DrawerDescription>
                 )}
@@ -205,7 +205,7 @@ export function MemberQrModal({
               variant="filled"
               type="button"
               onClick={onClose}
-              className="min-h-[44px] w-full rounded-[14px] text-sm font-semibold active:scale-[0.98]"
+              className="min-h-[44px] w-full rounded-[14px] text-base font-semibold active:scale-[0.98]"
             >
               Done
             </Button>

@@ -31,7 +31,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+} from "@/components/base/DropdownMenu"
 import { InfiniteScrollFooter } from "@/components/common/InfiniteScrollFooter"
 import { usePaginatedDropdown } from "@/hooks/usePaginatedDropdown"
 import { useDebouncedSearch } from "@/hooks/useDebounce"
@@ -185,7 +185,7 @@ function SwipeableAttendanceRow({
       {isEditable && (isSwipingRight || isSwipingLeft) && (
         <div
           aria-hidden="true"
-          className={`absolute inset-0 flex items-center justify-between px-4 text-xs font-bold text-white transition-colors ${
+          className={`absolute inset-0 flex items-center justify-between px-4 text-sm font-bold text-white transition-colors ${
             isSwipingRight
               ? Math.abs(swipeOffset) >= SWIPE_THRESHOLD
                 ? "bg-[#1a3a3a]"
@@ -229,13 +229,13 @@ function SwipeableAttendanceRow({
         }`}
       >
         <div className="flex min-w-0 flex-1 items-center gap-2.5">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#e5e5e5] bg-[#faf5e8] text-[11px] font-bold text-[#0a0a0a]">
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#e5e5e5] bg-[#faf5e8] text-xs font-bold text-[#0a0a0a]">
             {getInitials(rec.name)}
           </div>
 
           <div className="min-w-0 flex-1 space-y-0.5">
             <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-              <span className="max-w-full truncate text-[13px] font-bold text-[#0a0a0a] sm:text-sm">
+              <span className="max-w-full truncate text-base font-bold text-[#0a0a0a]">
                 {rec.name}
               </span>
 
@@ -243,7 +243,7 @@ function SwipeableAttendanceRow({
                 <Badge
                   variant="destructive"
                   size="sm"
-                  className="gap-1 px-1.5 py-0 text-[10px] font-semibold"
+                  className="gap-1 px-1.5 py-0 text-xs font-semibold"
                 >
                   <ClockIcon className="size-2.5" />
                   <span>Late (-{rec.late_penalty_applied ?? 15})</span>
@@ -262,7 +262,7 @@ function SwipeableAttendanceRow({
               )}
 
               {rec.badge_activity && (
-                <span className="inline-flex max-w-[180px] items-center gap-1 rounded-full border border-[#e5e5e5] bg-[#faf5e8] px-2 py-0.5 text-[10px] font-semibold text-[#0a0a0a]">
+                <span className="inline-flex max-w-[200px] items-center gap-1 rounded-full border border-[#e5e5e5] bg-[#faf5e8] px-2 py-0.5 text-xs font-semibold text-[#0a0a0a]">
                   <AwardIcon className="size-2.5 shrink-0 text-[#9a6e14]" />
                   <span className="truncate">{rec.badge_activity}</span>
                   <span className="shrink-0 font-bold">
@@ -283,7 +283,7 @@ function SwipeableAttendanceRow({
               )}
             </div>
 
-            <p className="truncate text-[11px] text-[#6a6a6a]">
+            <p className="truncate text-sm text-[#6a6a6a]">
               {metaParts.join(" · ")}
             </p>
           </div>
@@ -291,7 +291,7 @@ function SwipeableAttendanceRow({
 
         {/* Right: Clean Points Text + More Menu (⋮) */}
         <div className="flex shrink-0 items-center gap-1">
-          <span className="text-xs font-bold text-[#0a0a0a] tabular-nums">
+          <span className="text-sm font-bold text-[#0a0a0a] tabular-nums">
             +{totalPoints} Pts
           </span>
 
@@ -310,11 +310,11 @@ function SwipeableAttendanceRow({
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="end"
-                  className="w-48 rounded-2xl border border-[#e5e5e5] bg-[#fffaf0] p-1.5 shadow-lg"
+                  className="w-52 rounded-2xl border border-[#e5e5e5] bg-[#fffaf0] p-1.5 shadow-lg"
                 >
                   <DropdownMenuItem
                     onClick={() => onOpenBadgePicker(rec)}
-                    className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-[#0a0a0a] hover:bg-[#faf5e8]"
+                    className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 font-semibold text-[#0a0a0a] hover:bg-[#faf5e8]"
                   >
                     <AwardIcon className="size-3.5 text-[#9a6e14]" />
                     <span>
@@ -326,7 +326,7 @@ function SwipeableAttendanceRow({
                   {rec.badge_activity && (
                     <DropdownMenuItem
                       onClick={() => onRemoveBadgeActivity(rec.user_id)}
-                      className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-[#6a6a6a] hover:bg-[#faf5e8] hover:text-[#0a0a0a]"
+                      className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 font-semibold text-[#6a6a6a] hover:bg-[#faf5e8] hover:text-[#0a0a0a]"
                     >
                       <XIcon className="size-3.5" />
                       <span>Remove Service Role</span>
@@ -335,7 +335,7 @@ function SwipeableAttendanceRow({
                   {canWaiveLate && rec.is_late && (
                     <DropdownMenuItem
                       onClick={() => onWaiveLate(rec.user_id)}
-                      className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-[#0a0a0a] hover:bg-[#faf5e8]"
+                      className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 font-semibold text-[#0a0a0a] hover:bg-[#faf5e8]"
                     >
                       <ClockIcon className="size-3.5 text-amber-600" />
                       <span>Remove Late Status</span>
@@ -344,7 +344,7 @@ function SwipeableAttendanceRow({
                   <DropdownMenuSeparator className="my-1 border-t border-[#e5e5e5]" />
                   <DropdownMenuItem
                     onClick={() => onRequestDelete(rec)}
-                    className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50"
+                    className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 font-semibold text-rose-700 hover:bg-rose-50"
                   >
                     <Trash2Icon className="size-3.5 text-rose-600" />
                     <span>Remove Check-In</span>
@@ -828,7 +828,7 @@ export function AttendanceListSheet({
     <div className="space-y-4 text-left font-sans">
       {canBatchEdit && (
         <div className="flex items-center justify-between gap-2 rounded-xl border border-hairline bg-surface-soft px-3 py-2.5">
-          <span className="text-xs font-medium text-muted-foreground">
+          <span className="text-sm font-medium text-muted-foreground">
             Assign service role badges to attendees
           </span>
           <Button
@@ -845,7 +845,7 @@ export function AttendanceListSheet({
         <button
           type="button"
           onClick={() => setFilterMethod("all")}
-          className={`inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold transition-all ${
+          className={`inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-bold transition-all ${
             filterMethod === "all"
               ? "border-[#0a0a0a] bg-[#0a0a0a] text-white shadow-2xs"
               : "border-[#e5e5e5] bg-[#fffaf0] text-[#0a0a0a] hover:bg-[#faf5e8]"
@@ -859,7 +859,7 @@ export function AttendanceListSheet({
         <button
           type="button"
           onClick={() => setFilterMethod(filterMethod === "qr" ? "all" : "qr")}
-          className={`inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold transition-all ${
+          className={`inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-bold transition-all ${
             filterMethod === "qr"
               ? "border-[#0a0a0a] bg-[#0a0a0a] text-white shadow-2xs"
               : "border-[#e5e5e5] bg-[#fffaf0] text-[#0a0a0a] hover:bg-[#faf5e8]"
@@ -875,7 +875,7 @@ export function AttendanceListSheet({
           onClick={() =>
             setFilterMethod(filterMethod === "manual" ? "all" : "manual")
           }
-          className={`inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold transition-all ${
+          className={`inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-bold transition-all ${
             filterMethod === "manual"
               ? "border-[#0a0a0a] bg-[#0a0a0a] text-white shadow-2xs"
               : "border-[#e5e5e5] bg-[#fffaf0] text-[#0a0a0a] hover:bg-[#faf5e8]"
@@ -892,7 +892,7 @@ export function AttendanceListSheet({
             onClick={() =>
               setFilterMethod(filterMethod === "late" ? "all" : "late")
             }
-            className={`inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold transition-all ${
+            className={`inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-bold transition-all ${
               filterMethod === "late"
                 ? "border-rose-700 bg-rose-600 text-white shadow-2xs"
                 : "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
@@ -919,7 +919,7 @@ export function AttendanceListSheet({
               }
             }}
             placeholder="Search by member name or ID..."
-            className="min-h-[42px] w-full rounded-full border border-[#e5e5e5] bg-[#fffaf0] pr-10 pl-10 text-xs text-[#0a0a0a] shadow-2xs placeholder:text-[#767676] focus:border-[#0a0a0a] focus:bg-[#faf5e8] focus:outline-none sm:text-sm"
+            className="min-h-[42px] w-full rounded-full border border-[#e5e5e5] bg-[#fffaf0] pr-10 pl-10 text-base text-[#0a0a0a] shadow-2xs placeholder:text-[#767676] focus:border-[#0a0a0a] focus:bg-[#faf5e8] focus:outline-none"
           />
           {searchQuery && (
             <button
@@ -940,12 +940,12 @@ export function AttendanceListSheet({
           <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-[#faf5e8] text-[#6a6a6a]">
             <SearchIcon className="size-6 text-[#6a6a6a]" />
           </div>
-          <h4 className="mt-3 text-sm font-bold text-[#0a0a0a]">
+          <h4 className="mt-3 text-base font-bold text-[#0a0a0a]">
             {displayRecords.length === 0
               ? "No attendees recorded yet"
               : "No attendees matching your search"}
           </h4>
-          <p className="mt-1 text-xs text-[#6a6a6a]">
+          <p className="mt-1 text-sm text-[#6a6a6a]">
             {displayRecords.length === 0
               ? "Open the live camera scanner to start checking in members."
               : `Search query "${searchQuery}" did not return any records.`}
@@ -957,7 +957,7 @@ export function AttendanceListSheet({
                 setSearchQuery("")
                 setFilterMethod("all")
               }}
-              className="mt-4 inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border border-[#e5e5e5] bg-[#faf5e8] px-4 py-1.5 text-xs font-semibold text-[#0a0a0a] shadow-xs hover:bg-[#ebe6d6]"
+              className="mt-4 inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border border-[#e5e5e5] bg-[#faf5e8] px-4 py-1.5 text-sm font-semibold text-[#0a0a0a] shadow-xs hover:bg-[#ebe6d6]"
             >
               Reset Search Filter
             </button>
@@ -1039,10 +1039,10 @@ export function AttendanceListSheet({
             {preview?.rows.map((row) => (
               <li key={row.user_id} className="flex items-start justify-between gap-3 border-b border-hairline pb-2">
                 <span className="min-w-0 break-words">
-                  <span className="block font-semibold">{roleChanges[row.user_id]?.name}</span>
+                  <span className="block text-base font-semibold">{roleChanges[row.user_id]?.name}</span>
                   <span className="text-muted-foreground">{row.badge_activity ?? "No service role"}</span>
                 </span>
-                <span className="shrink-0 tabular-nums">{row.point_delta > 0 ? "+" : ""}{row.point_delta} pts</span>
+                <span className="shrink-0 text-base font-semibold tabular-nums">{row.point_delta > 0 ? "+" : ""}{row.point_delta} pts</span>
               </li>
             ))}
           </ul>
@@ -1066,10 +1066,10 @@ export function AttendanceListSheet({
                   <AwardIcon className="size-3.5 text-[#0a0a0a]" />
                   Service Role Assignment
                 </span>
-                <h3 className="mt-1 text-base font-bold text-[#0a0a0a]">
+                <h3 className="mt-1 text-lg font-bold text-[#0a0a0a]">
                   {badgePickerTarget.name}
                 </h3>
-                <p className="text-xs text-[#6a6a6a]">
+                <p className="text-sm text-[#6a6a6a]">
                   Select the duty role performed by this member for seva bonus
                   points.
                 </p>
@@ -1084,7 +1084,7 @@ export function AttendanceListSheet({
             </div>
 
             {loadingBadges ? (
-              <div className="py-8 text-center text-xs text-[#6a6a6a]">
+              <div className="py-8 text-center text-sm text-[#6a6a6a]">
                 Loading service roles...
               </div>
             ) : (
@@ -1098,7 +1098,7 @@ export function AttendanceListSheet({
                   onClick={() =>
                     handleAssignBadgeActivity(badgePickerTarget.user_id, null)
                   }
-                  className={`flex min-h-[44px] w-full cursor-pointer items-center justify-between rounded-[14px] border p-3 text-xs font-semibold transition-all ${
+                  className={`flex min-h-[44px] w-full cursor-pointer items-center justify-between rounded-[14px] border p-3 text-base font-semibold transition-all ${
                     !badgePickerTarget.badge_activity_id
                       ? "border-2 border-[#0a0a0a] bg-[#faf5e8] text-[#0a0a0a] shadow-xs"
                       : "border border-[#e5e5e5] bg-[#fffaf0] text-[#0a0a0a] hover:bg-[#faf5e8]"
@@ -1124,7 +1124,7 @@ export function AttendanceListSheet({
                           act.id
                         )
                       }
-                      className={`flex min-h-[44px] w-full cursor-pointer items-center justify-between rounded-[14px] border p-3 text-xs transition-all ${
+                      className={`flex min-h-[44px] w-full cursor-pointer items-center justify-between rounded-[14px] border p-3 text-base transition-all ${
                         isSelected
                           ? "border-2 border-[#0a0a0a] bg-[#faf5e8] font-bold text-[#0a0a0a] shadow-xs"
                           : "border border-[#e5e5e5] bg-[#fffaf0] text-[#0a0a0a] hover:bg-[#faf5e8]"
@@ -1136,7 +1136,7 @@ export function AttendanceListSheet({
                           {act.label}
                         </span>
                       </div>
-                      <span className="rounded-full border border-[#e5e5e5] bg-[#faf5e8] px-2 py-0.5 text-[11px] font-bold text-[#0a0a0a]">
+                      <span className="rounded-full border border-[#e5e5e5] bg-[#faf5e8] px-2 py-0.5 text-xs font-bold text-[#0a0a0a]">
                         +{bonus} Pts
                       </span>
                     </button>

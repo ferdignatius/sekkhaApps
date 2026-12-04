@@ -141,10 +141,10 @@ function PointsLedgerContent({ endpoint }: { endpoint: string }) {
     <div data-testid="points-ledger-section" className="space-y-3 sm:space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h3 className="text-sm font-bold text-ink sm:text-base">
+          <h3 className="text-base font-bold text-ink sm:text-lg">
             Karma Points History
           </h3>
-          <p className="hidden text-xs text-text-muted sm:block">
+          <p className="hidden text-sm text-text-muted sm:block">
             Track points earned from attendance, duties, and community events.
           </p>
         </div>
@@ -192,17 +192,17 @@ function PointsLedgerContent({ endpoint }: { endpoint: string }) {
           <div className="mx-auto mb-2.5 flex size-10 items-center justify-center rounded-full bg-rose-100 text-rose-600">
             <AlertCircleIcon className="size-5" />
           </div>
-          <p className="text-sm font-bold text-ink">
+          <p className="text-base font-bold text-ink">
             Unable to load points history
           </p>
-          <p className="mt-1 text-xs text-text-muted">{error}</p>
+          <p className="mt-1 text-sm text-text-muted">{error}</p>
           <div className="mt-4">
             <Button
               type="button"
               variant="secondary"
               size="sm"
               onClick={() => void fetchHistory({ isManualRefresh: true })}
-              className="h-10 rounded-[12px] px-4 text-xs font-bold"
+              className="h-10 rounded-[12px] px-4 text-sm font-bold"
             >
               Try Again
             </Button>
@@ -213,8 +213,8 @@ function PointsLedgerContent({ endpoint }: { endpoint: string }) {
           <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-[14px] border border-hairline bg-canvas text-text-muted">
             <Bolt className="size-5" />
           </div>
-          <p className="text-sm font-bold text-ink">No point history yet</p>
-          <p className="mt-1 text-xs text-text-muted">
+          <p className="text-base font-bold text-ink">No point history yet</p>
+          <p className="mt-1 text-sm text-text-muted">
             Attend weekly activities or scan event QR codes to start collecting
             Karma Points!
           </p>
@@ -248,10 +248,10 @@ function PointsLedgerContent({ endpoint }: { endpoint: string }) {
                       </div>
 
                       <div className="min-w-0 space-y-0.5">
-                        <p className="truncate text-xs font-bold text-ink sm:text-sm">
+                        <p className="truncate text-base font-bold text-ink">
                           {tx.description || getTxCategoryLabel(tx.type)}
                         </p>
-                        <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium text-text-muted">
+                        <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-text-muted">
                           <span className="inline-flex items-center gap-1 tabular-nums">
                             <CalendarIcon className="size-3" />
                             {formatTxDate(tx.created_at)}
@@ -263,7 +263,7 @@ function PointsLedgerContent({ endpoint }: { endpoint: string }) {
                     </div>
 
                     <span
-                      className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold tabular-nums ${
+                      className={`shrink-0 rounded-full px-2.5 py-1 text-sm font-bold tabular-nums ${
                         isPositive
                           ? "bg-emerald-50 text-emerald-700"
                           : "bg-rose-50 text-rose-700"

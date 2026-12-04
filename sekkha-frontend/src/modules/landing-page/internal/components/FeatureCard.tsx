@@ -289,7 +289,7 @@ export function FeatureCard({
         <h3 className="text-xl font-extrabold tracking-tight text-sekkha-ink sm:text-2xl">
           {title}
         </h3>
-        <p className="text-body-sm mx-auto mt-2.5 max-w-[440px] leading-relaxed text-sekkha-slate">
+        <p className="text-body-md mx-auto mt-2.5 max-w-[440px] leading-relaxed text-sekkha-slate">
           {truncated}
         </p>
       </div>

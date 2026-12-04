@@ -34,7 +34,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+} from "@/components/base/DropdownMenu"
 
 const SCHOOL_TYPES = [
   { value: "SMP", label: "Junior High School (SMP)" },
@@ -204,10 +204,10 @@ export function SchoolDetailPage() {
       <main className="min-h-screen bg-[#fffaf0] p-6 text-left font-sans">
         <Card className="mx-auto max-w-md rounded-[20px] border border-[#e5e5e5] bg-[#faf5e8] p-8 text-center shadow-2xs">
           <GraduationCapIcon className="mx-auto size-12 text-[#6a6a6a]/40" />
-          <h2 className="mt-4 text-base font-bold text-[#0a0a0a]">
+          <h2 className="mt-4 text-lg font-bold text-[#0a0a0a]">
             Institution Not Found
           </h2>
-          <p className="mt-1 text-xs text-[#6a6a6a]">
+          <p className="mt-1 text-sm text-[#6a6a6a]">
             The requested school or university record could not be found.
           </p>
           <Button
@@ -247,10 +247,10 @@ export function SchoolDetailPage() {
               <GraduationCapIcon className="size-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <h1 className="truncate text-xl font-semibold tracking-tight text-[#0a0a0a]">
+              <h1 className="text-2xl truncate font-semibold tracking-tight text-[#0a0a0a] sm:text-3xl">
                 {school.name}
               </h1>
-              <p className="truncate text-xs text-[#6a6a6a]">
+              <p className="truncate text-sm text-[#6a6a6a]">
                 Manage educational institution profile and master data
               </p>
             </div>
@@ -260,7 +260,7 @@ export function SchoolDetailPage() {
         {/* Feedback Message */}
         {feedback && (
           <div
-            className={`flex items-center justify-between gap-3 rounded-[14px] border p-3.5 text-xs font-medium ${
+            className={`flex items-center justify-between gap-3 rounded-[14px] border p-3.5 text-sm font-medium ${
               feedback.type === "success"
                 ? "border-emerald-600/30 bg-emerald-50 text-emerald-800"
                 : "border-destructive/30 bg-destructive/10 text-destructive"
@@ -288,7 +288,7 @@ export function SchoolDetailPage() {
         <div className="flex items-center justify-between gap-3 rounded-[16px] border border-[#e5dec9] bg-[#faf5e8] px-4 py-3">
           <div className="flex items-center gap-2.5">
             <UsersIcon className="size-4 text-[#6a6a6a]" aria-hidden="true" />
-            <span className="text-xs font-medium text-[#6a6a6a]">
+            <span className="text-sm font-medium text-[#6a6a6a]">
               <strong className="font-semibold tabular-nums text-[#0a0a0a]">
                 {memberCount}
               </strong>{" "}
@@ -328,17 +328,17 @@ export function SchoolDetailPage() {
                       setFeedback(null)
                       setIsEditing(true)
                     }}
-                    className="cursor-pointer gap-2 rounded-[10px] text-xs font-semibold text-[#0a0a0a]"
+                    className="cursor-pointer gap-2 rounded-[10px] font-semibold text-[#0a0a0a]"
                   >
-                    <PencilIcon className="size-3.5" aria-hidden="true" />
+                    <PencilIcon className="size-4" aria-hidden="true" />
                     <span>Edit Institution</span>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator className="my-1 bg-[#e5dec9]" />
                   <DropdownMenuItem
                     onClick={() => setShowDeleteModal(true)}
-                    className="cursor-pointer gap-2 rounded-[10px] text-xs font-semibold text-destructive focus:bg-destructive/10 focus:text-destructive"
+                    className="cursor-pointer gap-2 rounded-[10px] font-semibold text-destructive focus:bg-destructive/10 focus:text-destructive"
                   >
-                    <Trash2Icon className="size-3.5" aria-hidden="true" />
+                    <Trash2Icon className="size-4" aria-hidden="true" />
                     <span>Delete Institution</span>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -351,18 +351,18 @@ export function SchoolDetailPage() {
         {!isEditing ? (
           <div className="divide-y divide-[#e5dec9] overflow-hidden rounded-[20px] border border-[#e5dec9] bg-[#faf5e8]">
             <div className="px-4 py-3.5 sm:px-6 sm:py-4">
-              <p className="text-[11px] font-medium text-[#6a6a6a]">
+              <p className="text-sm font-medium text-[#6a6a6a]">
                 Institution Name
               </p>
-              <p className="mt-1 text-sm font-semibold text-[#0a0a0a] sm:text-base">
+              <p className="mt-1 text-base font-semibold text-[#0a0a0a]">
                 {school.name}
               </p>
             </div>
             <div className="px-4 py-3.5 sm:px-6 sm:py-4">
-              <p className="text-[11px] font-medium text-[#6a6a6a]">
+              <p className="text-sm font-medium text-[#6a6a6a]">
                 Education Level
               </p>
-              <p className="mt-1 text-sm font-semibold text-[#0a0a0a]">
+              <p className="mt-1 text-base font-semibold text-[#0a0a0a]">
                 {SCHOOL_TYPES.find((t) => t.value === (school.type || "Umum"))
                   ?.label ||
                   school.type ||
@@ -370,10 +370,10 @@ export function SchoolDetailPage() {
               </p>
             </div>
             <div className="px-4 py-3.5 sm:px-6 sm:py-4">
-              <p className="text-[11px] font-medium text-[#6a6a6a]">
+              <p className="text-sm font-medium text-[#6a6a6a]">
                 Active in Onboarding
               </p>
-              <p className="mt-1 text-sm font-semibold text-[#0a0a0a]">
+              <p className="mt-1 text-base font-semibold text-[#0a0a0a]">
                 {school.is_active !== false
                   ? "Visible during registration"
                   : "Hidden from registration"}
@@ -407,10 +407,10 @@ export function SchoolDetailPage() {
             {isAdmin && (
               <div className="flex items-center justify-between gap-4 rounded-[14px] border border-[#e5dec9] bg-[#fffaf0] p-3.5 sm:p-4">
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-[#0a0a0a]">
+                  <p className="text-base font-semibold text-[#0a0a0a]">
                     Active in Onboarding
                   </p>
-                  <p className="mt-0.5 text-[11px] leading-relaxed text-[#6a6a6a]">
+                  <p className="mt-0.5 text-sm leading-relaxed text-[#6a6a6a]">
                     Members can search and select this institution during
                     registration.
                   </p>
@@ -440,7 +440,7 @@ export function SchoolDetailPage() {
                     setIsActive(school.is_active !== false)
                     setIsEditing(false)
                   }}
-                  className="min-h-11 w-full rounded-full border border-[#e5dec9] bg-[#fffaf0] text-xs font-semibold text-[#0a0a0a] hover:bg-[#efe8d6] sm:w-auto sm:px-5"
+                  className="min-h-11 w-full rounded-full border border-[#e5dec9] bg-[#fffaf0] text-base font-semibold text-[#0a0a0a] hover:bg-[#efe8d6] sm:w-auto sm:px-5"
                 >
                   Cancel
                 </Button>
@@ -448,7 +448,7 @@ export function SchoolDetailPage() {
                 <Button
                   type="submit"
                   disabled={saving}
-                  className="min-h-11 w-full rounded-full bg-[#0a0a0a] px-6 text-xs font-semibold text-white shadow-2xs hover:bg-[#262626] sm:w-auto"
+                  className="min-h-11 w-full rounded-full bg-[#0a0a0a] px-6 text-base font-semibold text-white shadow-2xs hover:bg-[#262626] sm:w-auto"
                 >
                   {saving ? "Saving Changes..." : "Save Changes"}
                 </Button>
@@ -462,11 +462,11 @@ export function SchoolDetailPage() {
       <Dialog open={showDeleteModal} onOpenChange={setShowDeleteModal}>
         <DialogContent className="rounded-[20px] border border-[#e5e5e5] bg-[#fffaf0] p-6 shadow-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-base font-bold text-destructive">
+            <DialogTitle className="flex items-center gap-2 text-lg font-bold text-destructive">
               <AlertTriangleIcon className="size-5" />
               Delete Institution?
             </DialogTitle>
-            <DialogDescription className="text-xs text-[#6a6a6a]">
+            <DialogDescription className="text-sm text-[#6a6a6a]">
               Are you sure you want to permanently remove{" "}
               <strong className="text-[#0a0a0a]">"{school.name}"</strong>? If
               any congregation members are currently associated with this
@@ -477,7 +477,7 @@ export function SchoolDetailPage() {
             <Button
               variant="outline"
               onClick={() => setShowDeleteModal(false)}
-              className="rounded-[10px] border border-[#e5e5e5] bg-[#faf5e8] text-xs font-semibold text-[#0a0a0a] hover:bg-[#ebe6d6]"
+              className="rounded-[10px] border border-[#e5e5e5] bg-[#faf5e8] text-base font-semibold text-[#0a0a0a] hover:bg-[#ebe6d6]"
             >
               Cancel
             </Button>
@@ -485,7 +485,7 @@ export function SchoolDetailPage() {
               variant="destructive"
               disabled={deleting}
               onClick={() => void handleDelete()}
-              className="rounded-[10px] bg-destructive text-xs font-bold text-white hover:bg-destructive/90"
+              className="rounded-[10px] bg-destructive text-base font-bold text-white hover:bg-destructive/90"
             >
               {deleting ? "Deleting..." : "Confirm Delete"}
             </Button>
@@ -500,11 +500,11 @@ export function SchoolDetailPage() {
       >
         <DialogContent className="rounded-[20px] border border-[#e5e5e5] bg-[#fffaf0] p-6 shadow-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-base font-bold text-clay-warning">
+            <DialogTitle className="flex items-center gap-2 text-lg font-bold text-clay-warning">
               <AlertTriangleIcon className="size-5" />
               Institution Currently Linked
             </DialogTitle>
-            <DialogDescription className="space-y-3 pt-2 text-xs text-[#6a6a6a]">
+            <DialogDescription className="space-y-3 pt-2 text-sm text-[#6a6a6a]">
               <p>{conflictMessage}</p>
               <div className="rounded-[12px] border border-clay-warning/30 bg-clay-warning/10 p-3 text-[#0a0a0a]">
                 <strong className="text-clay-warning">Recommended action:</strong> Deactivate this institution
@@ -518,14 +518,14 @@ export function SchoolDetailPage() {
             <Button
               variant="outline"
               onClick={() => setConflictMessage(null)}
-              className="rounded-[10px] border border-[#e5e5e5] bg-[#faf5e8] text-xs font-semibold text-[#0a0a0a] hover:bg-[#ebe6d6]"
+              className="rounded-[10px] border border-[#e5e5e5] bg-[#faf5e8] text-base font-semibold text-[#0a0a0a] hover:bg-[#ebe6d6]"
             >
               Dismiss
             </Button>
             <Button
               onClick={() => void handleDeactivateInstead()}
               disabled={saving}
-              className="rounded-[10px] bg-[#0a0a0a] text-xs font-bold text-white hover:bg-[#262626]"
+              className="rounded-[10px] bg-[#0a0a0a] text-base font-bold text-white hover:bg-[#262626]"
             >
               Deactivate Instead
             </Button>

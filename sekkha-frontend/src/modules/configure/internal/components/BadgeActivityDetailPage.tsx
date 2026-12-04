@@ -200,15 +200,15 @@ export function BadgeActivityDetailPage() {
       <main className="min-h-screen bg-[#fffaf0] p-6 text-center font-sans">
         <div className="mx-auto max-w-md rounded-[16px] border border-[#e5e5e5] bg-[#faf5e8] p-8 shadow-2xs">
           <AlertTriangleIcon className="mx-auto size-12 text-destructive" />
-          <h2 className="mt-4 text-base font-bold text-[#0a0a0a]">
+          <h2 className="mt-4 text-lg font-bold text-[#0a0a0a]">
             Badge Activity Not Found
           </h2>
-          <p className="mt-1 text-xs text-[#6a6a6a]">{errorMessage}</p>
+          <p className="mt-1 text-sm text-[#6a6a6a]">{errorMessage}</p>
           <Button
             onClick={() =>
               void navigate({ to: "/configure/master/badge-activity" })
             }
-            className="mt-6 rounded-[12px] bg-[#0a0a0a] text-xs font-bold text-white hover:bg-[#262626]"
+            className="mt-6 rounded-[12px] bg-[#0a0a0a] text-base font-bold text-white hover:bg-[#262626]"
           >
             Back to List
           </Button>
@@ -242,7 +242,7 @@ export function BadgeActivityDetailPage() {
               <span className="flex size-9 items-center justify-center rounded-[10px] bg-clay-ochre/20 text-[#0a0a0a]">
                 <AwardIcon className="size-5 text-clay-ochre" />
               </span>
-              <h1 className="text-xl font-black text-[#0a0a0a] sm:text-2xl">
+              <h1 className="text-2xl font-black text-[#0a0a0a] sm:text-3xl">
                 {item?.label}
               </h1>
             </div>
@@ -255,10 +255,11 @@ export function BadgeActivityDetailPage() {
             <Button
               type="button"
               variant="outline"
+              size="sm"
               onClick={() => setShowDeleteModal(true)}
-              className="self-start rounded-[10px] border border-destructive/30 text-xs font-bold text-destructive hover:bg-destructive/10 sm:self-auto"
+              className="self-start rounded-[10px] border border-destructive/30 text-sm font-bold text-destructive hover:bg-destructive/10 sm:self-auto"
             >
-              <Trash2Icon className="mr-1.5 size-3.5" />
+              <Trash2Icon className="mr-1.5 size-4" />
               <span>Delete Role</span>
             </Button>
           )}
@@ -266,7 +267,7 @@ export function BadgeActivityDetailPage() {
 
         {/* Success Alert */}
         {successNotice && (
-          <div className="flex items-center justify-between rounded-[12px] border border-clay-success/30 bg-clay-success/15 p-3 text-xs text-clay-success">
+          <div className="flex items-center justify-between rounded-[12px] border border-clay-success/30 bg-clay-success/15 p-3 text-sm text-clay-success">
             <div className="flex items-center gap-2">
               <CheckCircle2Icon className="size-4 text-clay-success" />
               <span>Badge activity updated successfully.</span>
@@ -282,7 +283,7 @@ export function BadgeActivityDetailPage() {
 
         {/* Error Alert */}
         {errorMessage && (
-          <div className="flex items-center gap-2 rounded-[12px] border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
+          <div className="flex items-center gap-2 rounded-[12px] border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
             <AlertTriangleIcon className="size-4 text-destructive" />
             <span>{errorMessage}</span>
           </div>
@@ -295,7 +296,7 @@ export function BadgeActivityDetailPage() {
             <div>
               <label
                 htmlFor="label"
-                className="block text-xs font-bold tracking-wider text-[#0a0a0a] uppercase"
+                className="block text-sm font-bold text-[#0a0a0a]"
               >
                 Role Name / Label <span className="text-destructive">*</span>
               </label>
@@ -306,24 +307,24 @@ export function BadgeActivityDetailPage() {
                 required
                 value={label}
                 onChange={(e) => setLabel(e.target.value)}
-                className="mt-1.5 h-10 w-full rounded-[10px] border border-[#e5e5e5] bg-[#fffaf0] px-3 text-xs font-semibold text-[#0a0a0a] placeholder:text-[#8a8a8a] focus:border-[#0a0a0a] focus:bg-[#fffaf0] focus:outline-none disabled:bg-[#ebe6d6]"
+                className="mt-1.5 h-11 w-full rounded-[10px] border border-[#e5e5e5] bg-[#fffaf0] px-3 text-base font-semibold text-[#0a0a0a] placeholder:text-[#8a8a8a] focus:border-[#0a0a0a] focus:bg-[#fffaf0] focus:outline-none disabled:bg-[#ebe6d6]"
               />
             </div>
 
             {/* Code Field (Auto-synced Read-Only) */}
             <div>
               <div className="flex items-center justify-between">
-                <label className="block text-xs font-bold tracking-wider text-[#0a0a0a] uppercase">
+                <label className="block text-sm font-bold text-[#0a0a0a]">
                   System Code
                 </label>
-                <span className="flex items-center gap-1 text-[11px] font-medium text-[#6a6a6a]">
+                <span className="flex items-center gap-1 text-xs font-medium text-[#6a6a6a]">
                   <LockIcon className="size-3" /> Read-Only (Auto-synced)
                 </span>
               </div>
-              <div className="mt-1.5 flex h-10 w-full items-center rounded-[10px] border border-[#e5e5e5] bg-[#ebe6d6] px-3 font-mono text-xs font-bold text-[#3a3a3a]">
+              <div className="mt-1.5 flex h-11 w-full items-center rounded-[10px] border border-[#e5e5e5] bg-[#ebe6d6] px-3 font-mono text-base font-bold text-[#3a3a3a]">
                 {autoGeneratedCode}
               </div>
-              <p className="mt-1 text-[11px] text-[#6a6a6a]">
+              <p className="mt-1 text-xs text-[#6a6a6a]">
                 System code automatically synchronizes with the role label in
                 kebab-case format.
               </p>
@@ -333,7 +334,7 @@ export function BadgeActivityDetailPage() {
             <div>
               <label
                 htmlFor="bonusPoints"
-                className="block text-xs font-bold tracking-wider text-[#0a0a0a] uppercase"
+                className="block text-sm font-bold text-[#0a0a0a]"
               >
                 Bonus Karma Points Reward <span className="text-destructive">*</span>
               </label>
@@ -350,9 +351,9 @@ export function BadgeActivityDetailPage() {
                     setBonusPoints(sanitizeIntegerInput(e.target.value))
                   }
                   placeholder="0 – 100"
-                  className="h-10 w-full rounded-[10px] border border-[#e5e5e5] bg-[#fffaf0] pr-12 pl-3 text-base font-bold text-[#0a0a0a] placeholder:text-[#8a8a8a] focus:border-[#0a0a0a] focus:bg-[#fffaf0] focus:outline-none disabled:bg-[#ebe6d6] sm:text-xs"
+                  className="h-11 w-full rounded-[10px] border border-[#e5e5e5] bg-[#fffaf0] pr-12 pl-3 text-base font-bold text-[#0a0a0a] placeholder:text-[#8a8a8a] focus:border-[#0a0a0a] focus:bg-[#fffaf0] focus:outline-none disabled:bg-[#ebe6d6]"
                 />
-                <span className="absolute top-1/2 right-3 -translate-y-1/2 text-xs font-bold text-[#6a6a6a]">
+                <span className="absolute top-1/2 right-3 -translate-y-1/2 text-sm font-bold text-[#6a6a6a]">
                   Pts
                 </span>
               </div>
@@ -362,7 +363,7 @@ export function BadgeActivityDetailPage() {
             <div>
               <label
                 htmlFor="description"
-                className="block text-xs font-bold tracking-wider text-[#0a0a0a] uppercase"
+                className="block text-sm font-bold text-[#0a0a0a]"
               >
                 Description / Responsibilities
               </label>
@@ -373,17 +374,17 @@ export function BadgeActivityDetailPage() {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Describe role responsibilities and scope..."
-                className="mt-1.5 w-full rounded-[10px] border border-[#e5e5e5] bg-[#fffaf0] p-3 text-xs text-[#0a0a0a] placeholder:text-[#8a8a8a] focus:border-[#0a0a0a] focus:bg-[#fffaf0] focus:outline-none disabled:bg-[#ebe6d6]"
+                className="mt-1.5 w-full rounded-[10px] border border-[#e5e5e5] bg-[#fffaf0] p-3 text-base text-[#0a0a0a] placeholder:text-[#8a8a8a] focus:border-[#0a0a0a] focus:bg-[#fffaf0] focus:outline-none disabled:bg-[#ebe6d6]"
               />
             </div>
 
             {/* Active Status Switch */}
             <div className="flex items-center justify-between rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] p-3.5">
               <div>
-                <p className="text-xs font-bold text-[#0a0a0a]">
+                <p className="text-base font-bold text-[#0a0a0a]">
                   Active Status
                 </p>
-                <p className="text-[11px] text-[#6a6a6a]">
+                <p className="text-sm text-[#6a6a6a]">
                   When active, this role appears in event attendance dropdowns.
                 </p>
               </div>
@@ -406,14 +407,14 @@ export function BadgeActivityDetailPage() {
                   onClick={() =>
                     void navigate({ to: "/configure/master/badge-activity" })
                   }
-                  className="rounded-[10px] border border-[#e5e5e5] bg-[#fffaf0] text-xs font-bold text-[#0a0a0a] hover:bg-[#ebe6d6]"
+                  className="rounded-[10px] border border-[#e5e5e5] bg-[#fffaf0] text-base font-bold text-[#0a0a0a] hover:bg-[#ebe6d6]"
                 >
                   Cancel
                 </Button>
                 <Button
                   type="submit"
                   disabled={saving}
-                  className="rounded-[10px] bg-[#0a0a0a] px-5 text-xs font-bold text-white hover:bg-[#262626]"
+                  className="rounded-[10px] bg-[#0a0a0a] px-5 text-base font-bold text-white hover:bg-[#262626]"
                 >
                   {saving ? "Saving Changes..." : "Save Changes"}
                 </Button>
@@ -430,11 +431,11 @@ export function BadgeActivityDetailPage() {
       >
         <DialogContent className="max-w-md rounded-[20px] border border-[#e5e5e5] bg-[#fffaf0] p-6 shadow-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-base font-black text-[#0a0a0a]">
+            <DialogTitle className="flex items-center gap-2 text-lg font-black text-[#0a0a0a]">
               <AlertTriangleIcon className="size-5 text-destructive" />
               <span>Delete Badge Activity</span>
             </DialogTitle>
-            <DialogDescription className="mt-2 text-xs text-[#6a6a6a]">
+            <DialogDescription className="mt-2 text-sm text-[#6a6a6a]">
               Are you sure you want to permanently delete{" "}
               <strong className="text-[#0a0a0a]">{item?.label}</strong> (
               <code>{item?.code}</code>)? This action cannot be undone.
@@ -446,14 +447,14 @@ export function BadgeActivityDetailPage() {
               variant="outline"
               disabled={deleting}
               onClick={() => setShowDeleteModal(false)}
-              className="rounded-[10px] border border-[#e5e5e5] bg-[#faf5e8] text-xs font-bold text-[#0a0a0a] hover:bg-[#ebe6d6]"
+              className="rounded-[10px] border border-[#e5e5e5] bg-[#faf5e8] text-base font-bold text-[#0a0a0a] hover:bg-[#ebe6d6]"
             >
               Cancel
             </Button>
             <Button
               disabled={deleting}
               onClick={() => void handleDelete()}
-              className="rounded-[10px] bg-destructive text-xs font-bold text-white hover:bg-destructive/90"
+              className="rounded-[10px] bg-destructive text-base font-bold text-white hover:bg-destructive/90"
             >
               {deleting ? "Deleting..." : "Delete Permanently"}
             </Button>
@@ -468,16 +469,16 @@ export function BadgeActivityDetailPage() {
       >
         <DialogContent className="max-w-md rounded-[20px] border border-[#e5e5e5] bg-[#fffaf0] p-6 shadow-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-base font-black text-clay-ochre">
+            <DialogTitle className="flex items-center gap-2 text-lg font-black text-clay-ochre">
               <AlertTriangleIcon className="size-5 text-clay-ochre" />
               <span>Cannot Delete In-Use Badge Activity</span>
             </DialogTitle>
-            <DialogDescription className="mt-2 text-xs leading-relaxed text-[#6a6a6a]">
+            <DialogDescription className="mt-2 text-sm leading-relaxed text-[#6a6a6a]">
               {conflictMessage}
             </DialogDescription>
           </DialogHeader>
 
-          <div className="mt-4 rounded-[12px] border border-clay-warning/30 bg-clay-warning/10 p-3.5 text-xs text-[#0a0a0a]">
+          <div className="mt-4 rounded-[12px] border border-clay-warning/30 bg-clay-warning/10 p-3.5 text-sm text-[#0a0a0a]">
             <p className="font-bold text-clay-warning">Recommended Pastoral Care Action:</p>
             <p className="mt-0.5 text-[#3a3a3a]">
               Instead of deleting, deactivate this role so it will no longer
@@ -490,14 +491,14 @@ export function BadgeActivityDetailPage() {
             <Button
               variant="outline"
               onClick={() => setConflictMessage(null)}
-              className="rounded-[10px] border border-[#e5e5e5] bg-[#faf5e8] text-xs font-bold text-[#0a0a0a] hover:bg-[#ebe6d6]"
+              className="rounded-[10px] border border-[#e5e5e5] bg-[#faf5e8] text-base font-bold text-[#0a0a0a] hover:bg-[#ebe6d6]"
             >
               Close
             </Button>
             <Button
               disabled={saving}
               onClick={() => void handleDeactivateInstead()}
-              className="rounded-[10px] bg-[#0a0a0a] text-xs font-bold text-white hover:bg-[#262626]"
+              className="rounded-[10px] bg-[#0a0a0a] text-base font-bold text-white hover:bg-[#262626]"
             >
               {saving ? "Deactivating..." : "Deactivate Instead"}
             </Button>

@@ -70,7 +70,7 @@ export function LeaderboardSection({
                   }}
                 >
                   <span
-                    className="text-body-sm flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-sekkha-hairline bg-white font-bold text-sekkha-ink shadow-xs"
+                    className="text-body-md flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-sekkha-hairline bg-white font-bold text-sekkha-ink shadow-xs"
                     aria-label={`Rank ${entry.rank}`}
                   >
                     {entry.rank}
@@ -84,14 +84,14 @@ export function LeaderboardSection({
                     <span className="text-body-md block truncate font-semibold text-sekkha-ink">
                       {entry.name}
                     </span>
-                    <span className="text-micro font-medium text-sekkha-slate">
+                    <span className="text-body-sm font-medium text-sekkha-slate">
                       {entry.subtitle || "Vihara Member"}
                     </span>
                   </div>
 
                   <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-sekkha-hairline bg-white px-3 py-1">
                     <Bolt className="size-3.5 text-clay-ochre" />
-                    <span className="text-body-sm font-bold text-sekkha-ink tabular-nums">
+                    <span className="text-body-md font-bold text-sekkha-ink tabular-nums">
                       {entry.points.toLocaleString("en-US")} pts
                     </span>
                   </div>
@@ -111,7 +111,7 @@ export function LeaderboardSection({
         >
           <a
             href="/leaderboard"
-            className="text-body-sm inline-flex min-h-[44px] items-center gap-2 rounded-[12px] border border-sekkha-hairline bg-white px-6 py-3 font-semibold text-sekkha-ink transition-colors hover:bg-sekkha-surface"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-[12px] border border-sekkha-hairline bg-white px-6 py-3 text-base font-semibold text-sekkha-ink transition-colors hover:bg-sekkha-surface"
           >
             View full community leaderboard →
           </a>

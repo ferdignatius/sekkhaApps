@@ -7,7 +7,7 @@ import {
   DrawerClose,
   DrawerHeader,
   DrawerFooter,
-  DrawerTitle,
+  DrawerTitle as ShadcnDrawerTitle,
   DrawerDescription,
 } from "@/components/ui/drawer"
 import { cn } from "@/lib/utils"
@@ -60,7 +60,7 @@ export function DrawerContent({
       <DrawerPrimitive.Content
         data-slot="drawer-content"
         className={cn(
-          "fixed inset-x-0 bottom-0 z-50 flex h-[88dvh] max-h-[88dvh] flex-col overflow-hidden rounded-t-[28px] border-t border-[#e5dec9] bg-[#fffaf0] text-sm text-[#0a0a0a] shadow-[0_-10px_28px_-4px_rgba(10,10,10,0.12)] outline-none",
+          "fixed inset-x-0 bottom-0 z-50 flex h-[88dvh] max-h-[88dvh] flex-col overflow-hidden rounded-t-[28px] border-t border-[#e5dec9] bg-[#fffaf0] text-base text-[#0a0a0a] shadow-[0_-10px_28px_-4px_rgba(10,10,10,0.12)] outline-none",
           className
         )}
         {...props}
@@ -77,12 +77,23 @@ export function DrawerContent({
   )
 }
 
+export function DrawerTitle({
+  className,
+  ...props
+}: React.ComponentProps<typeof ShadcnDrawerTitle>) {
+  return (
+    <ShadcnDrawerTitle
+      className={cn("text-lg sm:text-xl", className)}
+      {...props}
+    />
+  )
+}
+
 export {
   DrawerPortal,
   DrawerTrigger,
   DrawerClose,
   DrawerHeader,
   DrawerFooter,
-  DrawerTitle,
   DrawerDescription,
 }

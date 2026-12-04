@@ -330,7 +330,7 @@ export function MemberDetailPage({
                 aria-hidden="true"
               />
             )}
-            <p className="text-xs font-bold">{toast.text}</p>
+            <p className="text-sm font-bold">{toast.text}</p>
           </div>
         </div>
       )}
@@ -403,10 +403,10 @@ export function MemberDetailPage({
                   <AlertTriangleIcon className="size-6" aria-hidden="true" />
                 </div>
                 <div className="space-y-1.5">
-                  <h1 className="text-base font-bold text-ink sm:text-lg">
+                  <h1 className="text-2xl font-bold text-ink sm:text-3xl">
                     Failed to Load Member Profile
                   </h1>
-                  <p className="text-xs leading-relaxed text-text-muted sm:text-sm">
+                  <p className="text-sm leading-relaxed text-text-muted">
                     {loadError}
                   </p>
                 </div>
@@ -439,10 +439,10 @@ export function MemberDetailPage({
                   className="mx-auto size-10 text-text-muted/50"
                   aria-hidden="true"
                 />
-                <h1 className="text-base font-bold text-ink">
+                <h1 className="text-2xl font-bold text-ink sm:text-3xl">
                   Member Not Found
                 </h1>
-                <p className="text-xs text-text-muted">
+                <p className="text-sm text-text-muted">
                   This member profile could not be found or has been deleted.
                 </p>
                 <div className="pt-2">
@@ -498,7 +498,7 @@ export function MemberDetailPage({
               <div className="mt-3 space-y-3">
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h1 className="text-xl font-extrabold tracking-tight break-words text-ink sm:text-2xl">
+                    <h1 className="text-2xl font-extrabold tracking-tight break-words text-ink sm:text-3xl">
                       {member.name}
                     </h1>
                     <Badge
@@ -516,15 +516,15 @@ export function MemberDetailPage({
                   </div>
 
                   {member.username && (
-                    <p className="truncate font-mono text-xs font-semibold text-text-muted sm:text-sm">
+                    <p className="truncate font-mono text-sm font-semibold text-text-muted">
                       @{member.username}
                     </p>
                   )}
 
                   {member.school && (
-                    <p className="flex items-center gap-1.5 pt-0.5 text-xs font-medium text-text-muted">
+                    <p className="flex items-center gap-1.5 pt-0.5 text-sm font-medium text-text-muted">
                       <GraduationCapIcon
-                        className="size-3.5 shrink-0 text-clay-ochre"
+                        className="size-4 shrink-0 text-clay-ochre"
                         aria-hidden="true"
                       />
                       <span className="truncate">{member.school}</span>
@@ -534,7 +534,7 @@ export function MemberDetailPage({
 
                 {/* Compact Inline Stat Pills (Matches ProfilePage) */}
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="inline-flex items-center gap-1.5 rounded-full border border-[#e5dec9] bg-[#faf5e8] px-3.5 py-1.5 text-xs shadow-2xs">
+                  <div className="inline-flex items-center gap-1.5 rounded-full border border-[#e5dec9] bg-[#faf5e8] px-3.5 py-1.5 text-sm shadow-2xs">
                     <Bolt
                       className="size-3.5 shrink-0 text-clay-ochre"
                       aria-hidden="true"
@@ -545,7 +545,7 @@ export function MemberDetailPage({
                     <span className="text-text-muted">Karma Points</span>
                   </div>
 
-                  <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-200/80 bg-amber-50/80 px-3.5 py-1.5 text-xs shadow-2xs">
+                  <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-200/80 bg-amber-50/80 px-3.5 py-1.5 text-sm shadow-2xs">
                     <FlameIcon
                       className="size-3.5 shrink-0 text-amber-600"
                       aria-hidden="true"
@@ -559,7 +559,7 @@ export function MemberDetailPage({
 
                 {/* Structured Account Details Strip (Email, Member ID, Joined) */}
                 {(member.email || memberNumberStr || member.created_at) && (
-                  <div className="grid grid-cols-1 gap-2 rounded-2xl border border-[#e5dec9]/80 bg-surface-soft/75 p-3 text-xs sm:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-2 rounded-2xl border border-[#e5dec9]/80 bg-surface-soft/75 p-3 sm:grid-cols-3">
                     {member.email && (
                       <button
                         type="button"
@@ -570,10 +570,10 @@ export function MemberDetailPage({
                         className="flex min-w-0 cursor-pointer items-center justify-between gap-2 rounded-xl px-2 py-1 text-left transition-colors hover:bg-canvas/70"
                       >
                         <div className="min-w-0">
-                          <span className="block text-[10px] font-bold tracking-wider text-text-muted uppercase">
+                          <span className="block text-xs font-bold tracking-wider text-text-muted uppercase">
                             Email
                           </span>
-                          <span className="block truncate font-medium text-ink">
+                          <span className="block truncate text-base font-medium text-ink">
                             {member.email}
                           </span>
                         </div>
@@ -592,10 +592,10 @@ export function MemberDetailPage({
                         className="flex min-w-0 cursor-pointer items-center justify-between gap-2 rounded-xl px-2 py-1 text-left transition-colors hover:bg-canvas/70"
                       >
                         <div className="min-w-0">
-                          <span className="block text-[10px] font-bold tracking-wider text-text-muted uppercase">
+                          <span className="block text-xs font-bold tracking-wider text-text-muted uppercase">
                             Member ID
                           </span>
-                          <span className="block truncate font-mono font-semibold text-ink">
+                          <span className="block truncate font-mono text-base font-semibold text-ink">
                             {memberNumberStr}
                           </span>
                         </div>
@@ -616,14 +616,14 @@ export function MemberDetailPage({
                     {member.created_at && (
                       <div className="flex min-w-0 items-center gap-2 px-2 py-1">
                         <CalendarIcon
-                          className="size-3.5 shrink-0 text-text-muted"
+                          className="size-4 shrink-0 text-text-muted"
                           aria-hidden="true"
                         />
                         <div className="min-w-0">
-                          <span className="block text-[10px] font-bold tracking-wider text-text-muted uppercase">
+                          <span className="block text-xs font-bold tracking-wider text-text-muted uppercase">
                             Joined
                           </span>
-                          <span className="block truncate font-medium text-ink">
+                          <span className="block truncate text-base font-medium text-ink">
                             {formatMemberDate(member.created_at)}
                           </span>
                         </div>
@@ -711,10 +711,10 @@ export function MemberDetailPage({
                 >
                   <DrawerHeader className="flex shrink-0 flex-row items-start justify-between gap-3 border-b border-hairline px-4 pt-2 pb-3 text-left sm:px-6">
                     <div className="min-w-0 flex-1 space-y-0.5">
-                      <DrawerTitle className="text-base font-bold text-ink">
+                      <DrawerTitle className="text-lg font-bold text-ink">
                         Digital Member Pass
                       </DrawerTitle>
-                      <DrawerDescription className="text-xs text-text-muted">
+                      <DrawerDescription className="text-sm text-text-muted">
                         Present this QR code at temple events for instant
                         check-in.
                       </DrawerDescription>
@@ -796,14 +796,14 @@ export function MemberDetailPage({
                     <DrawerContent className="h-auto max-h-[82dvh] flex-col">
                       <DrawerHeader className="flex flex-row items-start justify-between gap-3 border-b border-hairline px-4 pt-2 pb-3 text-left sm:px-6">
                         <div className="min-w-0 flex-1 space-y-0.5">
-                          <DrawerTitle className="flex items-center gap-2 text-base font-bold text-ink">
+                          <DrawerTitle className="flex items-center gap-2 text-lg font-bold text-ink">
                             <ShieldAlertIcon
                               className="size-4.5 text-clay-teal"
                               aria-hidden="true"
                             />
                             <span>Administrative Actions</span>
                           </DrawerTitle>
-                          <DrawerDescription className="text-xs text-text-muted">
+                          <DrawerDescription className="text-sm text-text-muted">
                             {isSelf
                               ? "Self-management is disabled for governance safety."
                               : isPrivilegedTargetForOrganizer
@@ -844,7 +844,7 @@ export function MemberDetailPage({
                                 : "Reset Password"}
                             </span>
                           </Button>
-                          <p className="px-1 text-[11px] leading-snug text-text-muted">
+                          <p className="px-1 text-xs leading-snug text-text-muted">
                             {resetDisabledReason}
                           </p>
                         </div>

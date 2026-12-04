@@ -298,7 +298,7 @@ export function CollapsibleBottomSheet({
                   }}
                   aria-expanded={expanded}
                   aria-label={expanded ? collapseLabel : expandLabel}
-                  className="flex touch-none cursor-grab flex-col items-center gap-1 rounded-full px-6 py-1.5 text-[10px] font-semibold text-[#6a6a6a] transition-colors select-none hover:bg-black/[0.04] active:cursor-grabbing active:scale-95"
+                  className="flex touch-none cursor-grab flex-col items-center gap-1 rounded-full px-6 py-1.5 text-xs font-semibold text-[#6a6a6a] transition-colors select-none hover:bg-black/[0.04] active:cursor-grabbing active:scale-95"
                 >
                   <span
                     className={cn(

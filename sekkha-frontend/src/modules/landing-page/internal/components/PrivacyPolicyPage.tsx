@@ -34,11 +34,11 @@ export function PrivacyPolicyPage() {
     <div className="relative min-h-screen bg-sekkha-canvas text-sekkha-ink">
       {/* Top Navigation Bar */}
       <header className="sticky top-0 z-40 border-b border-sekkha-hairline bg-sekkha-canvas/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-3">
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
             <Link
               to="/"
-              className="flex items-center gap-2 text-sm font-semibold text-sekkha-ink transition-colors hover:opacity-80"
+              className="flex items-center gap-2 text-base font-semibold text-sekkha-ink transition-colors hover:opacity-80"
             >
               <img
                 src="/sekkha_logo.svg"
@@ -47,18 +47,19 @@ export function PrivacyPolicyPage() {
               />
               <span className="font-bold tracking-tight">Sekkha</span>
             </Link>
-            <span className="text-sekkha-hairline">/</span>
-            <span className="text-xs font-medium text-sekkha-slate">
+            <span className="hidden text-sekkha-hairline sm:inline">/</span>
+            <span className="hidden text-sm font-medium text-sekkha-slate sm:inline">
               {isId ? "Kebijakan Privasi" : "Privacy Policy"}
             </span>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2.5">
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-sekkha-hairline bg-sekkha-surface px-3 py-1.5 text-xs font-semibold text-sekkha-ink transition-colors hover:bg-surface-card"
+              aria-label={isId ? "Beranda" : "Home"}
+              className="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-sekkha-hairline bg-sekkha-surface px-3.5 text-sm font-semibold text-sekkha-ink transition-colors hover:bg-surface-card"
             >
-              <ArrowLeftIcon className="size-3.5" />
+              <ArrowLeftIcon className="size-4" />
               <span className="hidden sm:inline">
                 {isId ? "Beranda" : "Home"}
               </span>
@@ -66,9 +67,9 @@ export function PrivacyPolicyPage() {
 
             <Link
               to="/sign-up"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-sekkha-ink px-3 py-1.5 text-xs font-semibold text-sekkha-canvas shadow-xs transition-opacity hover:opacity-90"
+              className="inline-flex h-11 items-center gap-1.5 rounded-lg bg-sekkha-ink px-4 text-base font-semibold text-sekkha-canvas shadow-xs transition-opacity hover:opacity-90"
             >
-              <UserPlusIcon className="size-3.5" />
+              <UserPlusIcon className="size-4" />
               <span>{isId ? "Daftar Akun" : "Sign Up"}</span>
             </Link>
           </div>
@@ -88,11 +89,11 @@ export function PrivacyPolicyPage() {
               </span>
             </div>
 
-            <h1 className="text-2xl font-bold tracking-tight text-sekkha-ink sm:text-4xl md:text-5xl">
+            <h1 className="text-2xl font-bold tracking-tight text-sekkha-ink sm:text-3xl">
               {isId ? "Kebijakan Privasi" : "Privacy Policy"}
             </h1>
 
-            <p className="max-w-3xl text-sm leading-relaxed text-sekkha-slate sm:text-base">
+            <p className="max-w-3xl text-base leading-relaxed text-sekkha-slate sm:text-lg">
               {isId
                 ? "Komitmen transparansi dan perlindungan data pribadi pemuda dan umat di lingkungan Vihara Tri Maha Dharma dalam penggunaan aplikasi Sekkha."
                 : "Our firm commitment to transparency and personal data protection for youth and members of Vihara Tri Maha Dharma on Sekkha Apps."}
@@ -104,7 +105,7 @@ export function PrivacyPolicyPage() {
                 <button
                   type="button"
                   onClick={() => setLanguage("id")}
-                  className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                  className={`min-h-11 cursor-pointer rounded-lg px-3.5 py-2 text-sm font-semibold transition-all ${
                     isId
                       ? "bg-sekkha-ink text-sekkha-canvas shadow-xs"
                       : "border border-sekkha-hairline bg-sekkha-canvas text-sekkha-slate hover:text-sekkha-ink"
@@ -115,7 +116,7 @@ export function PrivacyPolicyPage() {
                 <button
                   type="button"
                   onClick={() => setLanguage("en")}
-                  className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                  className={`min-h-11 cursor-pointer rounded-lg px-3.5 py-2 text-sm font-semibold transition-all ${
                     !isId
                       ? "bg-sekkha-ink text-sekkha-canvas shadow-xs"
                       : "border border-sekkha-hairline bg-sekkha-canvas text-sekkha-slate hover:text-sekkha-ink"
@@ -128,9 +129,9 @@ export function PrivacyPolicyPage() {
               <button
                 type="button"
                 onClick={handlePrint}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-sekkha-hairline bg-sekkha-canvas px-3 py-1.5 text-xs font-semibold text-sekkha-ink shadow-xs transition-colors hover:bg-surface-card"
+                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-sekkha-hairline bg-sekkha-canvas px-3.5 py-2 text-sm font-semibold text-sekkha-ink shadow-xs transition-colors hover:bg-surface-card"
               >
-                <PrinterIcon className="size-3.5" />
+                <PrinterIcon className="size-4" />
                 <span>{isId ? "Cetak Dokumen" : "Print Document"}</span>
               </button>
             </div>
@@ -158,7 +159,7 @@ export function PrivacyPolicyPage() {
                   <a
                     key={section.id}
                     href={`#${section.id}`}
-                    className="line-clamp-1 rounded-md px-2 py-1.5 text-xs font-medium text-sekkha-slate transition-colors hover:bg-sekkha-canvas hover:text-sekkha-ink"
+                    className="line-clamp-1 rounded-md px-2 py-1.5 text-sm font-medium text-sekkha-slate transition-colors hover:bg-sekkha-canvas hover:text-sekkha-ink"
                   >
                     {isId ? section.title.id : section.title.en}
                   </a>
@@ -167,7 +168,7 @@ export function PrivacyPolicyPage() {
 
               <hr className="border-sekkha-hairline" />
 
-              <div className="flex flex-col gap-1 text-xs text-sekkha-slate">
+              <div className="flex flex-col gap-1 text-sm text-sekkha-slate">
                 <span className="font-semibold text-sekkha-ink">
                   {isId ? "Pengendali Data:" : "Data Controller:"}
                 </span>
@@ -194,12 +195,12 @@ export function PrivacyPolicyPage() {
             {/* Post Document Banner */}
             <div className="mt-8 flex flex-col items-center justify-between gap-4 rounded-xl border border-sekkha-hairline bg-sekkha-surface p-6 text-center sm:flex-row sm:text-left">
               <div className="flex flex-col gap-1">
-                <h4 className="text-sm font-bold text-sekkha-ink sm:text-base">
+                <h4 className="text-base font-bold text-sekkha-ink sm:text-lg">
                   {isId
                     ? "Bergabung Bersama Komunitas Sekkha"
                     : "Join the Sekkha Community"}
                 </h4>
-                <p className="text-xs text-sekkha-slate">
+                <p className="text-sm text-sekkha-slate">
                   {isId
                     ? "Daftarkan diri Anda untuk mengikuti kegiatan kebaktian dan gamifikasi pemuda vihara."
                     : "Register to take part in Sunday services and Buddhist youth gamification."}
@@ -209,7 +210,7 @@ export function PrivacyPolicyPage() {
               <div className="flex shrink-0 items-center gap-2">
                 <Link
                   to="/sign-up"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-sekkha-ink px-4 py-2 text-xs font-semibold text-sekkha-canvas shadow-xs transition-opacity hover:opacity-90"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-sekkha-ink px-5 py-2.5 text-base font-semibold text-sekkha-canvas shadow-xs transition-opacity hover:opacity-90"
                 >
                   <CheckCircle2Icon className="size-4" />
                   <span>{isId ? "Daftar Sekarang" : "Register Now"}</span>

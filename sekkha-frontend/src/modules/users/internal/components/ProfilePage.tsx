@@ -376,7 +376,7 @@ export function ProfilePage() {
 
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h1 className="truncate text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
+                    <h1 className="text-2xl truncate font-extrabold tracking-tight text-ink sm:text-3xl">
                       {displayName}
                     </h1>
                     <Badge
@@ -389,15 +389,15 @@ export function ProfilePage() {
                   </div>
 
                   {username && (
-                    <p className="truncate font-mono text-xs font-semibold text-text-muted sm:text-sm">
+                    <p className="truncate font-mono text-sm font-semibold text-text-muted">
                       @{username}
                     </p>
                   )}
 
                   {school && (
-                    <p className="flex items-center gap-1.5 truncate pt-0.5 text-xs font-medium text-text-muted">
+                    <p className="flex items-center gap-1.5 truncate pt-0.5 text-sm font-medium text-text-muted">
                       <GraduationCapIcon
-                        className="size-3.5 shrink-0 text-clay-ochre"
+                        className="size-4 shrink-0 text-clay-ochre"
                         aria-hidden="true"
                       />
                       <span className="truncate">{school}</span>
@@ -407,7 +407,7 @@ export function ProfilePage() {
 
                 {/* Compact Inline Stat Pills */}
                 <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                  <div className="inline-flex items-center gap-1.5 rounded-full border border-[#e5dec9] bg-[#faf5e8] px-3.5 py-1.5 text-xs shadow-2xs">
+                  <div className="inline-flex items-center gap-1.5 rounded-full border border-[#e5dec9] bg-[#faf5e8] px-3.5 py-1.5 text-[13px] shadow-2xs">
                     <Bolt className="size-3.5 shrink-0 text-clay-ochre" />
                     <span className="font-mono font-extrabold text-ink tabular-nums">
                       {totalPoints}
@@ -415,7 +415,7 @@ export function ProfilePage() {
                     <span className="text-text-muted">Karma Points</span>
                   </div>
 
-                  <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-200/80 bg-amber-50/80 px-3.5 py-1.5 text-xs shadow-2xs">
+                  <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-200/80 bg-amber-50/80 px-3.5 py-1.5 text-[13px] shadow-2xs">
                     <FlameIcon className="size-3.5 shrink-0 text-amber-600" />
                     <span className="font-extrabold text-amber-950 tabular-nums">
                       {currentStreak}
@@ -470,10 +470,10 @@ export function ProfilePage() {
                 <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-full bg-rose-100 text-rose-600">
                   <AlertCircleIcon className="size-6" />
                 </div>
-                <h1 className="text-base font-bold text-ink">
+                <h1 className="text-2xl font-bold text-ink sm:text-3xl">
                   Unable to load profile
                 </h1>
-                <p className="mt-1.5 text-xs leading-relaxed text-text-muted">
+                <p className="mt-1.5 text-sm leading-relaxed text-text-muted">
                   {error ||
                     "Your profile data could not be retrieved right now."}
                 </p>
@@ -482,7 +482,7 @@ export function ProfilePage() {
                     type="button"
                     variant="filled"
                     onClick={() => void loadProfile()}
-                    className="h-11 rounded-[12px] px-6 text-xs font-bold"
+                    className="h-11 rounded-[12px] px-6 text-base font-bold"
                   >
                     Try Again
                   </Button>
@@ -531,10 +531,10 @@ export function ProfilePage() {
           >
             <div className="mb-4 flex items-start justify-between gap-3 border-b border-hairline pb-3">
               <DialogHeader className="p-0 text-left">
-                <DialogTitle className="text-base font-bold text-ink">
+                <DialogTitle className="text-lg font-bold text-ink">
                   Digital Member Pass
                 </DialogTitle>
-                <DialogDescription className="mt-0.5 text-xs text-text-muted">
+                <DialogDescription className="mt-0.5 text-sm text-text-muted">
                   Present your QR code at temple events for instant check-in.
                 </DialogDescription>
               </DialogHeader>
@@ -577,10 +577,10 @@ export function ProfilePage() {
               <div className="mx-auto w-full max-w-xl">
                 <div className="mb-4 flex items-start justify-between gap-3 border-b border-hairline pb-3">
                   <DrawerHeader className="p-0 text-left">
-                    <DrawerTitle className="text-sm font-bold text-ink">
+                    <DrawerTitle className="text-lg font-bold text-ink">
                       Digital Member Pass
                     </DrawerTitle>
-                    <DrawerDescription className="mt-0.5 text-xs text-text-muted">
+                    <DrawerDescription className="mt-0.5 text-sm text-text-muted">
                       Present your QR code at temple events for instant check-in.
                     </DrawerDescription>
                   </DrawerHeader>

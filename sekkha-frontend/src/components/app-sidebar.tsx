@@ -191,7 +191,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
               />
             </div>
             <div className="flex min-w-0 flex-col group-data-[collapsible=icon]:hidden">
-              <span className="truncate text-sm font-bold tracking-tight text-[#0a0a0a]">
+              <span className="truncate text-base font-bold tracking-tight text-[#0a0a0a]">
                 Sekkha Apps
               </span>
               <span className="flex items-center gap-1 truncate text-xs font-medium text-[#6a6a6a]">
@@ -210,7 +210,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
       <SidebarContent className="space-y-3 px-2.5 py-3">
         {/* Main nav — Menu Utama */}
         <SidebarGroup className="p-0">
-          <SidebarGroupLabel className="px-2 py-1 text-[11px] font-bold tracking-[1.5px] text-[#6a6a6a] uppercase group-data-[collapsible=icon]:hidden">
+          <SidebarGroupLabel className="px-2 py-1 text-xs font-bold tracking-[1.5px] text-[#6a6a6a] uppercase group-data-[collapsible=icon]:hidden">
             Main Navigation
           </SidebarGroupLabel>
           <SidebarMenu className="space-y-0.5">
@@ -228,7 +228,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                     isActive={isActive}
                     tooltip={label}
                     className={cn(
-                      "rounded-[12px] text-sm font-medium transition-all",
+                      "rounded-[12px] text-base font-medium transition-all",
                       isActive
                         ? "!bg-[#0a0a0a] font-semibold !text-white shadow-xs"
                         : "text-[#3a3a3a] hover:bg-[#f5f0e0] hover:text-[#0a0a0a]"
@@ -255,7 +255,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
         {/* Pengurus section — dari Registry */}
         {isPengurus && pengurusNavItems.length > 0 && (
           <SidebarGroup className="border-t border-[#e5e5e5] p-0 pt-2.5">
-            <SidebarGroupLabel className="px-2 py-1 text-[11px] font-bold tracking-[1.5px] text-[#1a3a3a] uppercase group-data-[collapsible=icon]:hidden">
+            <SidebarGroupLabel className="px-2 py-1 text-xs font-bold tracking-[1.5px] text-[#1a3a3a] uppercase group-data-[collapsible=icon]:hidden">
               Admin & Organizer
             </SidebarGroupLabel>
             <SidebarMenu className="space-y-0.5">
@@ -269,7 +269,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                       isActive={isActive}
                       tooltip={label}
                       className={cn(
-                        "rounded-[12px] text-sm font-medium transition-all",
+                        "rounded-[12px] text-base font-medium transition-all",
                         isActive
                           ? "!bg-[#1a3a3a] font-semibold !text-white shadow-xs"
                           : "text-[#3a3a3a] hover:bg-[#f5f0e0] hover:text-[#0a0a0a]"
@@ -300,7 +300,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
         {/* Configure Sections — dari Registry */}
         {isPengurus && configureSections.length > 0 && (
           <SidebarGroup className="border-t border-[#e5e5e5] p-0 pt-2.5">
-            <SidebarGroupLabel className="px-2 py-1 text-[11px] font-bold tracking-[1.5px] text-[#6a6a6a] uppercase group-data-[collapsible=icon]:hidden">
+            <SidebarGroupLabel className="px-2 py-1 text-xs font-bold tracking-[1.5px] text-[#6a6a6a] uppercase group-data-[collapsible=icon]:hidden">
               System Configuration
             </SidebarGroupLabel>
             <SidebarMenu className="space-y-0.5">
@@ -327,7 +327,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                         <SidebarMenuButton
                           tooltip={section.label}
                           className={cn(
-                            "rounded-[12px] text-sm font-medium transition-all",
+                            "rounded-[12px] text-base font-medium transition-all",
                             isSectionActive
                               ? "border border-[#e5e5e5]/80 bg-[#faf5e8] font-semibold text-[#0a0a0a]"
                               : "text-[#3a3a3a] hover:bg-[#f5f0e0] hover:text-[#0a0a0a]"
@@ -371,7 +371,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                                   asChild
                                   isActive={isSubActive}
                                   className={cn(
-                                    "rounded-[8px] py-1.5 text-xs font-medium transition-all",
+                                    "rounded-[8px] py-1.5 text-sm font-medium transition-all",
                                     isSubActive
                                       ? "!bg-[#0a0a0a] font-semibold !text-white shadow-xs"
                                       : "text-[#6a6a6a] hover:bg-[#f5f0e0] hover:text-[#0a0a0a]"
@@ -397,7 +397,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                                       </span>
                                       {item.to === "/configure/master/school" &&
                                         pendingSchoolCount > 0 && (
-                                          <span className="ml-auto rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-white">
+                                          <span className="ml-auto rounded-full bg-rose-600 px-1.5 py-0.5 text-xs font-semibold tabular-nums text-white">
                                             {pendingSchoolCount}
                                           </span>
                                         )}
@@ -422,7 +422,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                                       </span>
                                       {item.to === "/configure/master/school" &&
                                         pendingSchoolCount > 0 && (
-                                          <span className="ml-auto rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-white">
+                                          <span className="ml-auto rounded-full bg-rose-600 px-1.5 py-0.5 text-xs font-semibold tabular-nums text-white">
                                             {pendingSchoolCount}
                                           </span>
                                         )}
@@ -460,7 +460,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
               <Link
                 to="/profile"
                 onClick={() => setShowProfileMenu(false)}
-                className="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-xs font-semibold text-[#0a0a0a] transition-colors hover:bg-[#f5f0e0]"
+                className="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-sm font-semibold text-[#0a0a0a] transition-colors hover:bg-[#f5f0e0]"
               >
                 <UserIcon className="size-4 text-[#0a0a0a]" />
                 <span>User Profile</span>
@@ -479,7 +479,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                   setShowProfileMenu(false)
                   logout()
                 }}
-                className="flex w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-3 py-2 text-xs font-semibold text-rose-600 transition-colors hover:bg-rose-50"
+                className="flex w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-3 py-2 text-sm font-semibold text-rose-600 transition-colors hover:bg-rose-50"
               >
                 <LogOutIcon className="size-4 text-rose-500" />
                 <span>Sign Out</span>
@@ -504,18 +504,18 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
             )}
           >
             <div
-              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border text-xs font-bold uppercase shadow-xs transition-transform active:scale-95 ${getRoleAvatarClass(role)}`}
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border text-sm font-bold uppercase shadow-xs transition-transform active:scale-95 ${getRoleAvatarClass(role)}`}
             >
               {userInitials}
             </div>
             <div className="flex min-w-0 flex-1 flex-col text-left group-data-[collapsible=icon]:hidden">
-              <span className="truncate text-xs font-bold text-[#0a0a0a]">
+              <span className="truncate text-sm font-bold text-[#0a0a0a]">
                 {userName}
               </span>
               <Badge
                 variant={getRoleBadgeVariant(role)}
                 size="sm"
-                className="mt-0.5 w-fit px-2 py-0 text-[10px]"
+                className="mt-0.5 w-fit px-2 py-0 text-xs"
               >
                 {roleLabel}
               </Badge>

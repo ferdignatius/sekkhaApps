@@ -132,7 +132,7 @@ export function ServiceRoleAssignmentSheet({
 
   const body = (
     <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3 sm:px-5">
-      <p className="text-xs text-[#6a6a6a]">
+      <p className="text-sm text-[#6a6a6a]">
         Select a badge to assign or remove attendees. Each attendee can hold 1
         service role per event.
       </p>
@@ -180,7 +180,7 @@ export function ServiceRoleAssignmentSheet({
           ))}
         </div>
       ) : badgeActivities.length === 0 ? (
-        <div className="rounded-[16px] border border-[#e5dec9] bg-[#faf5e8] p-6 text-center text-xs text-[#6a6a6a]">
+        <div className="rounded-[16px] border border-[#e5dec9] bg-[#faf5e8] p-6 text-center text-sm text-[#6a6a6a]">
           No active service role badges configured.
         </div>
       ) : (
@@ -217,10 +217,10 @@ export function ServiceRoleAssignmentSheet({
                       <AwardIcon className="size-4" aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-[#0a0a0a]">
+                      <p className="truncate text-base font-semibold text-[#0a0a0a]">
                         {badge.label}
                       </p>
-                      <p className="text-[11px] font-medium text-[#6a6a6a] tabular-nums">
+                      <p className="text-sm font-medium text-[#6a6a6a] tabular-nums">
                         +{bonus} Pts · {assignedUsers.length} assigned
                       </p>
                     </div>
@@ -265,17 +265,17 @@ export function ServiceRoleAssignmentSheet({
                       aria-label={`Search attendee for ${badge.label}`}
                       value={memberSearch}
                       onChange={(e) => setMemberSearch(e.target.value)}
-                      className="h-9 rounded-full border-[#e5dec9] bg-[#fffaf0] text-xs"
+                      className="h-10 rounded-full border-[#e5dec9] bg-[#fffaf0] text-base"
                       startIcon={
                         <SearchIcon
-                          className="size-3.5 text-[#6a6a6a]"
+                          className="size-4 text-[#6a6a6a]"
                           aria-hidden="true"
                         />
                       }
                     />
 
                     {filteredRecords.length === 0 ? (
-                      <p className="py-3 text-center text-xs text-[#6a6a6a]">
+                      <p className="py-3 text-center text-sm text-[#6a6a6a]">
                         No attendees match your search.
                       </p>
                     ) : (
@@ -303,25 +303,25 @@ export function ServiceRoleAssignmentSheet({
                               onClick={() =>
                                 onStageRole(rec, isSelected ? null : badge.id)
                               }
-                              className={`flex w-full items-center justify-between gap-2.5 px-3 py-2.5 text-left text-xs transition-colors ${
+                              className={`flex w-full items-center justify-between gap-2.5 px-3 py-2.5 text-left text-base transition-colors ${
                                 isDisabled
                                   ? "cursor-not-allowed opacity-50"
                                   : "cursor-pointer hover:bg-[#faf5e8]"
                               }`}
                             >
                               <div className="min-w-0 flex-1">
-                                <p className="truncate font-semibold text-[#0a0a0a]">
+                                <p className="truncate text-base font-semibold text-[#0a0a0a]">
                                   {rec.name}
                                 </p>
                                 {rec.user_number && (
-                                  <p className="text-[11px] text-[#6a6a6a] tabular-nums">
+                                  <p className="text-sm text-[#6a6a6a] tabular-nums">
                                     {rec.user_number}
                                   </p>
                                 )}
                               </div>
 
                               {otherBadgeLabel ? (
-                                <span className="shrink-0 rounded-full border border-[#e5dec9] bg-[#faf5e8] px-2 py-0.5 text-[10px] font-medium text-[#6a6a6a]">
+                                <span className="shrink-0 rounded-full border border-[#e5dec9] bg-[#faf5e8] px-2 py-0.5 text-xs font-medium text-[#6a6a6a]">
                                   {otherBadgeLabel}
                                 </span>
                               ) : (
@@ -358,7 +358,7 @@ export function ServiceRoleAssignmentSheet({
               size="sm"
               disabled={loadingMoreBadges}
               onClick={onLoadMoreBadges}
-              className="w-full rounded-full border-[#e5dec9] bg-[#fffaf0] text-xs font-semibold"
+              className="w-full rounded-full border-[#e5dec9] bg-[#fffaf0] text-sm font-semibold"
             >
               {loadingMoreBadges ? "Loading badges..." : "Load more badges"}
             </Button>
@@ -385,10 +385,9 @@ export function ServiceRoleAssignmentSheet({
         </Button>
         <Button
           type="button"
-          size="sm"
           disabled={saveDisabled}
           onClick={onSave}
-          className="rounded-full bg-[#0a0a0a] px-4 text-xs font-semibold text-white hover:bg-[#262626]"
+          className="h-10 rounded-full bg-[#0a0a0a] px-4 text-base font-semibold text-white hover:bg-[#262626]"
         >
           {canCorrectRoles ? "Review point changes" : "Save service roles"}
         </Button>
@@ -404,7 +403,7 @@ export function ServiceRoleAssignmentSheet({
           className="z-[120] flex max-h-[88dvh] flex-col bg-[#fffaf0]"
         >
           <DrawerHeader className="border-b border-[#e5dec9] px-4 pt-2 pb-3 text-left">
-            <DrawerTitle className="text-base font-bold text-[#0a0a0a]">
+            <DrawerTitle className="text-lg font-bold text-[#0a0a0a]">
               {title}
             </DrawerTitle>
           </DrawerHeader>
@@ -424,7 +423,7 @@ export function ServiceRoleAssignmentSheet({
         className="z-[120] flex max-h-[85dvh] flex-col gap-0 bg-[#fffaf0] p-0 sm:max-w-lg"
       >
         <DialogHeader className="border-b border-[#e5dec9] px-5 py-4">
-          <DialogTitle className="text-base font-bold text-[#0a0a0a]">
+          <DialogTitle className="text-lg font-bold text-[#0a0a0a]">
             {title}
           </DialogTitle>
         </DialogHeader>

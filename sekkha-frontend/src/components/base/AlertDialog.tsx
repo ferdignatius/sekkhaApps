@@ -102,7 +102,7 @@ export function AlertDialogTitle({
   return (
     <ShadcnAlertDialogTitle
       className={cn(
-        "text-base font-bold tracking-tight text-[#0a0a0a] sm:text-lg",
+        "text-lg font-bold tracking-tight text-[#0a0a0a] sm:text-xl",
         className
       )}
       {...props}
@@ -117,7 +117,7 @@ export function AlertDialogDescription({
   return (
     <ShadcnAlertDialogDescription
       className={cn(
-        "text-xs leading-relaxed text-[#6a6a6a] sm:text-sm",
+        "text-sm leading-relaxed text-[#6a6a6a] sm:text-base",
         className
       )}
       {...props}
@@ -135,7 +135,7 @@ export function AlertDialogAction({
   return (
     <ShadcnAlertDialogAction
       className={cn(
-        "min-h-[40px] cursor-pointer rounded-full px-5 py-2 text-xs font-bold text-white shadow-xs transition-all active:scale-95",
+        "min-h-[44px] cursor-pointer rounded-full px-5 py-2.5 text-sm font-bold text-white shadow-xs transition-all active:scale-95 sm:text-base",
         variant === "destructive"
           ? "bg-rose-600 hover:bg-rose-700"
           : "bg-[#0a0a0a] hover:bg-[#1f1f1f]",
@@ -153,7 +153,7 @@ export function AlertDialogCancel({
   return (
     <ShadcnAlertDialogCancel
       className={cn(
-        "min-h-[40px] cursor-pointer rounded-full border border-[#e5e5e5] bg-[#fffaf0] px-4 py-2 text-xs font-semibold text-[#6a6a6a] shadow-xs transition-colors hover:bg-[#faf5e8] hover:text-[#0a0a0a]",
+        "min-h-[44px] cursor-pointer rounded-full border border-[#e5e5e5] bg-[#fffaf0] px-4 py-2.5 text-sm font-semibold text-[#6a6a6a] shadow-xs transition-colors hover:bg-[#faf5e8] hover:text-[#0a0a0a] sm:text-base",
         className
       )}
       {...props}

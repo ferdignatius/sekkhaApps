@@ -89,23 +89,23 @@ export function LeaderboardHeader({
             <TrophyIcon className="size-5" aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <h1 className="truncate text-base font-bold tracking-tight sm:text-lg">
+            <h1 className="text-2xl truncate font-bold tracking-tight sm:text-3xl">
               {period?.name ?? "Leaderboard"}
             </h1>
-            <p className="mt-0.5 truncate text-xs text-white/75">
+            <p className="mt-0.5 truncate text-sm text-white/75">
               {[roleGroupLabel, dateRange].filter(Boolean).join(" · ")}
             </p>
           </div>
         </div>
 
         {activePeriod?.is_archived ? (
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-clay-ochre">
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-xs font-semibold text-clay-ochre">
             <ArchiveIcon className="size-3" aria-hidden="true" />
             Archived
           </span>
         ) : (
           period && (
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-white/90">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-xs font-semibold tabular-nums text-white/90">
               <TimerIcon
                 className="size-3 text-clay-ochre"
                 aria-hidden="true"
@@ -117,14 +117,14 @@ export function LeaderboardHeader({
       </div>
 
       {activePeriod?.is_archived && (
-        <p className="mt-2 text-[11px] font-medium text-clay-ochre/90">
+        <p className="mt-2 text-xs font-medium text-clay-ochre/90">
           Archived Season · Final Standings
         </p>
       )}
 
       {communityGoal && (
         <div className="mt-3.5 border-t border-white/10 pt-3 md:hidden">
-          <div className="flex items-center justify-between gap-2 text-xs">
+          <div className="flex items-center justify-between gap-2 text-sm">
             <span className="truncate text-white/80">
               <strong className="font-semibold text-white">
                 Community goal
@@ -239,10 +239,10 @@ export function LeaderboardFilters({
             onChange={() => setDraftPeriod(key)}
           />
           <span className="min-w-0">
-            <span className="block truncate text-sm font-semibold text-ink">
+            <span className="block truncate text-base font-semibold text-ink">
               {period.name}
             </span>
-            <span className="block text-xs text-text-muted">
+            <span className="block text-sm text-text-muted">
               {formatShortRange(period.start_date, period.end_date)}
             </span>
           </span>
@@ -262,7 +262,7 @@ export function LeaderboardFilters({
       variant="outline"
       size="sm"
       aria-label="Filter"
-      className="relative h-9 gap-1.5 rounded-full border-[#e5dec9] bg-[#fffaf0] px-3 text-xs font-semibold text-[#0a0a0a] hover:bg-[#faf5e8]"
+      className="relative h-9 gap-1.5 rounded-full border-[#e5dec9] bg-[#fffaf0] px-3.5 text-sm font-semibold text-[#0a0a0a] hover:bg-[#faf5e8]"
       disabled={
         !availablePeriods.length &&
         !archivedPeriods.length &&
@@ -294,7 +294,7 @@ export function LeaderboardFilters({
               return (
                 <label
                   key={id}
-                  className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors select-none ${
+                  className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors select-none ${
                     checked
                       ? "border-ink bg-ink text-white"
                       : "border-[#e5dec9] bg-[#fffaf0] text-ink hover:bg-[#faf5e8]"
@@ -375,7 +375,7 @@ export function LeaderboardFilters({
                   {archives.map((period) => renderPeriod(period, period.id))}
                 </div>
               ) : (
-                <p className="py-2 text-xs text-text-muted">
+                <p className="py-2 text-sm text-text-muted">
                   No archived periods match your search.
                 </p>
               )}
@@ -393,7 +393,7 @@ export function LeaderboardFilters({
         variant="ghost"
         size="sm"
         onClick={handleReset}
-        className="text-xs font-semibold text-text-muted hover:text-ink"
+        className="text-sm font-semibold text-text-muted hover:text-ink"
       >
         Reset
       </Button>
@@ -403,7 +403,7 @@ export function LeaderboardFilters({
           variant="outline"
           size="sm"
           onClick={() => setOpen(false)}
-          className="rounded-full border-[#e5dec9] bg-[#fffaf0] px-4 text-xs font-semibold text-ink"
+          className="h-10 rounded-full border-[#e5dec9] bg-[#fffaf0] px-4 text-sm font-semibold text-ink"
         >
           Cancel
         </Button>
@@ -415,7 +415,7 @@ export function LeaderboardFilters({
             onApply(draftPeriod, allowedDraftRoles)
             setOpen(false)
           }}
-          className="rounded-full bg-ink px-5 text-xs font-semibold text-white hover:bg-[#262626]"
+          className="h-10 rounded-full bg-ink px-5 text-base font-semibold text-white hover:bg-[#262626]"
         >
           Apply
         </Button>
@@ -429,7 +429,7 @@ export function LeaderboardFilters({
         <DrawerTrigger asChild>{triggerButton}</DrawerTrigger>
         <DrawerContent className="flex max-h-[85dvh] flex-col bg-canvas">
           <DrawerHeader className="border-b border-hairline px-4 pt-2 pb-3 text-left">
-            <DrawerTitle className="text-base font-bold text-ink">
+            <DrawerTitle className="text-lg font-bold text-ink">
               Filter leaderboard
             </DrawerTitle>
           </DrawerHeader>
@@ -450,7 +450,7 @@ export function LeaderboardFilters({
         className="flex max-h-[85dvh] flex-col gap-0 bg-canvas p-0 sm:max-w-md"
       >
         <DialogHeader className="border-b border-hairline px-5 py-4">
-          <DialogTitle className="text-base font-bold text-ink">
+          <DialogTitle className="text-lg font-bold text-ink">
             Filter leaderboard
           </DialogTitle>
         </DialogHeader>

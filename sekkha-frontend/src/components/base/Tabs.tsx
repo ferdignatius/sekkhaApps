@@ -62,7 +62,7 @@ export function TabsTrigger({
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        "inline-flex cursor-pointer items-center justify-center gap-1.5 text-xs font-semibold whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 sm:text-sm",
+        "inline-flex cursor-pointer items-center justify-center gap-1.5 text-sm font-semibold whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 sm:text-base",
         variant === "pill" &&
           "rounded-full px-3.5 py-1.5 text-[#6a6a6a] hover:bg-[#fffaf0]/60 hover:text-[#0a0a0a] data-[state=active]:bg-[#0a0a0a] data-[state=active]:text-white data-[state=active]:shadow-xs",
         variant === "line" &&

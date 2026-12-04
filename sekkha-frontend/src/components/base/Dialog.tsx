@@ -5,7 +5,7 @@ import {
   DialogContent as ShadcnDialogContent,
   DialogHeader,
   DialogFooter,
-  DialogTitle,
+  DialogTitle as ShadcnDialogTitle,
   DialogDescription,
   DialogClose,
 } from "@/components/ui/dialog"
@@ -29,7 +29,7 @@ export function DialogContent({
   return (
     <ShadcnDialogContent
       className={cn(
-        "rounded-[28px] border border-white/70 bg-white/90 p-6 text-[#0a0a0a] shadow-[0_2px_6px_rgba(0,0,0,0.06),0_8px_16px_-4px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.02] backdrop-blur-[40px] sm:max-w-lg",
+        "rounded-[28px] border border-white/70 bg-white/90 p-6 text-base text-[#0a0a0a] shadow-[0_2px_6px_rgba(0,0,0,0.06),0_8px_16px_-4px_rgba(0,0,0,0.04)] ring-1 ring-black/[0.02] backdrop-blur-[40px] sm:max-w-lg",
         className
       )}
       {...props}
@@ -39,11 +39,22 @@ export function DialogContent({
   )
 }
 
+export function DialogTitle({
+  className,
+  ...props
+}: React.ComponentProps<typeof ShadcnDialogTitle>) {
+  return (
+    <ShadcnDialogTitle
+      className={cn("text-lg sm:text-xl", className)}
+      {...props}
+    />
+  )
+}
+
 export {
   DialogTrigger,
   DialogHeader,
   DialogFooter,
-  DialogTitle,
   DialogDescription,
   DialogClose,
 }

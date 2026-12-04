@@ -173,7 +173,7 @@ function SectionError({ section, message, retry }: { section: string; message: s
   return (
     <div className="flex flex-wrap items-center gap-2">
       <p role="alert" className="text-sm text-text-muted">{message}</p>
-      <Button variant="secondary" size="sm" aria-label={`Retry ${section}`} onClick={retry}>Retry</Button>
+      <Button variant="secondary" aria-label={`Retry ${section}`} onClick={retry}>Retry</Button>
     </div>
   )
 }
@@ -543,7 +543,7 @@ export function HomePage() {
               {error && (
                 <div
                   role="alert"
-                  className="flex items-center justify-between gap-3 rounded-[16px] border border-rose-200 bg-rose-50/95 px-4 py-3 text-xs text-rose-800 shadow-2xs"
+                  className="flex items-center justify-between gap-3 rounded-[16px] border border-rose-200 bg-rose-50/95 px-4 py-3 text-sm text-rose-800 shadow-2xs"
                 >
                   <span>
                     {dashboard ? `Showing cached data. ${error}` : error}
@@ -551,7 +551,7 @@ export function HomePage() {
                   <button
                     type="button"
                     onClick={home.retry}
-                    className="min-h-11 shrink-0 rounded-full bg-rose-800 px-4 font-semibold text-white"
+                    className="min-h-11 shrink-0 rounded-full bg-rose-800 px-4 text-base font-semibold text-white"
                   >
                     Retry
                   </button>
@@ -590,7 +590,7 @@ export function HomePage() {
                       <h1 className="text-2xl leading-tight font-bold tracking-tight text-[#0a0a0a] sm:text-3xl">
                         {getTimeGreeting()}.
                       </h1>
-                      <p className="text-xs font-medium text-[#5f5849] sm:text-sm">
+                      <p className="text-sm font-medium text-[#5f5849]">
                         Today · {formatTodayHeader()}
                       </p>
                     </div>
@@ -612,14 +612,14 @@ export function HomePage() {
                             <span className="text-5xl leading-none font-black tracking-tight text-[#0a0a0a] tabular-nums sm:text-6xl">
                               {currentStreak}
                             </span>
-                            <span className="text-sm font-medium text-[#3a352b] sm:text-lg">
+                            <span className="text-base font-medium text-[#3a352b] sm:text-lg">
                               Streak
                             </span>
                           </div>
                         </div>
                         {streak?.status === "paused" &&
                           currentStreak > 0 && (
-                            <p className="inline-flex items-center gap-1.5 rounded-full border border-[#ded3b8] bg-[#fffaf0]/85 px-2.5 py-0.5 text-[11px] font-medium text-[#6a6252]">
+                            <p className="inline-flex items-center gap-1.5 rounded-full border border-[#ded3b8] bg-[#fffaf0]/85 px-2.5 py-0.5 text-xs font-medium text-[#6a6252]">
                               <span>
                                 Paused · Attend next event to reactivate
                               </span>
@@ -629,12 +629,12 @@ export function HomePage() {
                     )}
 
                     {/* Points tepat di bawah Streak (Clean Text) */}
-                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-sm">
+                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-base">
                       <Bolt className="size-4 shrink-0 text-[#c28e20]" />
                       <span className="font-extrabold text-[#0a0a0a] tabular-nums">
                         {totalPoints.toLocaleString("en-US")}
                       </span>
-                      <span className="text-xs font-medium text-[#6a6252]">
+                      <span className="text-sm font-medium text-[#6a6252]">
                         Karma Points
                       </span>
                     </div>
@@ -647,10 +647,10 @@ export function HomePage() {
                       className="hidden min-w-[230px] flex-col gap-1.5 rounded-[20px] border border-[#ded3b8] bg-[#fffaf0]/85 px-4 py-3 shadow-2xs backdrop-blur-sm transition-all hover:bg-[#fffaf0] md:flex"
                     >
                       <div className="flex items-center justify-between gap-3">
-                        <span className="truncate text-xs font-bold text-[#0a0a0a]">
+                        <span className="truncate text-sm font-bold text-[#0a0a0a]">
                           Season Goal
                         </span>
-                        <span className="shrink-0 text-[11px] font-bold text-[#c28e20]">
+                        <span className="shrink-0 text-xs font-bold text-[#c28e20]">
                           {activeSeason.days_left}d left
                         </span>
                       </div>
@@ -662,7 +662,7 @@ export function HomePage() {
                           }}
                         />
                       </div>
-                      <span className="text-[11px] font-medium text-[#6a6252]">
+                      <span className="text-xs font-medium text-[#6a6252]">
                         {totalAttendances} / {targetAttendance} attendances
                       </span>
                     </Link>
@@ -682,7 +682,7 @@ export function HomePage() {
             <div className="flex items-center justify-between px-1">
               <h2
                 id="section-quick-access"
-                className="text-[11px] font-bold tracking-wider text-[#6a6a6a] uppercase sm:text-xs"
+                className="text-xs font-bold tracking-wider text-[#6a6a6a] uppercase"
               >
                 Quick Access
               </h2>
@@ -710,13 +710,13 @@ export function HomePage() {
                         {item.id === "see-more" && pendingSchoolCount > 0 && (
                           <span
                             aria-label={`${pendingSchoolCount} pending school requests`}
-                            className="absolute -top-1.5 -right-1.5 flex min-w-[18px] items-center justify-center rounded-full bg-rose-600 px-1 py-0.5 text-[10px] leading-none font-bold tabular-nums text-white shadow-xs"
+                            className="absolute -top-1.5 -right-1.5 flex min-w-[18px] items-center justify-center rounded-full bg-rose-600 px-1 py-0.5 text-xs leading-none font-bold tabular-nums text-white shadow-xs"
                           >
                             {pendingSchoolCount}
                           </span>
                         )}
                       </div>
-                      <span className="mt-1.5 line-clamp-2 flex min-h-[2.4em] items-center justify-center text-center text-[10px] leading-tight font-medium text-[#0a0a0a] sm:mt-2 sm:text-xs">
+                      <span className="mt-1.5 line-clamp-2 flex min-h-[2.4em] items-center justify-center text-center text-xs leading-tight font-medium text-[#0a0a0a] sm:mt-2 sm:text-sm">
                         {item.label}
                       </span>
                     </div>
@@ -750,7 +750,7 @@ export function HomePage() {
             <div className="flex items-center justify-between px-1">
               <h2
                 id="section-highlights"
-                className="text-[11px] font-bold tracking-wider text-[#6a6a6a] uppercase sm:text-xs"
+                className="text-xs font-bold tracking-wider text-[#6a6a6a] uppercase"
               >
                 Today&apos;s Highlights
               </h2>
@@ -774,11 +774,11 @@ export function HomePage() {
                       <div className="min-w-0">
                         <h3
                           id="upcoming-event-heading"
-                          className="truncate text-sm font-bold text-[#0a0a0a]"
+                          className="truncate text-base font-bold text-[#0a0a0a]"
                         >
                           Upcoming Event
                         </h3>
-                        <p className="text-[11px] text-[#6a6a6a]">
+                        <p className="truncate text-sm text-[#6a6a6a]">
                           Temple Schedule
                         </p>
                       </div>
@@ -823,7 +823,7 @@ export function HomePage() {
                         <h4 className="truncate text-base font-bold text-[#0a0a0a] transition-colors group-hover:text-black sm:text-lg">
                           {nextEvent.title}
                         </h4>
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#6a6a6a]">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[#6a6a6a]">
                           <span className="flex items-center gap-1">
                             <CalendarIcon className="size-3.5 text-[#0a0a0a]" />
                             {formatEventDate(nextEvent.event_date)}
@@ -837,7 +837,7 @@ export function HomePage() {
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between border-t border-[#e5e5e5]/80 pt-3 text-xs font-semibold text-[#0a0a0a]">
+                      <div className="flex items-center justify-between border-t border-[#e5e5e5]/80 pt-3 text-sm font-semibold text-[#0a0a0a]">
                         <span>View Event</span>
                         <span className="flex size-7 items-center justify-center rounded-full border border-[#e5e5e5] bg-[#fffaf0] text-[#0a0a0a] transition-transform group-hover:translate-x-0.5">
                           <ChevronRightIcon className="size-3.5" />
@@ -846,7 +846,7 @@ export function HomePage() {
                     </Link>
                   ) : (
                     <div className="flex flex-1 flex-col items-center justify-center py-6 text-center">
-                      <p className="text-xs font-medium text-[#6a6a6a] sm:text-sm">
+                      <p className="text-sm font-medium text-[#6a6a6a]">
                         No upcoming events at the moment.
                       </p>
                     </div>
@@ -872,11 +872,11 @@ export function HomePage() {
                       <div className="min-w-0">
                         <h3
                           id="active-season-heading"
-                          className="truncate text-sm font-bold text-[#0a0a0a]"
+                          className="truncate text-base font-bold text-[#0a0a0a]"
                         >
                           {activeSeason?.name || "Active Season"}
                         </h3>
-                        <p className="text-[11px] text-[#6a6a6a]">
+                        <p className="truncate text-sm text-[#6a6a6a]">
                           Community Standings
                         </p>
                       </div>
@@ -910,7 +910,7 @@ export function HomePage() {
                   ) : (
                     <>
                       <div className="space-y-2.5">
-                        <div className="flex items-center justify-between text-xs font-semibold text-[#0a0a0a]">
+                        <div className="flex items-center justify-between text-base font-semibold text-[#0a0a0a]">
                           <span>
                             Attendance: {totalAttendances} / {targetAttendance}
                           </span>
@@ -937,7 +937,7 @@ export function HomePage() {
 
                       <Link
                         to="/leaderboard"
-                        className="group flex items-center justify-between border-t border-[#e5e5e5]/80 pt-3 text-xs font-semibold text-[#0a0a0a] transition-all hover:text-black"
+                        className="group flex items-center justify-between border-t border-[#e5e5e5]/80 pt-3 text-sm font-semibold text-[#0a0a0a] transition-all hover:text-black"
                       >
                         <span>Check Your Rank on Leaderboard</span>
                         <span className="flex size-7 items-center justify-center rounded-full border border-[#e5e5e5] bg-[#fffaf0] text-[#0a0a0a] transition-transform group-hover:translate-x-0.5">
@@ -959,7 +959,7 @@ export function HomePage() {
           <section aria-labelledby="section-activity" className="space-y-2">
             <h2
               id="section-activity"
-              className="px-1 text-[11px] font-bold tracking-wider text-[#6a6a6a] uppercase sm:text-xs"
+              className="px-1 text-xs font-bold tracking-wider text-[#6a6a6a] uppercase"
             >
               Latest Activity
             </h2>
@@ -992,10 +992,10 @@ export function HomePage() {
                       className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0 lg:border-b lg:border-[#e5e5e5]/70 lg:py-3"
                     >
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-[#0a0a0a]">
+                        <p className="truncate text-base font-semibold text-[#0a0a0a]">
                           {activity.event_title}
                         </p>
-                        <p className="text-xs text-[#6a6a6a]">
+                        <p className="text-sm text-[#6a6a6a]">
                           {formatEventDate(activity.scanned_at)} ·{" "}
                           {formatAttendanceMethod(activity.method)}
                         </p>
@@ -1007,7 +1007,7 @@ export function HomePage() {
                   ))}
                 </ul>
               ) : (
-                <p className="py-3 text-center text-xs text-[#6a6a6a]">
+                <p className="py-3 text-center text-sm text-[#6a6a6a]">
                   No recent activity yet.
                 </p>
               )}
@@ -1061,7 +1061,7 @@ export function HomePage() {
               type="button"
               onClick={activateSearchInput}
               aria-label="Search menus and features"
-              className="relative flex h-11 w-full cursor-text items-center rounded-[14px] border border-[#e5e5e5] bg-[#fffaf0] pr-4 pl-10 text-left text-sm text-[#767676] shadow-2xs transition-all hover:border-[#bfbfbf]"
+              className="relative flex h-11 w-full cursor-text items-center rounded-[14px] border border-[#e5e5e5] bg-[#fffaf0] pr-4 pl-10 text-left text-base text-[#767676] shadow-2xs transition-all hover:border-[#bfbfbf]"
             >
               <SearchIcon
                 className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[#6a6a6a]"
@@ -1075,17 +1075,17 @@ export function HomePage() {
           <div className="space-y-5">
             {totalFilteredItems === 0 ? (
               <div className="space-y-1.5 py-8 text-center">
-                <p className="text-sm font-semibold text-[#0a0a0a]">
+                <p className="text-base font-semibold text-[#0a0a0a]">
                   No features found
                 </p>
-                <p className="text-xs text-[#6a6a6a]">
+                <p className="text-sm text-[#6a6a6a]">
                   No menus matching &quot;{menuSearchQuery}&quot;.
                 </p>
               </div>
             ) : (
               filteredModalSections.map((section) => (
                 <div key={section.category} className="space-y-2">
-                  <h4 className="px-1 text-[11px] font-bold tracking-wider text-[#6a6a6a] uppercase">
+                  <h4 className="px-1 text-xs font-bold tracking-wider text-[#6a6a6a] uppercase">
                     {section.category}
                   </h4>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-2.5 lg:grid-cols-3">
@@ -1099,12 +1099,12 @@ export function HomePage() {
                             <Icon className="size-4.5 sm:size-5" />
                           </div>
                           <div className="min-w-0 flex-1">
-                            <span className="block truncate text-xs font-semibold text-[#0a0a0a] group-hover:text-black sm:text-sm">
+                            <span className="block truncate text-base font-semibold text-[#0a0a0a] group-hover:text-black">
                               {item.label}
                             </span>
                           </div>
                           {item.id === "schools" && pendingSchoolCount > 0 && (
-                            <span className="shrink-0 rounded-full bg-rose-600 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-white">
+                            <span className="shrink-0 rounded-full bg-rose-600 px-2 py-0.5 text-xs font-semibold tabular-nums text-white">
                               {pendingSchoolCount}
                             </span>
                           )}

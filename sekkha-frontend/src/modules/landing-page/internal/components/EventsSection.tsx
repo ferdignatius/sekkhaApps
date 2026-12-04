@@ -73,7 +73,7 @@ export function EventsSection({
 
         {/* Event cards grid */}
         {filteredItems.length === 0 ? (
-          <div className="rounded-2xl border border-sekkha-hairline bg-sekkha-surface p-8 text-center text-sm text-sekkha-slate">
+          <div className="rounded-2xl border border-sekkha-hairline bg-sekkha-surface p-8 text-center text-base text-sekkha-slate">
             No sample events in this category. Select &ldquo;All Events&rdquo;
             to view all temple gatherings.
           </div>
@@ -124,7 +124,7 @@ export function EventsSection({
         >
           <a
             href="/events"
-            className="text-body-sm inline-flex min-h-[44px] items-center gap-2 rounded-[12px] border border-sekkha-hairline bg-white px-6 py-3 font-semibold text-sekkha-ink transition-colors hover:bg-sekkha-surface"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-[12px] border border-sekkha-hairline bg-white px-6 py-3 text-base font-semibold text-sekkha-ink transition-colors hover:bg-sekkha-surface"
           >
             View all upcoming events →
           </a>

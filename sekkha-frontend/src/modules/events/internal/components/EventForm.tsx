@@ -586,7 +586,7 @@ export function EventForm({
         <div
           role="alert"
           aria-live="assertive"
-          className="flex items-start gap-2.5 rounded-xl border border-rose-300 bg-rose-50/70 p-3 text-xs text-rose-900"
+          className="flex items-start gap-2.5 rounded-xl border border-rose-300 bg-rose-50/70 p-3 text-sm text-rose-900"
         >
           <AlertCircleIcon
             className="mt-0.5 size-4 shrink-0"
@@ -618,16 +618,16 @@ export function EventForm({
           }`}
       >
         <div className="flex items-center justify-between gap-2">
-          <label
+          <h2
             id="event-category-heading"
-            className="flex items-center gap-1.5 text-xs font-bold text-ink sm:text-sm"
+            className="flex items-center gap-1.5 text-lg font-bold text-ink sm:text-xl"
           >
-            <TagIcon className="size-3.5 text-ink" />
+            <TagIcon className="size-4 text-ink" />
             <span>
               1. Category <span className="text-rose-500">*</span>
             </span>
-          </label>
-          <span className="text-[11px] font-medium text-text-muted">
+          </h2>
+          <span className="text-xs font-medium text-text-muted">
             Sets late policy defaults
           </span>
         </div>
@@ -665,7 +665,7 @@ export function EventForm({
                       }
                       : undefined
                 }
-                className={`flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-all focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:outline-none sm:min-h-[42px] sm:px-3.5 ${isSelected
+                className={`flex min-h-[38px] shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-sm font-bold transition-all focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:outline-none sm:min-h-[42px] sm:px-3.5 ${isSelected
                   ? "border-ink bg-ink text-white shadow-xs"
                   : "border-hairline bg-canvas text-text-muted hover:bg-surface-card hover:text-ink"
                   }`}
@@ -704,12 +704,12 @@ export function EventForm({
         <div>
           <h2
             id="event-basics-heading"
-            className="flex items-center gap-2 text-xs font-bold text-ink sm:text-sm"
+            className="flex items-center gap-2 text-lg font-bold text-ink sm:text-xl"
           >
             <CalendarIcon className="size-4 text-clay-teal" />
             2. Event Details &amp; Schedule
           </h2>
-          <p className="mt-0.5 hidden text-xs leading-relaxed text-text-muted sm:block">
+          <p className="mt-0.5 hidden text-sm leading-relaxed text-text-muted sm:block">
             Name the event, pick its date &amp; service time, and set the temple venue.
           </p>
         </div>
@@ -719,7 +719,7 @@ export function EventForm({
           <div className="space-y-1.5">
             <label
               htmlFor="ev-title"
-              className="text-xs font-bold text-ink"
+              className="text-sm font-bold text-ink"
             >
               Event name <span className="text-rose-500">*</span>
             </label>
@@ -745,7 +745,7 @@ export function EventForm({
                 placeholder="Event Name"
                 aria-invalid={Boolean(errors.title)}
                 aria-describedby={errors.title ? "ev-title-error" : undefined}
-                className={`h-11 w-full rounded-xl border bg-canvas pr-4 pl-10 text-xs text-ink shadow-2xs transition-all outline-none placeholder:text-text-muted/70 sm:text-sm ${errors.title
+                className={`h-11 w-full rounded-xl border bg-canvas pr-4 pl-10 text-base text-ink shadow-2xs transition-all outline-none placeholder:text-text-muted/70 ${errors.title
                   ? "border-rose-400 focus:border-rose-500"
                   : "border-hairline focus:border-ink focus:ring-1 focus:ring-ink"
                   }`}
@@ -754,7 +754,7 @@ export function EventForm({
             {errors.title && (
               <p
                 id="ev-title-error"
-                className="animate-in text-[11px] font-semibold text-rose-600 fade-in"
+                className="animate-in text-xs font-semibold text-rose-600 fade-in"
               >
                 {errors.title}
               </p>
@@ -765,10 +765,10 @@ export function EventForm({
           <div ref={locationWrapperRef} className="relative flex w-full flex-col gap-1.5">
             <label
               htmlFor="ev-loc"
-              className="text-xs font-bold text-ink"
+              className="text-sm font-bold text-ink"
             >
               Location{" "}
-              <span className="text-[11px] font-normal text-text-muted">
+              <span className="text-xs font-normal text-text-muted">
                 (Optional)
               </span>
             </label>
@@ -804,7 +804,7 @@ export function EventForm({
                   setLocation(e.target.value)
                   if (recentVenueOptions.length > 0) setLocationMenuOpen(true)
                 }}
-                className={`h-11 w-full rounded-xl border border-hairline bg-canvas pl-10 text-xs text-ink shadow-2xs transition-all outline-none placeholder:text-text-muted/70 focus:border-ink focus:ring-1 focus:ring-ink sm:text-sm ${recentVenueOptions.length > 0 ? "pr-10" : "pr-4"
+                className={`h-11 w-full rounded-xl border border-hairline bg-canvas pl-10 text-base text-ink shadow-2xs transition-all outline-none placeholder:text-text-muted/70 focus:border-ink focus:ring-1 focus:ring-ink ${recentVenueOptions.length > 0 ? "pr-10" : "pr-4"
                   }`}
               />
               {recentVenueOptions.length > 0 && (
@@ -830,7 +830,7 @@ export function EventForm({
                 aria-label="Recent locations"
                 className="absolute top-full right-0 left-0 z-30 mt-1.5 overflow-hidden rounded-xl border border-hairline bg-canvas p-1 shadow-lg"
               >
-                <p className="px-2.5 py-1 text-[10px] font-bold tracking-wider text-text-muted uppercase">
+                <p className="px-2.5 py-1 text-xs font-bold tracking-wider text-text-muted uppercase">
                   Recent locations
                 </p>
                 {recentVenueOptions.slice(0, 3).map((venue) => {
@@ -847,7 +847,7 @@ export function EventForm({
                         setLocation(venue)
                         setLocationMenuOpen(false)
                       }}
-                      className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition-colors sm:text-sm ${isSelected
+                      className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-base transition-colors ${isSelected
                         ? "bg-surface-soft font-semibold text-ink"
                         : "text-ink hover:bg-surface-soft"
                         }`}
@@ -869,7 +869,7 @@ export function EventForm({
                       aria-selected={false}
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={() => setLocationMenuOpen(false)}
-                      className="mt-0.5 flex w-full cursor-pointer items-center gap-1.5 border-t border-hairline px-2.5 py-2 text-left text-xs font-medium text-clay-teal transition-colors hover:bg-surface-soft"
+                      className="mt-0.5 flex w-full cursor-pointer items-center gap-1.5 border-t border-hairline px-2.5 py-2 text-left text-sm font-medium text-clay-teal transition-colors hover:bg-surface-soft"
                     >
                       <span className="truncate">
                         Use &ldquo;{location.trim()}&rdquo; as new location
@@ -885,7 +885,7 @@ export function EventForm({
         <div className="flex w-full flex-col gap-1.5">
           <label
             htmlFor="ev-date"
-            className="text-xs font-bold text-ink"
+            className="text-sm font-bold text-ink"
           >
             Date and time <span className="text-rose-500">*</span>
           </label>
@@ -909,7 +909,7 @@ export function EventForm({
           {errors.event_date && (
             <p
               id="ev-date-error"
-              className="animate-in text-[11px] font-semibold text-rose-600 fade-in"
+              className="animate-in text-xs font-semibold text-rose-600 fade-in"
             >
               {errors.event_date}
             </p>
@@ -930,11 +930,11 @@ export function EventForm({
           className="flex w-full cursor-pointer items-center justify-between gap-3 text-left"
         >
           <div className="min-w-0 space-y-0.5">
-            <div className="flex items-center gap-2 text-xs font-bold text-ink sm:text-sm">
+            <div className="flex items-center gap-2 text-lg font-bold text-ink sm:text-xl">
               <SlidersHorizontalIcon className="size-4 shrink-0 text-clay-teal" />
               <span>3. Optional Settings</span>
             </div>
-            <p className="truncate text-[11px] font-medium text-text-muted">
+            <p className="truncate text-sm font-medium text-text-muted">
               {targetRoles.length >= 3
                 ? "All roles"
                 : formatAudienceRolesLabel(targetRoles)}{" "}
@@ -962,7 +962,7 @@ export function EventForm({
               <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor="ev-desc"
-                  className="text-xs font-bold text-ink"
+                  className="text-sm font-bold text-ink"
                 >
                   Description
                 </label>
@@ -971,7 +971,7 @@ export function EventForm({
                     type="button"
                     onClick={() => setIsDescExpanded((prev) => !prev)}
                     aria-expanded={isDescExpanded}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-hairline bg-canvas px-2 py-1 text-[11px] font-semibold text-ink transition-colors hover:bg-surface-card"
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-hairline bg-canvas px-2.5 py-1 text-sm font-semibold text-ink transition-colors hover:bg-surface-card"
                   >
                     {isDescExpanded ? (
                       <>
@@ -996,7 +996,7 @@ export function EventForm({
                   setDescription(e.target.value)
                 }}
                 placeholder="Write additional details, dress code, or instructions for attendees..."
-                className={`w-full resize-y rounded-xl border border-hairline bg-canvas px-3.5 py-2.5 text-xs leading-relaxed text-ink shadow-2xs transition-all outline-none placeholder:text-text-muted/70 focus:border-ink focus:ring-1 focus:ring-ink sm:text-sm ${isDescExpanded ? "min-h-[300px]" : "min-h-[104px] sm:min-h-[132px]"
+                className={`w-full resize-y rounded-xl border border-hairline bg-canvas px-3.5 py-2.5 text-base leading-relaxed text-ink shadow-2xs transition-all outline-none placeholder:text-text-muted/70 focus:border-ink focus:ring-1 focus:ring-ink ${isDescExpanded ? "min-h-[300px]" : "min-h-[104px] sm:min-h-[132px]"
                   }`}
               />
             </div>
@@ -1005,11 +1005,11 @@ export function EventForm({
             <div className="space-y-3.5 border-t border-hairline pt-3.5">
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-2 text-xs font-bold text-ink sm:text-sm">
+                  <span className="flex items-center gap-2 text-sm font-bold text-ink">
                     <ShieldCheckIcon className="size-4 text-clay-teal" />
                     <span>Access Right (Target Roles)</span>
                   </span>
-                  <span className="text-[11px] text-text-muted">
+                  <span className="text-xs text-text-muted">
                     Select 1 or more roles
                   </span>
                 </div>
@@ -1032,7 +1032,7 @@ export function EventForm({
                             toggleTargetRoleSelection(prev, opt.value)
                           )
                         }}
-                        className={`flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-all ${selected
+                        className={`flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 py-1.5 text-sm font-bold transition-all ${selected
                           ? "border-ink bg-ink text-white shadow-2xs"
                           : "border-hairline bg-canvas text-text-muted hover:bg-surface-card hover:text-ink"
                           }`}
@@ -1049,7 +1049,7 @@ export function EventForm({
                 <div className="space-y-0.5">
                   <label
                     htmlFor="ev-counts-streak-toggle"
-                    className="flex cursor-pointer items-center gap-2 text-xs font-bold text-ink sm:text-sm"
+                    className="flex cursor-pointer items-center gap-2 text-sm font-bold text-ink"
                   >
                     <FlameIcon className="size-4 text-[#c28e20]" />
                     <span>
@@ -1058,7 +1058,7 @@ export function EventForm({
                         : "Optional Event (Doesn't Affect Streak)"}
                     </span>
                   </label>
-                  <p className="text-[11px] leading-relaxed text-text-muted">
+                  <p className="text-xs leading-relaxed text-text-muted">
                     Mandatory events maintain weekly streaks & late penalty. Turn off for
                     optional events
                   </p>
@@ -1098,7 +1098,7 @@ export function EventForm({
                   <div className="space-y-1">
                     <label
                       htmlFor="ev-grace-minutes"
-                      className="text-[11px] font-bold text-text-muted"
+                      className="text-sm font-bold text-text-muted"
                     >
                       Grace Period (Minutes)
                     </label>
@@ -1121,13 +1121,13 @@ export function EventForm({
                       }}
                       placeholder="0 – 180"
                       aria-invalid={Boolean(errors.maxLateMinutes)}
-                      className={`h-10 w-full rounded-xl border bg-canvas px-3 font-mono text-base font-bold text-ink outline-none focus:ring-1 sm:text-sm ${errors.maxLateMinutes
+                      className={`h-10 w-full rounded-xl border bg-canvas px-3 font-mono text-base font-bold text-ink outline-none focus:ring-1 ${errors.maxLateMinutes
                         ? "border-rose-400 focus:border-rose-500 focus:ring-rose-400"
                         : "border-hairline focus:border-ink focus:ring-ink"
                         }`}
                     />
                     {errors.maxLateMinutes && (
-                      <p className="text-[11px] font-medium text-rose-600">
+                      <p className="text-xs font-medium text-rose-600">
                         {errors.maxLateMinutes}
                       </p>
                     )}
@@ -1135,7 +1135,7 @@ export function EventForm({
                   <div className="space-y-1">
                     <label
                       htmlFor="ev-penalty-points"
-                      className="text-[11px] font-bold text-text-muted"
+                      className="text-sm font-bold text-text-muted"
                     >
                       Penalty (Karma Points)
                     </label>
@@ -1158,13 +1158,13 @@ export function EventForm({
                       }}
                       placeholder="0 – 100"
                       aria-invalid={Boolean(errors.latePenaltyPoints)}
-                      className={`h-10 w-full rounded-xl border bg-canvas px-3 font-mono text-base font-bold text-ink outline-none focus:ring-1 sm:text-sm ${errors.latePenaltyPoints
+                      className={`h-10 w-full rounded-xl border bg-canvas px-3 font-mono text-base font-bold text-ink outline-none focus:ring-1 ${errors.latePenaltyPoints
                         ? "border-rose-400 focus:border-rose-500 focus:ring-rose-400"
                         : "border-hairline focus:border-ink focus:ring-ink"
                         }`}
                     />
                     {errors.latePenaltyPoints && (
-                      <p className="text-[11px] font-medium text-rose-600">
+                      <p className="text-xs font-medium text-rose-600">
                         {errors.latePenaltyPoints}
                       </p>
                     )}
@@ -1182,14 +1182,14 @@ export function EventForm({
           type="button"
           onClick={onCancel}
           disabled={submitting}
-          className="min-h-11 flex-1 cursor-pointer rounded-xl border border-hairline bg-canvas px-4 text-xs font-bold text-ink transition-colors hover:bg-surface-card focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none sm:text-sm"
+          className="min-h-11 flex-1 cursor-pointer rounded-xl border border-hairline bg-canvas px-4 text-base font-bold text-ink transition-colors hover:bg-surface-card focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex min-h-11 flex-[2] cursor-pointer items-center justify-center gap-2 rounded-xl bg-ink px-5 text-xs font-bold text-white shadow-xs transition-all hover:bg-ink/90 focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-wait disabled:opacity-50 sm:flex-none sm:text-sm"
+          className="inline-flex min-h-11 flex-[2] cursor-pointer items-center justify-center gap-2 rounded-xl bg-ink px-5 text-base font-bold text-white shadow-xs transition-all hover:bg-ink/90 focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-wait disabled:opacity-50 sm:flex-none"
         >
           {submitting && (
             <LoaderCircleIcon

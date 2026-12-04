@@ -64,8 +64,8 @@ export function SimilarMembersNotice({
             <p
               className={
                 isDark
-                  ? "text-xs font-bold text-amber-200"
-                  : "text-xs font-bold text-[#0a0a0a]"
+                  ? "text-sm font-bold text-amber-200"
+                  : "text-sm font-bold text-[#0a0a0a]"
               }
             >
               {title ||
@@ -74,8 +74,8 @@ export function SimilarMembersNotice({
             <p
               className={
                 isDark
-                  ? "text-[11px] text-white/75"
-                  : "text-[11px] text-[#6a6a6a]"
+                  ? "text-xs text-white/75"
+                  : "text-xs text-[#6a6a6a]"
               }
             >
               Informational only — you can still register a new member.
@@ -88,8 +88,8 @@ export function SimilarMembersNotice({
           onClick={onSeeMore}
           className={
             isDark
-              ? "shrink-0 cursor-pointer rounded-full border border-amber-300/40 bg-amber-400/20 px-2.5 py-1 text-[11px] font-bold text-amber-200 transition-colors hover:bg-amber-400/30"
-              : "shrink-0 cursor-pointer rounded-full border border-[#ded5c0] bg-[#fffaf0] px-2.5 py-1 text-[11px] font-bold text-[#0a0a0a] shadow-2xs transition-colors hover:bg-[#f0e8d5]"
+              ? "shrink-0 cursor-pointer rounded-full border border-amber-300/40 bg-amber-400/20 px-3 py-1 text-sm font-bold text-amber-200 transition-colors hover:bg-amber-400/30"
+              : "shrink-0 cursor-pointer rounded-full border border-[#ded5c0] bg-[#fffaf0] px-3 py-1 text-sm font-bold text-[#0a0a0a] shadow-2xs transition-colors hover:bg-[#f0e8d5]"
           }
         >
           See More
@@ -110,8 +110,8 @@ export function SimilarMembersNotice({
               <p
                 className={
                   isDark
-                    ? "truncate text-xs font-semibold text-white"
-                    : "truncate text-xs font-semibold text-[#0a0a0a]"
+                    ? "truncate text-base font-semibold text-white"
+                    : "truncate text-base font-semibold text-[#0a0a0a]"
                 }
               >
                 {m.name}
@@ -119,8 +119,8 @@ export function SimilarMembersNotice({
               <p
                 className={
                   isDark
-                    ? "truncate text-[10px] text-white/65"
-                    : "truncate text-[10px] text-[#6a6a6a]"
+                    ? "truncate text-xs text-white/65"
+                    : "truncate text-xs text-[#6a6a6a]"
                 }
               >
                 {m.user_number || "No ID"}
@@ -197,11 +197,11 @@ export function SimilarMembersModal({
             <div className="min-w-0">
               <h3
                 id="similar-members-modal-title"
-                className="truncate text-sm font-bold text-[#0a0a0a] sm:text-base"
+                className="truncate text-lg font-bold text-[#0a0a0a]"
               >
                 Similar Existing Members
               </h3>
-              <p className="truncate text-xs text-[#6a6a6a]">
+              <p className="truncate text-sm text-[#6a6a6a]">
                 Matches for &ldquo;{searchTerm.trim()}&rdquo; (
                 {visibleMembers.length})
               </p>
@@ -225,7 +225,7 @@ export function SimilarMembersModal({
                 className="mx-auto mb-2 size-8 text-[#6a6a6a]/40"
                 aria-hidden="true"
               />
-              <p className="text-xs font-medium text-[#6a6a6a]">
+              <p className="text-sm font-medium text-[#6a6a6a]">
                 No existing members with similar names.
               </p>
             </div>
@@ -245,7 +245,7 @@ export function SimilarMembersModal({
                     </div>
                     <div className="min-w-0 flex-1 space-y-0.5">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <p className="truncate text-xs font-bold text-[#0a0a0a] sm:text-sm">
+                        <p className="truncate text-base font-bold text-[#0a0a0a]">
                           {m.name}
                         </p>
                         <Badge variant={getRoleBadgeVariant(m.role)} size="sm">
@@ -258,7 +258,7 @@ export function SimilarMembersModal({
                           {m.is_claimed ? "Claimed" : "Unclaimed"}
                         </Badge>
                       </div>
-                      <p className="truncate font-mono text-[11px] text-[#6a6a6a]">
+                      <p className="truncate font-mono text-sm text-[#6a6a6a]">
                         {m.user_number || "No ID"}
                         {m.username ? ` · @${m.username}` : ""}
                         {m.school ? ` · ${m.school}` : ""}
@@ -276,13 +276,13 @@ export function SimilarMembersModal({
         </div>
 
         <div className="flex items-center justify-between gap-2 border-t border-[#e5e5e5] bg-[#faf5e8] px-5 py-3">
-          <span className="text-[11px] text-[#6a6a6a]">
+          <span className="text-xs text-[#6a6a6a]">
             Informational preview only
           </span>
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="cursor-pointer rounded-[10px] border border-[#ded5c0] bg-[#fffaf0] px-4 py-1.5 text-xs font-bold text-[#0a0a0a] transition-colors hover:bg-[#f0e8d5]"
+            className="cursor-pointer rounded-[10px] border border-[#ded5c0] bg-[#fffaf0] px-4 py-1.5 text-sm font-bold text-[#0a0a0a] transition-colors hover:bg-[#f0e8d5]"
           >
             Close
           </button>

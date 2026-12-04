@@ -66,7 +66,7 @@ export const FloatingActionButton = React.forwardRef<
           <span className="inline-flex shrink-0 [&>svg]:size-6">{icon}</span>
         )}
         {(label || children) && (
-          <span className="text-sm font-bold tracking-tight">
+          <span className="text-base font-bold tracking-tight">
             {label || children}
           </span>
         )}

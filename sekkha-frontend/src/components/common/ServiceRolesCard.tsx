@@ -121,7 +121,7 @@ function ServiceRolesContent({ endpoint }: { endpoint: string }) {
               >
                 {radarData.map(({ id, label, annualRaw, semesterRaw }) => (
                   <li key={id} className="space-y-2 py-2">
-                    <p className="text-sm font-medium break-words text-ink">
+                    <p className="text-base font-medium break-words text-ink">
                       {label}
                     </p>
                     {periodOptions.map(({ value, label: periodLabel }) => {
@@ -129,7 +129,7 @@ function ServiceRolesContent({ endpoint }: { endpoint: string }) {
                       return (
                         <div
                           key={value}
-                          className="grid grid-cols-[7rem_minmax(0,1fr)_auto] items-center gap-2 text-xs text-muted-foreground"
+                          className="grid grid-cols-[7.5rem_minmax(0,1fr)_auto] items-center gap-2 text-sm text-muted-foreground"
                         >
                           <span>{periodLabel}</span>
                           <div
@@ -186,7 +186,7 @@ function ServiceRolesContent({ endpoint }: { endpoint: string }) {
                               ? item?.payload?.annualRaw
                               : item?.payload?.semesterRaw
                           return (
-                            <span className="flex w-full items-center justify-between gap-4 text-xs">
+                            <span className="flex w-full items-center justify-between gap-4 text-sm">
                               <span className="text-text-muted">
                                 {name === "annual"
                                   ? chartConfig.annual.label
@@ -203,7 +203,7 @@ function ServiceRolesContent({ endpoint }: { endpoint: string }) {
                   />
                   <PolarAngleAxis
                     dataKey="label"
-                    tick={{ fontSize: 11, fill: "var(--color-ink)" }}
+                    tick={{ fontSize: 12, fill: "var(--color-ink)" }}
                     tickFormatter={(label: string) =>
                       label.length > 10 ? `${label.slice(0, 9)}…` : label
                     }
@@ -238,7 +238,7 @@ function ServiceRolesContent({ endpoint }: { endpoint: string }) {
                   />
                 </RadarChart>
               </ChartContainer>
-              <div className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-xs font-medium text-ink">
+              <div className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm font-medium text-ink">
                 <span className="inline-flex items-center gap-2">
                   <span
                     aria-hidden="true"

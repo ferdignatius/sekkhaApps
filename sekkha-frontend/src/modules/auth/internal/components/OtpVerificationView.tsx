@@ -147,7 +147,7 @@ export function OtpVerificationView({
         <h2 className="text-xl font-bold tracking-tight text-[#0a0a0a]">
           Verify Your Email
         </h2>
-        <p className="mx-auto max-w-xs text-xs leading-relaxed text-[#6a6a6a]">
+        <p className="mx-auto max-w-sm text-sm leading-relaxed text-[#6a6a6a]">
           Enter the 6-digit verification code sent to:
           <br />
           <span className="mt-0.5 inline-block rounded-[6px] border border-[#e5e5e5] bg-[#faf5e8] px-2.5 py-0.5 font-bold text-[#0a0a0a]">
@@ -158,7 +158,7 @@ export function OtpVerificationView({
 
       {/* Error Message */}
       {error && (
-          <div role="alert" className="flex animate-in items-center gap-2 rounded-[12px] border border-[#ef4444]/20 bg-[#ef4444]/10 p-3.5 text-xs font-medium text-[#ef4444] fade-in">
+          <div role="alert" className="flex animate-in items-center gap-2 rounded-[12px] border border-[#ef4444]/20 bg-[#ef4444]/10 p-3.5 text-sm font-medium text-[#ef4444] fade-in">
           <AlertCircleIcon className="size-4 shrink-0 text-[#ef4444]" />
           <span>{error}</span>
         </div>
@@ -166,7 +166,7 @@ export function OtpVerificationView({
 
       {/* Resend Success Notice */}
       {resendSuccessNotice && (
-        <div className="flex animate-in items-center gap-2 rounded-[12px] border border-[#22c55e]/20 bg-[#22c55e]/10 p-3 text-xs font-semibold text-[#22c55e] fade-in">
+        <div className="flex animate-in items-center gap-2 rounded-[12px] border border-[#22c55e]/20 bg-[#22c55e]/10 p-3 text-sm font-semibold text-[#22c55e] fade-in">
           <SparklesIcon className="size-4 shrink-0" />
           <span>A new verification code has been sent to your email!</span>
         </div>
@@ -198,10 +198,10 @@ export function OtpVerificationView({
         </div>
 
         {/* Resend & Expiry Help */}
-        <div className="flex flex-col items-center justify-between gap-2 pt-1 text-xs text-[#6a6a6a] sm:flex-row">
+        <div className="flex flex-col items-center justify-between gap-2 pt-1 text-sm text-[#6a6a6a] sm:flex-row">
           <span>Didn't receive the email?</span>
           {resendCountdown > 0 && !restartRequired ? (
-            <span className="rounded-full border border-[#e5e5e5] bg-[#faf5e8] px-2 py-0.5 font-semibold text-[#0a0a0a]">
+            <span className="rounded-full border border-[#e5e5e5] bg-[#faf5e8] px-2.5 py-0.5 text-xs font-semibold text-[#0a0a0a]">
               Resend in {resendCountdown}s
             </span>
           ) : (
@@ -212,7 +212,7 @@ export function OtpVerificationView({
               className="inline-flex cursor-pointer items-center gap-1 font-bold text-[#0a0a0a] hover:underline disabled:opacity-50"
             >
               <RefreshCwIcon
-                className={`size-3 ${isResending ? "animate-spin" : ""}`}
+                className={`size-3.5 ${isResending ? "animate-spin" : ""}`}
               />
               <span>
                 {isResending ? "Sending..." : restartRequired
@@ -268,7 +268,7 @@ export function OtpVerificationView({
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#6a6a6a] transition-colors hover:text-[#0a0a0a]"
+            className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-[#6a6a6a] transition-colors hover:text-[#0a0a0a]"
           >
             <ArrowLeftIcon className="size-3.5" />
             <span>Wrong email address? Change Email</span>

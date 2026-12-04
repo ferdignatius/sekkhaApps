@@ -69,7 +69,7 @@ function PodiumAvatar({
         {photo && <AvatarImage src={photo} alt="" />}
         <AvatarFallback
           aria-hidden="true"
-          className={`text-xs font-bold ${isMe ? "bg-ink text-clay-ochre ring-2 ring-clay-ochre" : style}`}
+          className={`${large ? "text-sm sm:text-base" : "text-xs"} font-bold ${isMe ? "bg-ink text-clay-ochre ring-2 ring-clay-ochre" : style}`}
         >
           {entry.initials}
         </AvatarFallback>
@@ -78,7 +78,7 @@ function PodiumAvatar({
         <span
           aria-hidden="true"
           data-testid="self-you-badge"
-          className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full border border-canvas bg-clay-ochre px-1 py-px text-[9px] font-extrabold text-ink uppercase"
+          className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full border border-canvas bg-clay-ochre px-1.5 py-px text-xs font-extrabold text-ink uppercase"
         >
           You
         </span>
@@ -158,7 +158,7 @@ export function LeaderboardPodium({
                         />
                       ))}
                       {overflowCount > 0 && (
-                        <AvatarGroupCount className="size-7 border border-hairline bg-surface-card text-[10px] font-bold text-ink sm:size-9 sm:text-xs">
+                        <AvatarGroupCount className="size-7 border border-hairline bg-surface-card text-xs font-bold text-ink sm:size-9">
                           +{overflowCount}
                         </AvatarGroupCount>
                       )}
@@ -167,11 +167,11 @@ export function LeaderboardPodium({
                 })()
               )}
               {groupSize === 1 && (
-                <p className="w-full truncate text-xs font-bold text-ink">
+                <p className="w-full truncate text-sm font-bold text-ink sm:text-base">
                   {formatDisplayHandle(first.username, first.name)}
                 </p>
               )}
-              <p className="text-xs font-bold break-words text-ink">
+              <p className="text-sm font-bold break-words text-ink sm:text-base">
                 {first.value === 0 && metricUnit === "points"
                   ? "No points"
                   : `${first.value.toLocaleString("en-US")} ${metricUnit}`}

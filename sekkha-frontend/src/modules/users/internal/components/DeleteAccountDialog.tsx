@@ -89,10 +89,10 @@ export function DeleteAccountDialog({
                 <AlertTriangleIcon className="size-5" />
               </div>
               <div>
-                <DialogTitle className="text-base font-bold text-ink">
+                <DialogTitle className="text-lg font-bold text-ink">
                   Confirm Account Deletion
                 </DialogTitle>
-                <DialogDescription className="mt-1 text-xs leading-relaxed text-text-muted">
+                <DialogDescription className="mt-1 text-sm leading-relaxed text-text-muted">
                   This action is permanent and cannot be undone. Please enter
                   your current password to confirm deleting your account.
                 </DialogDescription>
@@ -101,7 +101,7 @@ export function DeleteAccountDialog({
           </DialogHeader>
 
           {deleteError && (
-            <div className="flex items-center gap-2 rounded-[10px] border border-rose-200 bg-rose-50 p-2.5 text-xs font-medium text-rose-800">
+            <div className="flex items-center gap-2 rounded-[10px] border border-rose-200 bg-rose-50 p-2.5 text-sm font-medium text-rose-800">
               <AlertCircleIcon className="size-4 shrink-0 text-rose-600" />
               <span>{deleteError}</span>
             </div>
@@ -111,7 +111,7 @@ export function DeleteAccountDialog({
             <div className="space-y-1.5">
               <label
                 htmlFor="delete-account-password"
-                className="text-xs font-bold text-ink"
+                className="text-sm font-bold text-ink"
               >
                 Current Password
               </label>
@@ -126,7 +126,7 @@ export function DeleteAccountDialog({
                     if (deleteError) setDeleteError(null)
                   }}
                   placeholder="Confirm your current password"
-                  className="h-11 w-full rounded-[12px] border border-hairline bg-surface-soft pr-10 pl-3.5 text-xs font-semibold text-ink transition-colors outline-none focus:border-rose-600 focus:bg-canvas sm:text-sm"
+                  className="h-11 w-full rounded-[12px] border border-hairline bg-surface-soft pr-10 pl-3.5 text-base font-semibold text-ink transition-colors outline-none focus:border-rose-600 focus:bg-canvas"
                 />
                 <button
                   type="button"
@@ -146,7 +146,7 @@ export function DeleteAccountDialog({
             <div className="space-y-1.5">
               <label
                 htmlFor="delete-account-reason"
-                className="text-xs font-bold text-ink"
+                className="text-sm font-bold text-ink"
               >
                 Reason for leaving (optional)
               </label>
@@ -156,7 +156,7 @@ export function DeleteAccountDialog({
                 value={deleteReason}
                 onChange={(e) => setDeleteReason(e.target.value)}
                 placeholder="Optional feedback"
-                className="h-11 w-full rounded-[12px] border border-hairline bg-surface-soft px-3.5 text-xs font-medium text-ink transition-colors outline-none focus:border-ink focus:bg-canvas sm:text-sm"
+                className="h-11 w-full rounded-[12px] border border-hairline bg-surface-soft px-3.5 text-base font-medium text-ink transition-colors outline-none focus:border-ink focus:bg-canvas"
               />
             </div>
           </div>
@@ -167,7 +167,7 @@ export function DeleteAccountDialog({
               variant="secondary"
               disabled={deletingAccount}
               onClick={() => onOpenChange(false)}
-              className="h-11 flex-1 rounded-[12px] text-xs font-semibold"
+              className="h-11 flex-1 rounded-[12px] text-base font-semibold"
             >
               Cancel
             </Button>
@@ -175,11 +175,11 @@ export function DeleteAccountDialog({
               type="submit"
               variant="destructive"
               disabled={deletingAccount || !deletePassword}
-              className="h-11 flex-1 gap-1.5 rounded-[12px] text-xs font-bold"
+              className="h-11 flex-1 gap-1.5 rounded-[12px] text-base font-bold"
             >
               {deletingAccount ? (
                 <>
-                  <Loader2Icon className="size-3.5 animate-spin" />
+                  <Loader2Icon className="size-4 animate-spin" />
                   <span>Deleting...</span>
                 </>
               ) : (

@@ -165,11 +165,11 @@ export function BadgeActivityListPage() {
               <span className="flex size-9 items-center justify-center rounded-[10px] bg-clay-ochre/20 text-[#0a0a0a]">
                 <AwardIcon className="size-5 text-clay-ochre" />
               </span>
-              <h1 className="text-xl font-black tracking-tight text-[#0a0a0a] sm:text-2xl">
+              <h1 className="text-2xl font-black tracking-tight text-[#0a0a0a] sm:text-3xl">
                 Badge Activity
               </h1>
             </div>
-            <p className="mt-1 text-xs text-[#6a6a6a] sm:text-sm">
+            <p className="mt-1 text-sm text-[#6a6a6a]">
               Standardize youth service roles (MC, Puja Leader, Musician) and
               duty point rewards (+30 Pts).
             </p>
@@ -180,7 +180,7 @@ export function BadgeActivityListPage() {
               onClick={() =>
                 void navigate({ to: "/configure/master/badge-activity/new" })
               }
-              className="inline-flex items-center justify-center gap-2 rounded-[12px] bg-[#0a0a0a] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#262626]"
+              className="inline-flex items-center justify-center gap-2 rounded-[12px] bg-[#0a0a0a] px-4 py-2.5 text-base font-bold text-white shadow-sm transition hover:bg-[#262626]"
             >
               <PlusIcon className="size-4" />
               <span>New Badge Activity</span>
@@ -190,7 +190,7 @@ export function BadgeActivityListPage() {
 
         {/* Global Action Error Banner */}
         {actionError && (
-          <div className="flex items-center justify-between rounded-[12px] border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
+          <div className="flex items-center justify-between rounded-[12px] border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
             <div className="flex items-center gap-2">
               <AlertTriangleIcon className="size-4 text-destructive" />
               <span>{actionError}</span>
@@ -207,7 +207,7 @@ export function BadgeActivityListPage() {
         {/* Metric Cards Banner */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
           <Card className="rounded-[16px] border border-[#e5e5e5] bg-[#faf5e8] p-4 shadow-2xs">
-            <p className="text-[11px] font-bold tracking-wider text-[#6a6a6a] uppercase">
+            <p className="text-xs font-bold tracking-wider text-[#6a6a6a] uppercase">
               Total Roles
             </p>
             <p className="mt-1 text-2xl font-black text-[#0a0a0a] sm:text-3xl">
@@ -215,7 +215,7 @@ export function BadgeActivityListPage() {
             </p>
           </Card>
           <Card className="rounded-[16px] border border-[#e5e5e5] bg-[#faf5e8] p-4 shadow-2xs">
-            <p className="text-[11px] font-bold tracking-wider text-clay-success uppercase">
+            <p className="text-xs font-bold tracking-wider text-clay-success uppercase">
               Active
             </p>
             <p className="mt-1 text-2xl font-black text-clay-success sm:text-3xl">
@@ -223,7 +223,7 @@ export function BadgeActivityListPage() {
             </p>
           </Card>
           <Card className="rounded-[16px] border border-[#e5e5e5] bg-[#faf5e8] p-4 shadow-2xs">
-            <p className="text-[11px] font-bold tracking-wider text-[#6a6a6a] uppercase">
+            <p className="text-xs font-bold tracking-wider text-[#6a6a6a] uppercase">
               Inactive
             </p>
             <p className="mt-1 text-2xl font-black text-[#6a6a6a] sm:text-3xl">
@@ -231,12 +231,12 @@ export function BadgeActivityListPage() {
             </p>
           </Card>
           <Card className="rounded-[16px] border border-[#e5e5e5] bg-[#faf5e8] p-4 shadow-2xs">
-            <p className="text-[11px] font-bold tracking-wider text-clay-ochre uppercase">
+            <p className="text-xs font-bold tracking-wider text-clay-ochre uppercase">
               Avg Reward
             </p>
             <p className="mt-1 flex items-baseline gap-1 text-2xl font-black text-[#0a0a0a] sm:text-3xl">
               +{stats.avgPoints}
-              <span className="text-xs font-bold text-[#6a6a6a]">Pts</span>
+              <span className="text-sm font-bold text-[#6a6a6a]">Pts</span>
             </p>
           </Card>
         </div>
@@ -250,14 +250,14 @@ export function BadgeActivityListPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by role name, code, or description..."
-              className="h-10 w-full rounded-[10px] border border-[#e5e5e5] bg-[#fffaf0] pr-3 pl-9 text-xs font-medium text-[#0a0a0a] placeholder:text-[#8a8a8a] focus:border-[#0a0a0a] focus:bg-[#fffaf0] focus:outline-none"
+              className="h-10 w-full rounded-[10px] border border-[#e5e5e5] bg-[#fffaf0] pr-3 pl-9 text-base font-medium text-[#0a0a0a] placeholder:text-[#8a8a8a] focus:border-[#0a0a0a] focus:bg-[#fffaf0] focus:outline-none"
             />
           </div>
 
           <div className="flex items-center gap-1.5 self-start sm:self-auto">
             <button
               onClick={() => setStatusFilter("all")}
-              className={`rounded-[8px] px-3 py-1.5 text-xs font-bold transition ${
+              className={`rounded-[8px] px-3 py-1.5 text-sm font-bold transition ${
                 statusFilter === "all"
                   ? "bg-[#0a0a0a] text-white"
                   : "border border-[#e5e5e5] bg-[#fffaf0] text-[#6a6a6a] hover:bg-[#ebe6d6] hover:text-[#0a0a0a]"
@@ -267,7 +267,7 @@ export function BadgeActivityListPage() {
             </button>
             <button
               onClick={() => setStatusFilter("active")}
-              className={`rounded-[8px] px-3 py-1.5 text-xs font-bold transition ${
+              className={`rounded-[8px] px-3 py-1.5 text-sm font-bold transition ${
                 statusFilter === "active"
                   ? "bg-clay-success text-white"
                   : "border border-[#e5e5e5] bg-[#fffaf0] text-[#6a6a6a] hover:bg-[#ebe6d6] hover:text-[#0a0a0a]"
@@ -277,7 +277,7 @@ export function BadgeActivityListPage() {
             </button>
             <button
               onClick={() => setStatusFilter("inactive")}
-              className={`rounded-[8px] px-3 py-1.5 text-xs font-bold transition ${
+              className={`rounded-[8px] px-3 py-1.5 text-sm font-bold transition ${
                 statusFilter === "inactive"
                   ? "bg-[#0a0a0a] text-white"
                   : "border border-[#e5e5e5] bg-[#fffaf0] text-[#6a6a6a] hover:bg-[#ebe6d6] hover:text-[#0a0a0a]"
@@ -301,10 +301,10 @@ export function BadgeActivityListPage() {
         ) : filteredItems.length === 0 ? (
           <div className="rounded-[16px] border border-dashed border-[#e5e5e5] bg-[#faf5e8] p-12 text-center">
             <AwardIcon className="mx-auto size-12 text-[#8a8a8a]" />
-            <h3 className="mt-3 text-sm font-bold text-[#0a0a0a]">
+            <h3 className="mt-3 text-lg font-bold text-[#0a0a0a]">
               No Badge Activities Found
             </h3>
-            <p className="mt-1 text-xs text-[#6a6a6a]">
+            <p className="mt-1 text-sm text-[#6a6a6a]">
               {search || statusFilter !== "all"
                 ? "Try adjusting your search criteria or status filter."
                 : "No service duty roles configured yet."}
@@ -324,17 +324,17 @@ export function BadgeActivityListPage() {
                         <span className="flex size-7 items-center justify-center rounded-[8px] bg-clay-ochre/20 text-[#0a0a0a]">
                           <AwardIcon className="size-4 text-clay-ochre" />
                         </span>
-                        <h3 className="text-sm font-black text-[#0a0a0a] transition group-hover:text-clay-ochre">
+                        <h3 className="text-base font-black text-[#0a0a0a] transition group-hover:text-clay-ochre">
                           {item.label}
                         </h3>
                       </div>
-                      <p className="font-mono text-[11px] text-[#6a6a6a]">
+                      <p className="font-mono text-xs text-[#6a6a6a]">
                         {item.code}
                       </p>
                     </div>
 
                     <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${
                         item.is_active
                           ? "border border-clay-success/30 bg-clay-success/15 text-clay-success"
                           : "border border-[#e5e5e5] bg-[#ebe6d6] text-[#6a6a6a]"
@@ -354,14 +354,14 @@ export function BadgeActivityListPage() {
                     </span>
                   </div>
 
-                  <p className="mt-3 line-clamp-2 text-xs text-[#3a3a3a]">
+                  <p className="mt-3 line-clamp-2 text-sm text-[#3a3a3a]">
                     {item.description || "No operational description provided."}
                   </p>
                 </div>
 
                 <div className="mt-5 border-t border-[#f0ece1] pt-3.5">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1.5 rounded-[8px] border border-[#e5e5e5] bg-[#fffaf0] px-2.5 py-1 text-xs font-bold text-[#0a0a0a]">
+                    <div className="flex items-center gap-1.5 rounded-[8px] border border-[#e5e5e5] bg-[#fffaf0] px-2.5 py-1 text-[13px] font-bold text-[#0a0a0a]">
                       <Bolt className="size-3.5 text-clay-ochre" />
                       <span>+{item.bonus_points} Pts</span>
                     </div>
@@ -376,9 +376,9 @@ export function BadgeActivityListPage() {
                             params: { badgeActivityId: item.id },
                           })
                         }
-                        className="h-8 gap-1 rounded-[8px] border border-[#e5e5e5] bg-[#fffaf0] px-2.5 text-xs font-bold text-[#0a0a0a] hover:bg-[#ebe6d6]"
+                        className="h-9 gap-1 rounded-[8px] border border-[#e5e5e5] bg-[#fffaf0] px-3 text-sm font-bold text-[#0a0a0a] hover:bg-[#ebe6d6]"
                       >
-                        <PencilIcon className="size-3" />
+                        <PencilIcon className="size-3.5" />
                         <span>{isAdmin ? "Edit" : "Details"}</span>
                       </Button>
 
@@ -387,10 +387,10 @@ export function BadgeActivityListPage() {
                           variant="ghost"
                           size="sm"
                           onClick={() => setItemToDelete(item)}
-                          className="h-8 rounded-[8px] px-2 text-destructive hover:bg-destructive/10"
+                          className="h-9 rounded-[8px] px-2.5 text-destructive hover:bg-destructive/10"
                           aria-label="Delete badge activity"
                         >
-                          <Trash2Icon className="size-3.5" />
+                          <Trash2Icon className="size-4" />
                         </Button>
                       )}
                     </div>
@@ -409,11 +409,11 @@ export function BadgeActivityListPage() {
       >
         <DialogContent className="max-w-md rounded-[20px] border border-[#e5e5e5] bg-[#fffaf0] p-6 shadow-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-base font-black text-[#0a0a0a]">
+            <DialogTitle className="flex items-center gap-2 text-lg font-black text-[#0a0a0a]">
               <AlertTriangleIcon className="size-5 text-destructive" />
               <span>Delete Badge Activity</span>
             </DialogTitle>
-            <DialogDescription className="mt-2 text-xs text-[#6a6a6a]">
+            <DialogDescription className="mt-2 text-sm text-[#6a6a6a]">
               Are you sure you want to permanently delete{" "}
               <strong className="text-[#0a0a0a]">{itemToDelete?.label}</strong>{" "}
               (<code>{itemToDelete?.code}</code>)? This action cannot be undone.
@@ -425,14 +425,14 @@ export function BadgeActivityListPage() {
               variant="outline"
               disabled={deleting}
               onClick={() => setItemToDelete(null)}
-              className="rounded-[10px] border border-[#e5e5e5] bg-[#faf5e8] text-xs font-bold text-[#0a0a0a] hover:bg-[#ebe6d6]"
+              className="rounded-[10px] border border-[#e5e5e5] bg-[#faf5e8] text-base font-bold text-[#0a0a0a] hover:bg-[#ebe6d6]"
             >
               Cancel
             </Button>
             <Button
               disabled={deleting}
               onClick={() => void handleDeleteConfirm()}
-              className="rounded-[10px] bg-destructive text-xs font-bold text-white hover:bg-destructive/90"
+              className="rounded-[10px] bg-destructive text-base font-bold text-white hover:bg-destructive/90"
             >
               {deleting ? "Deleting..." : "Delete Permanently"}
             </Button>
@@ -447,16 +447,16 @@ export function BadgeActivityListPage() {
       >
         <DialogContent className="max-w-md rounded-[20px] border border-[#e5e5e5] bg-[#fffaf0] p-6 shadow-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-base font-black text-clay-ochre">
+            <DialogTitle className="flex items-center gap-2 text-lg font-black text-clay-ochre">
               <AlertTriangleIcon className="size-5 text-clay-ochre" />
               <span>Cannot Delete In-Use Badge Activity</span>
             </DialogTitle>
-            <DialogDescription className="mt-2 text-xs leading-relaxed text-[#6a6a6a]">
+            <DialogDescription className="mt-2 text-sm leading-relaxed text-[#6a6a6a]">
               {conflictItem?.message}
             </DialogDescription>
           </DialogHeader>
 
-          <div className="mt-4 rounded-[12px] border border-clay-warning/30 bg-clay-warning/10 p-3.5 text-xs text-[#0a0a0a]">
+          <div className="mt-4 rounded-[12px] border border-clay-warning/30 bg-clay-warning/10 p-3.5 text-sm text-[#0a0a0a]">
             <p className="font-bold text-clay-warning">Recommended Pastoral Care Action:</p>
             <p className="mt-0.5 text-[#3a3a3a]">
               Instead of deleting, deactivate this role so it will no longer
@@ -469,13 +469,13 @@ export function BadgeActivityListPage() {
             <Button
               variant="outline"
               onClick={() => setConflictItem(null)}
-              className="rounded-[10px] border border-[#e5e5e5] bg-[#faf5e8] text-xs font-bold text-[#0a0a0a] hover:bg-[#ebe6d6]"
+              className="rounded-[10px] border border-[#e5e5e5] bg-[#faf5e8] text-base font-bold text-[#0a0a0a] hover:bg-[#ebe6d6]"
             >
               Close
             </Button>
             <Button
               onClick={() => void handleDeactivateFromConflict()}
-              className="rounded-[10px] bg-[#0a0a0a] text-xs font-bold text-white hover:bg-[#262626]"
+              className="rounded-[10px] bg-[#0a0a0a] text-base font-bold text-white hover:bg-[#262626]"
             >
               Deactivate Instead
             </Button>

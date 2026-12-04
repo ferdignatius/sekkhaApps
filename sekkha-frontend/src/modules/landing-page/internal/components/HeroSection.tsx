@@ -91,13 +91,13 @@ export function HeroSection({ headline, subheadline }: HeroSectionProps) {
           <div className="flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
             <Button
               variant="primary"
-              className="h-[46px] w-full rounded-full bg-[#0a0a0a] px-8 font-semibold text-white shadow-sm hover:bg-[#1f1f1f] sm:w-auto"
+              className="h-[46px] w-full rounded-full bg-[#0a0a0a] px-8 text-base font-semibold text-white shadow-sm hover:bg-[#1f1f1f] sm:w-auto"
               asChild
             >
               <a
                 href="/login"
                 role="button"
-                className="font-semibold !text-white"
+                className="text-base font-semibold !text-white"
               >
                 Sign In
               </a>
@@ -108,7 +108,7 @@ export function HeroSection({ headline, subheadline }: HeroSectionProps) {
               variant="secondary"
               disabled={isInstalled}
               onClick={() => void handleInstallApp()}
-              className="h-[46px] w-full rounded-full border border-[#e5dec9] bg-white/90 px-7 font-semibold text-sekkha-ink shadow-xs hover:bg-sekkha-surface sm:w-auto"
+              className="h-[46px] w-full rounded-full border border-[#e5dec9] bg-white/90 px-7 text-base font-semibold text-sekkha-ink shadow-xs hover:bg-sekkha-surface sm:w-auto"
             >
               {isInstalled ? (
                 <span className="inline-flex items-center gap-2 text-clay-teal">
@@ -135,7 +135,7 @@ export function HeroSection({ headline, subheadline }: HeroSectionProps) {
         </div>
 
         {/* Centered Trust Highlights */}
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 text-xs font-semibold text-sekkha-slate">
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 text-sm font-semibold text-sekkha-slate">
           <span className="inline-flex items-center gap-1.5">
             <QrCodeIcon className="size-4 text-clay-teal" />
             Instant QR Check-In

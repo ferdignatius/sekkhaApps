@@ -159,7 +159,7 @@ export function DigitalMemberCard({
             notification={checkInSuccess}
             onDismiss={dismiss}
           />
-          <p className="text-[11px] font-bold tracking-wider text-text-muted uppercase">
+          <p className="text-xs font-bold tracking-wider text-text-muted uppercase">
             Check-In QR Code
           </p>
           <div className="mt-3 rounded-[18px] border-2 border-ink bg-white p-4 shadow-md">
@@ -171,15 +171,15 @@ export function DigitalMemberCard({
                 viewBox="0 0 256 256"
               />
             ) : (
-              <div className="flex size-[180px] items-center justify-center text-xs font-semibold text-text-muted">
+              <div className="flex size-[180px] items-center justify-center text-sm font-semibold text-text-muted">
                 QR Code unavailable
               </div>
             )}
           </div>
-          <p className="mt-3 font-mono text-base font-black tracking-widest text-ink">
+          <p className="mt-3 font-mono text-lg font-black tracking-widest text-ink">
             {memberIdStr || "—"}
           </p>
-          <p className="mt-0.5 max-w-full truncate text-xs font-semibold text-text-muted">
+          <p className="mt-0.5 max-w-full truncate text-sm font-semibold text-text-muted">
             {name || "Community Member"}
           </p>
         </div>
@@ -209,18 +209,18 @@ export function DigitalMemberCard({
                 </div>
                 <div className="min-w-0 flex-1">
                   <p
-                    className={`truncate text-[9px] font-bold tracking-wider uppercase sm:text-[10px] ${roleCardStyles.headerSub}`}
+                    className={`truncate text-xs font-bold tracking-wider uppercase ${roleCardStyles.headerSub}`}
                   >
                     Sekkha Dhamma Community
                   </p>
-                  <h4 className="truncate text-[11px] font-black tracking-tight uppercase sm:text-xs">
+                  <h4 className="truncate text-xs font-black tracking-tight uppercase sm:text-sm">
                     Official Identity Pass
                   </h4>
                 </div>
               </div>
 
               <span
-                className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold capitalize sm:px-2.5 sm:text-[11px] ${roleCardStyles.badge}`}
+                className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-bold capitalize ${roleCardStyles.badge}`}
               >
                 <ShieldCheckIcon className="size-3 shrink-0" />
                 <span>{ROLE_DISPLAY_NAMES[normalizedRole] || normalizedRole}</span>
@@ -231,17 +231,17 @@ export function DigitalMemberCard({
             <div className="flex min-w-0 items-center justify-between gap-3 py-0.5">
               <div className="min-w-0 flex-1 space-y-1 overflow-hidden">
                 <p
-                  className={`text-[10px] font-medium tracking-wider uppercase ${roleCardStyles.subtext}`}
+                  className={`text-xs font-medium tracking-wider uppercase ${roleCardStyles.subtext}`}
                 >
                   Cardholder Name
                 </p>
-                <h3 className="truncate text-base font-bold tracking-tight sm:text-xl">
+                <h3 className="truncate text-lg font-bold tracking-tight sm:text-xl">
                   {name || "Community Member"}
                 </h3>
 
                 {username && (
                   <p
-                    className={`truncate font-mono text-xs font-semibold ${roleCardStyles.subtext}`}
+                    className={`truncate font-mono text-sm font-semibold ${roleCardStyles.subtext}`}
                   >
                     @{username}
                   </p>
@@ -249,24 +249,24 @@ export function DigitalMemberCard({
 
                 <div className="pt-1.5">
                   <p
-                    className={`text-[9px] font-medium tracking-widest uppercase ${roleCardStyles.subtext}`}
+                    className={`text-xs font-medium tracking-widest uppercase ${roleCardStyles.subtext}`}
                   >
                     Member ID
                   </p>
                   <p
-                    className={`truncate font-mono text-sm font-black tracking-widest sm:text-base ${roleCardStyles.numberText}`}
+                    className={`truncate font-mono text-base font-black tracking-widest ${roleCardStyles.numberText}`}
                   >
                     {memberIdStr || "—"}
                   </p>
                 </div>
 
                 {school && (
-                  <div className="flex min-w-0 items-center gap-1.5 pt-0.5 text-xs">
+                  <div className="flex min-w-0 items-center gap-1.5 pt-0.5 text-sm">
                     <GraduationCapIcon
-                      className={`size-3.5 shrink-0 ${roleCardStyles.subtext}`}
+                      className={`size-4 shrink-0 ${roleCardStyles.subtext}`}
                     />
                     <span
-                      className={`min-w-0 flex-1 truncate text-xs font-medium ${roleCardStyles.subtext}`}
+                      className={`min-w-0 flex-1 truncate text-sm font-medium ${roleCardStyles.subtext}`}
                       title={school}
                     >
                       {school}
@@ -278,15 +278,15 @@ export function DigitalMemberCard({
                   <div className="flex flex-wrap items-center gap-1.5 pt-1.5">
                     {points !== undefined && (
                       <span
-                        className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${roleCardStyles.badge}`}
+                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-bold ${roleCardStyles.badge}`}
                       >
-                        <Bolt className="size-2.5 shrink-0" />
+                        <Bolt className="size-3 shrink-0" />
                         <span>{points.toLocaleString("en-US")} Pts</span>
                       </span>
                     )}
                     {currentStreak !== undefined && (
                       <span
-                        className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${roleCardStyles.badge}`}
+                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-bold ${roleCardStyles.badge}`}
                       >
                         <FlameIcon className="size-2.5 shrink-0 fill-current" />
                         <span>
@@ -318,12 +318,12 @@ export function DigitalMemberCard({
                       viewBox="0 0 256 256"
                     />
                   ) : (
-                    <div className="flex size-[72px] items-center justify-center text-[10px] font-semibold text-neutral-400 sm:size-[84px]">
+                    <div className="flex size-[72px] items-center justify-center text-xs font-semibold text-neutral-400 sm:size-[84px]">
                       No QR
                     </div>
                   )}
                 </div>
-                <p className="mt-1 text-[9px] font-bold tracking-widest text-neutral-400 uppercase">
+                <p className="mt-1 text-xs font-bold tracking-widest text-neutral-400 uppercase">
                   Tap QR
                 </p>
               </button>
@@ -331,12 +331,12 @@ export function DigitalMemberCard({
 
             {/* Card Footer: Joined Date & Account Status */}
             <div
-              className={`flex min-w-0 items-center justify-between gap-2 border-t border-black/5 pt-2.5 text-[10px] font-medium sm:text-xs ${roleCardStyles.footerText}`}
+              className={`flex min-w-0 items-center justify-between gap-2 border-t border-black/5 pt-2.5 text-xs font-medium ${roleCardStyles.footerText}`}
             >
               <span className="truncate">
                 {memberSince ? `Member since ${memberSince}` : "Active Member"}
               </span>
-              <span className="flex shrink-0 items-center gap-1 font-mono text-[10px] tracking-wider uppercase opacity-80">
+              <span className="flex shrink-0 items-center gap-1 font-mono text-xs tracking-wider uppercase opacity-80">
                 <SparklesIcon className="size-2.5 shrink-0" />
                 {isClaimed === false ? "Pre-Provisioned Pass" : "Secured Pass"}
               </span>
@@ -352,14 +352,14 @@ export function DigitalMemberCard({
           type="button"
           onClick={handleCopyId}
           disabled={!memberIdStr}
-          className="h-11 w-full justify-center gap-1.5 rounded-[12px] px-2 text-xs font-semibold sm:px-3"
+          className="h-11 w-full justify-center gap-1.5 rounded-[12px] px-1 font-semibold sm:px-3"
         >
           {copied ? (
             <CheckIcon className="size-4 shrink-0 text-emerald-600" />
           ) : (
             <CopyIcon className="size-4 shrink-0" />
           )}
-          <span className="truncate">{copied ? "Copied!" : "Copy ID"}</span>
+          <span className="text-center leading-tight">{copied ? "Copied!" : "Copy ID"}</span>
         </Button>
 
         <Button
@@ -367,7 +367,7 @@ export function DigitalMemberCard({
           type="button"
           onClick={() => setShowEnlargeQr((prev) => (inlineEnlargeQr ? !prev : true))}
           disabled={!memberIdStr}
-          className="h-11 w-full justify-center gap-1.5 rounded-[12px] px-2 text-xs font-semibold sm:px-3"
+          className="h-11 w-full justify-center gap-1.5 rounded-[12px] px-1 font-semibold sm:px-3"
         >
           {inlineEnlargeQr && showEnlargeQr ? (
             <>
@@ -377,7 +377,7 @@ export function DigitalMemberCard({
           ) : (
             <>
               <Maximize2Icon className="size-4 shrink-0" />
-              <span className="truncate">Enlarge QR</span>
+              <span className="text-center leading-tight">Enlarge QR</span>
             </>
           )}
         </Button>
@@ -386,7 +386,7 @@ export function DigitalMemberCard({
           variant="outlined"
           type="button"
           onClick={handlePrint}
-          className="h-11 w-full justify-center gap-1.5 rounded-[12px] px-2 text-xs font-semibold sm:px-3"
+          className="h-11 w-full justify-center gap-1.5 rounded-[12px] px-1 font-semibold sm:px-3"
         >
           <PrinterIcon className="size-4 shrink-0" />
           <span className="truncate">Print</span>

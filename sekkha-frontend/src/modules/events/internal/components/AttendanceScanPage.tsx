@@ -632,14 +632,14 @@ export function AttendanceScanPage() {
         </button>
 
         <div className="max-w-[60%] min-w-0 rounded-full border border-[#ded5c0] bg-[#fffaf0]/92 px-3.5 py-1 text-center shadow-m3-1 backdrop-blur-md">
-          <p className="text-caption truncate font-bold text-[#0a0a0a]">
+          <p className="truncate text-sm font-bold text-[#0a0a0a]">
             {loadingEvent
               ? "Loading Session..."
               : eventError
                 ? "Event Not Found"
                 : event?.title || "Attendance Session"}
           </p>
-          <div className="flex items-center justify-center gap-1.5 text-[10px] font-medium text-[#6a6a6a]">
+          <div className="flex items-center justify-center gap-1.5 text-xs font-medium text-[#6a6a6a]">
             <span className="size-1.5 animate-pulse rounded-full bg-emerald-500" />
             <span>
               {isPengurus
@@ -670,7 +670,7 @@ export function AttendanceScanPage() {
                 />
                 <div
                   role="menu"
-                  className="absolute top-12 right-0 z-50 w-52 animate-in rounded-2xl border border-[#ded5c0] bg-[#fffaf0]/95 p-1.5 text-[#0a0a0a] shadow-m3-2 backdrop-blur-xl duration-150 fade-in zoom-in-95"
+                  className="absolute top-12 right-0 z-50 w-56 animate-in rounded-2xl border border-[#ded5c0] bg-[#fffaf0]/95 p-1.5 text-[#0a0a0a] shadow-m3-2 backdrop-blur-xl duration-150 fade-in zoom-in-95"
                 >
                   <button
                     type="button"
@@ -679,7 +679,7 @@ export function AttendanceScanPage() {
                       setMenuOpen(false)
                       scannerActionsRef.current?.openGallery()
                     }}
-                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-[#0a0a0a] transition-colors hover:bg-[#f5f0e0]"
+                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-[#0a0a0a] transition-colors hover:bg-[#f5f0e0]"
                   >
                     <ImageIcon className="size-4 text-[#9a6e13]" />
                     <span>Upload QR Image</span>
@@ -693,7 +693,7 @@ export function AttendanceScanPage() {
                         setMenuOpen(false)
                         handleToggleCamera()
                       }}
-                      className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-[#0a0a0a] transition-colors hover:bg-[#f5f0e0]"
+                      className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-[#0a0a0a] transition-colors hover:bg-[#f5f0e0]"
                     >
                       <RefreshCwIcon className="size-4 text-[#9a6e13]" />
                       <span>Flip Camera</span>
@@ -708,7 +708,7 @@ export function AttendanceScanPage() {
                         setMenuOpen(false)
                         void handleToggleTorch()
                       }}
-                      className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-semibold text-[#0a0a0a] transition-colors hover:bg-[#f5f0e0]"
+                      className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-[#0a0a0a] transition-colors hover:bg-[#f5f0e0]"
                     >
                       <ZapIcon
                         className={`size-4 ${isTorchOn ? "fill-[#e8b94a] text-[#9a6e13]" : "text-[#9a6e13]"}`}
@@ -731,11 +731,11 @@ export function AttendanceScanPage() {
       {eventError && (
         <div className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-3 bg-[#fffaf0]/95 p-6 text-center text-[#0a0a0a]">
           <AlertTriangleIcon className="size-8 text-[#b47f14]" />
-          <p className="text-sm font-semibold text-[#0a0a0a]">{eventError}</p>
+          <p className="text-base font-semibold text-[#0a0a0a]">{eventError}</p>
           <button
             type="button"
             onClick={() => navigate({ to: "/events" })}
-            className="cursor-pointer rounded-full bg-[#0a0a0a] px-5 py-2 text-xs font-bold text-white hover:bg-[#262626]"
+            className="min-h-11 cursor-pointer rounded-full bg-[#0a0a0a] px-5 py-2.5 text-base font-bold text-white hover:bg-[#262626]"
           >
             Back to Events
           </button>
@@ -772,10 +772,10 @@ export function AttendanceScanPage() {
               </div>
             )}
             <div className="min-w-0 flex-1">
-              <p className="text-xs leading-tight font-bold">
+              <p className="text-sm leading-tight font-bold">
                 {lastFeedback.title}
               </p>
-              <p className="mt-0.5 text-[11px] leading-tight opacity-90">
+              <p className="mt-0.5 text-xs leading-tight opacity-90">
                 {lastFeedback.subtitle}
               </p>
             </div>
@@ -813,10 +813,10 @@ export function AttendanceScanPage() {
                 </span>
               </div>
               <div className="space-y-1">
-                <h4 className="text-base font-extrabold text-[#0a0a0a]">
+                <h4 className="text-lg font-extrabold text-[#0a0a0a]">
                   Access Restricted
                 </h4>
-                <p className="text-xs text-[#6a6a6a]">
+                <p className="text-sm text-[#6a6a6a]">
                   Attendance scanning is strictly restricted to event organizers and administrators. Your personal QR card can be viewed in your Profile.
                 </p>
               </div>
@@ -825,7 +825,7 @@ export function AttendanceScanPage() {
                 <button
                   type="button"
                   onClick={() => navigate({ to: "/events" })}
-                  className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[#e5e5e5] bg-[#faf5e8] py-3 text-xs font-bold text-[#0a0a0a] transition-all hover:bg-[#ebe6d6] active:scale-[0.98]"
+                  className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[#e5e5e5] bg-[#faf5e8] py-3 text-base font-bold text-[#0a0a0a] transition-all hover:bg-[#ebe6d6] active:scale-[0.98]"
                 >
                   <ArrowLeftIcon className="size-4" />
                   <span>Back to Events List</span>
@@ -871,11 +871,11 @@ export function AttendanceScanPage() {
                 onClick={() => setIsHistoryDrawerOpen(true)}
                 className="flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2.5 px-3.5 pt-1 pb-2.5 text-left transition-colors hover:bg-[#faf5e8]"
               >
-                <span className="flex min-w-0 flex-1 items-center gap-2 text-xs font-medium text-[#6a6a6a]">
+                <span className="flex min-w-0 flex-1 items-center gap-2 text-base font-medium text-[#6a6a6a]">
                   <SearchIcon className="size-4 shrink-0 text-[#6a6a6a]" />
                   <span className="truncate">Search member name or ID...</span>
                 </span>
-                <span className="shrink-0 rounded-full border border-[#e5dec9] bg-[#faf5e8] px-2.5 py-0.5 text-[11px] font-bold text-[#0a0a0a] tabular-nums">
+                <span className="shrink-0 rounded-full border border-[#e5dec9] bg-[#faf5e8] px-2.5 py-0.5 text-xs font-bold text-[#0a0a0a] tabular-nums">
                   {recentScans.length} scanned
                 </span>
               </button>
@@ -923,7 +923,7 @@ export function AttendanceScanPage() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search member name or ID..."
-                  className="min-h-[30px] min-w-0 flex-1 bg-transparent text-xs font-medium text-[#0a0a0a] outline-none placeholder:text-[#6a6a6a] sm:text-sm"
+                  className="min-h-[30px] min-w-0 flex-1 bg-transparent text-base font-medium text-[#0a0a0a] outline-none placeholder:text-[#6a6a6a]"
                 />
                 {searchQuery.trim().length > 0 && (
                   <button
@@ -938,7 +938,7 @@ export function AttendanceScanPage() {
                 {isNumericQuery && (
                   <button
                     type="submit"
-                    className="shrink-0 cursor-pointer rounded-xl bg-[#0a0a0a] px-3 py-1.5 text-[11px] font-bold text-white shadow-xs hover:bg-[#262626]"
+                    className="shrink-0 cursor-pointer rounded-xl bg-[#0a0a0a] px-3 py-1.5 text-sm font-bold text-white shadow-xs hover:bg-[#262626]"
                   >
                     Check In
                   </button>
@@ -969,20 +969,20 @@ export function AttendanceScanPage() {
                           }`}
                         >
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-xs font-bold text-[#0a0a0a] sm:text-sm">
+                            <p className="truncate text-base font-bold text-[#0a0a0a]">
                               {p.name}
                             </p>
-                            <p className="truncate text-[11px] text-[#6a6a6a]">
+                            <p className="truncate text-sm text-[#6a6a6a]">
                               {p.user_number || "-"}
                               {"school" in p && p.school ? ` · ${p.school}` : ""}
                             </p>
                           </div>
                           {isAttended ? (
-                            <span className="shrink-0 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+                            <span className="shrink-0 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
                               Present
                             </span>
                           ) : (
-                            <span className="shrink-0 rounded-lg bg-[#0a0a0a] px-2.5 py-1 text-[11px] font-bold text-white shadow-xs">
+                            <span className="shrink-0 rounded-lg bg-[#0a0a0a] px-2.5 py-1 text-sm font-bold text-white shadow-xs">
                               + Check In
                             </span>
                           )}
@@ -991,7 +991,7 @@ export function AttendanceScanPage() {
                     })}
 
                     {displayedManualPeople.length === 0 && (
-                      <p className="py-6 text-center text-xs text-[#6a6a6a]">
+                      <p className="py-6 text-center text-sm text-[#6a6a6a]">
                         {isSearchPending
                           ? "Searching members..."
                           : `No registered member matches \u201C${debouncedSearchQuery.trim()}\u201D.`}
@@ -1004,7 +1004,7 @@ export function AttendanceScanPage() {
                     <button
                       type="button"
                       onClick={() => setPreProvisionOpen(true)}
-                      className="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#e8b94a]/70 bg-[#faf5e8] px-3 py-2.5 text-xs font-bold text-[#0a0a0a] transition-colors hover:bg-[#f5ebd0]"
+                      className="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#e8b94a]/70 bg-[#faf5e8] px-3 py-2.5 text-base font-bold text-[#0a0a0a] transition-colors hover:bg-[#f5ebd0]"
                     >
                       <UserPlusIcon className="size-4 text-[#9a6e13]" />
                       <span>Create New Member</span>
@@ -1013,7 +1013,7 @@ export function AttendanceScanPage() {
                 </div>
               ) : (
                 <div className="space-y-2.5">
-                  <p className="text-[11px] font-bold tracking-wider text-[#6a6a6a] uppercase">
+                  <p className="text-xs font-bold tracking-wider text-[#6a6a6a] uppercase">
                     Session Attendance ({recentScans.length})
                   </p>
                   <div className="divide-y divide-[#e5e5e5]">
@@ -1024,16 +1024,16 @@ export function AttendanceScanPage() {
                           className="flex items-center justify-between py-2.5 first:pt-0"
                         >
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-xs font-bold text-[#0a0a0a] sm:text-sm">
+                            <p className="truncate text-base font-bold text-[#0a0a0a]">
                               {item.name}
                             </p>
-                            <p className="truncate text-[11px] text-[#6a6a6a]">
+                            <p className="truncate text-sm text-[#6a6a6a]">
                               {item.userNumber ? `${item.userNumber} • ` : ""}
                               {item.message}
                             </p>
                           </div>
                           <span
-                            className={`ml-2 shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                            className={`ml-2 shrink-0 rounded-full border px-2 py-0.5 text-xs font-bold ${
                               item.status === "success"
                                 ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700"
                                 : "border-[#e8b94a]/50 bg-[#e8b94a]/15 text-[#8a6110]"
@@ -1044,7 +1044,7 @@ export function AttendanceScanPage() {
                         </div>
                       ))
                     ) : (
-                      <p className="py-8 text-center text-xs text-[#6a6a6a]">
+                      <p className="py-8 text-center text-sm text-[#6a6a6a]">
                         No attendance scans recorded in this session yet.
                       </p>
                     )}

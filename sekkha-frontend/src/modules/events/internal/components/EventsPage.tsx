@@ -23,8 +23,8 @@ import { CollapsibleBottomSheet } from "@/components/common/CollapsibleBottomShe
 import { ResponsiveFormModal } from "@/components/common/ResponsiveFormModal"
 import { EventDetailSkeletonBody } from "@/components/common/PageSkeletons"
 import { Button, Card, Badge, ConfirmDialog, toast } from "@/components/base"
-import { EventCalendar } from "@/components/ui/EventCalendar"
-import type { EventDotItem } from "@/components/ui/EventCalendar"
+import { EventCalendar } from "@/components/base/EventCalendar"
+import type { EventDotItem } from "@/components/base/EventCalendar"
 import { useDebouncedSearch } from "@/hooks/useDebounce"
 import { Skeleton } from "@/components/ui/skeleton"
 import { EventCard } from "./EventCard"
@@ -793,10 +793,10 @@ export function EventsPage() {
                 <CalendarDaysIcon className="size-6" aria-hidden="true" />
               </div>
               <div className="space-y-1.5">
-                <h1 className="text-base font-bold text-[#0a0a0a]">
+                <h1 className="text-2xl font-bold text-[#0a0a0a] sm:text-3xl">
                   Event not found
                 </h1>
-                <p className="text-xs leading-relaxed text-[#6a6a6a]">
+                <p className="text-sm leading-relaxed text-[#6a6a6a]">
                   {detailError ||
                     "This event could not be found or is no longer available."}
                 </p>
@@ -1140,7 +1140,7 @@ export function EventsPage() {
                 aria-expanded={categoryDropdownOpen}
                 title={`Filter by category: ${currentCategoryLabel}`}
                 className={`flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border transition-all active:scale-95 sm:h-10 ${selectedCategoryTag !== "all"
-                  ? "border-[#0a0a0a] bg-[#0a0a0a] px-3 text-xs font-semibold text-white shadow-xs"
+                  ? "border-[#0a0a0a] bg-[#0a0a0a] px-3 text-sm font-semibold text-white shadow-xs"
                   : "w-9 border-[#ded6c2] bg-[#faf5e8]/90 text-[#0a0a0a] shadow-2xs hover:bg-[#f5efe0] sm:w-10"
                   }`}
               >
@@ -1160,14 +1160,14 @@ export function EventsPage() {
               </button>
 
               {categoryDropdownOpen && (
-                <div className="absolute top-full right-0 z-50 mt-2 w-60 animate-in space-y-0.5 rounded-[22px] border border-[#ded5c0] bg-[#faf5e8]/95 p-2 text-left shadow-[0_16px_40px_rgba(0,0,0,0.14)] ring-1 ring-black/[0.05] backdrop-blur-2xl zoom-in-95 fade-in">
+                <div className="absolute top-full right-0 z-50 mt-2 w-64 animate-in space-y-0.5 rounded-[22px] border border-[#ded5c0] bg-[#faf5e8]/95 p-2 text-left shadow-[0_16px_40px_rgba(0,0,0,0.14)] ring-1 ring-black/[0.05] backdrop-blur-2xl zoom-in-95 fade-in">
                   <button
                     type="button"
                     onClick={() => {
                       setSelectedCategoryTag("all")
                       setCategoryDropdownOpen(false)
                     }}
-                    className={`flex w-full cursor-pointer items-center justify-between rounded-[12px] px-3 py-2 text-xs font-semibold transition-colors ${selectedCategoryTag === "all"
+                    className={`flex w-full cursor-pointer items-center justify-between rounded-[12px] px-3 py-2 text-sm font-semibold transition-colors ${selectedCategoryTag === "all"
                       ? "bg-[#fffaf0] font-bold text-[#0a0a0a] shadow-2xs"
                       : "text-[#6a6a6a] hover:bg-[#fffaf0]/80 hover:text-[#0a0a0a]"
                       }`}
@@ -1198,7 +1198,7 @@ export function EventsPage() {
                             setSelectedCategoryTag(cat.tag)
                             setCategoryDropdownOpen(false)
                           }}
-                          className={`flex w-full cursor-pointer items-center justify-between rounded-[12px] px-3 py-2 text-xs font-semibold transition-colors ${isSelected
+                          className={`flex w-full cursor-pointer items-center justify-between rounded-[12px] px-3 py-2 text-sm font-semibold transition-colors ${isSelected
                             ? "bg-[#fffaf0] font-bold text-[#0a0a0a] shadow-2xs"
                             : "text-[#6a6a6a] hover:bg-[#fffaf0]/80 hover:text-[#0a0a0a]"
                             }`}
@@ -1286,7 +1286,7 @@ export function EventsPage() {
                   }
                 }}
                 placeholder="Search events..."
-                className="h-10 w-full rounded-[13px] border border-[#e5dec9] bg-[#faf5e8] pr-4 pl-10 text-xs text-[#0a0a0a] shadow-2xs transition-all outline-none placeholder:text-[#8a8678] focus:border-[#0a0a0a] focus:bg-[#fffaf0] focus:ring-1 focus:ring-[#0a0a0a] sm:h-11 sm:text-sm"
+                className="h-10 w-full rounded-[13px] border border-[#e5dec9] bg-[#faf5e8] pr-4 pl-10 text-base text-[#0a0a0a] shadow-2xs transition-all outline-none placeholder:text-[#8a8678] focus:border-[#0a0a0a] focus:bg-[#fffaf0] focus:ring-1 focus:ring-[#0a0a0a] sm:h-11"
               />
             </div>
           </div>
@@ -1314,7 +1314,7 @@ export function EventsPage() {
                           setPickerYear(activeMonth.getFullYear())
                           setMonthPickerOpen(!monthPickerOpen)
                         }}
-                        className="group flex min-w-0 cursor-pointer items-center gap-1.5 text-base font-bold tracking-tight text-[#0a0a0a] hover:text-[#c28e20] sm:text-xl md:text-2xl"
+                        className="group flex min-w-0 cursor-pointer items-center gap-1.5 text-lg font-bold tracking-tight text-[#0a0a0a] hover:text-[#c28e20] sm:text-xl md:text-2xl"
                         title="Choose month and year"
                       >
                         <span className="truncate">
@@ -1336,7 +1336,7 @@ export function EventsPage() {
                         <div className="absolute top-full left-0 z-40 mt-2 w-68 animate-in space-y-3 rounded-[24px] border border-[#ded5c0] bg-[#faf5e8]/95 p-3.5 shadow-[0_16px_40px_rgba(0,0,0,0.12)] ring-1 ring-black/[0.04] backdrop-blur-2xl zoom-in-95 fade-in">
                           {/* Year Navigation Bar */}
                           <div className="flex items-center justify-between border-b border-black/[0.06] px-1 pb-2">
-                            <span className="text-sm font-bold tracking-tight text-[#0a0a0a]">
+                            <span className="text-base font-bold tracking-tight text-[#0a0a0a]">
                               {pickerYear}
                             </span>
                             <div className="flex items-center gap-1.5">
@@ -1360,7 +1360,7 @@ export function EventsPage() {
                           </div>
 
                           {/* 12 Months Grid */}
-                          <div className="grid grid-cols-3 gap-1.5 text-xs font-semibold">
+                          <div className="grid grid-cols-3 gap-1.5 text-sm font-semibold">
                             {MONTH_NAMES_SHORT.map((m, idx) => {
                               const isSelected =
                                 activeMonth.getFullYear() === pickerYear &&
@@ -1396,7 +1396,7 @@ export function EventsPage() {
                       variant="outlined"
                       size="sm"
                       onClick={handleGoToday}
-                      className="h-9 rounded-full border-[#ded6c2] bg-[#faf5e8] px-3.5 text-xs font-semibold shadow-2xs backdrop-blur-md hover:bg-[#f5efe0]"
+                      className="h-9 rounded-full border-[#ded6c2] bg-[#faf5e8] px-3.5 text-sm font-semibold shadow-2xs backdrop-blur-md hover:bg-[#f5efe0]"
                       title="Go to Today"
                     >
                       Today
@@ -1410,7 +1410,7 @@ export function EventsPage() {
                     variant="outlined"
                     size="sm"
                     onClick={handleGoToday}
-                    className="h-9 rounded-full border-[#ded6c2] bg-[#faf5e8] px-3.5 text-xs font-semibold shadow-2xs backdrop-blur-md hover:bg-[#f5efe0]"
+                    className="h-9 rounded-full border-[#ded6c2] bg-[#faf5e8] px-3.5 text-sm font-semibold shadow-2xs backdrop-blur-md hover:bg-[#f5efe0]"
                     title="Go to Today"
                   >
                     Today
@@ -1480,7 +1480,7 @@ export function EventsPage() {
                     </span>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="truncate text-sm font-bold text-[#0a0a0a] sm:text-base">
+                        <h2 className="truncate text-lg font-bold text-[#0a0a0a] sm:text-xl">
                           {searchQuery.trim()
                             ? `Search: "${searchQuery}"`
                             : "Community Events"}
@@ -1494,7 +1494,7 @@ export function EventsPage() {
                           {listedEvents.length === 1 ? "Event" : "Events"}
                         </Badge>
                       </div>
-                      <p className="text-[11px] font-medium text-[#6a6a6a] lg:hidden">
+                      <p className="text-sm font-medium text-[#6a6a6a] lg:hidden">
                         {formatSelectedDate(selectedDate, "short")}
                       </p>
                     </div>
@@ -1503,7 +1503,7 @@ export function EventsPage() {
         }
         subHeader={
           searchQuery.trim() ? (
-            <div className="mb-3 flex items-center gap-2 rounded-xl border border-amber-300/40 bg-amber-500/10 px-3 py-1.5 text-xs text-[#0a0a0a] shadow-2xs">
+            <div className="mb-3 flex items-center gap-2 rounded-xl border border-amber-300/40 bg-amber-500/10 px-3 py-1.5 text-sm text-[#0a0a0a] shadow-2xs">
               <span className="size-1.5 shrink-0 rounded-full bg-amber-600" />
               <span className="font-medium text-[#4a3a10]">
                 Searching events in {activeYear} across all months
@@ -1520,13 +1520,13 @@ export function EventsPage() {
               className="events-calendar relative sticky top-16 space-y-3 rounded-[26px] border border-[#e6decb]/80 bg-[#faf5e8]/80 p-4 shadow-xs ring-1 ring-black/[0.04] backdrop-blur-xl sm:rounded-[28px] sm:p-5"
             >
               <div className="flex items-center justify-between border-b border-black/[0.06] pb-2.5">
-                <span className="text-xs font-bold tracking-tight text-[#0a0a0a] sm:text-sm">
+                <span className="text-base font-bold tracking-tight text-[#0a0a0a]">
                   {activeMonth.toLocaleDateString("en-US", {
                     month: "long",
                     year: "numeric",
                   })}
                 </span>
-                <span className="rounded-full bg-black/[0.05] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#6a6a6a]">
+                <span className="rounded-full bg-black/[0.05] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#6a6a6a]">
                   {formatSelectedDate(selectedDate, "short")}
                 </span>
               </div>
@@ -1585,7 +1585,7 @@ export function EventsPage() {
                         className="size-10 text-[#6a6a6a]/40"
                         aria-hidden="true"
                       />
-                      <p className="text-xs font-medium text-[#6a6a6a]">
+                      <p className="text-sm font-medium text-[#6a6a6a]">
                         {searchQuery.trim()
                           ? `No events found matching "${searchQuery}".`
                           : "No events on this date."}

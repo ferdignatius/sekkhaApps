@@ -8,7 +8,7 @@ import {
 import { Button, Chip, Select } from "@/components/base"
 import type { SelectOption } from "@/components/base"
 import { useResponsiveModalScroll } from "@/components/common/ResponsiveFormModal"
-import { EventCalendar } from "@/components/ui/EventCalendar"
+import { EventCalendar } from "@/components/base/EventCalendar"
 import { cn } from "@/lib/utils"
 
 export interface DateTimePickerProps {
@@ -236,7 +236,7 @@ export function DateTimePicker({
           aria-invalid={Boolean(error)}
           aria-describedby={error && id ? `${id}-error` : undefined}
           className={cn(
-            "flex min-h-11 min-w-0 cursor-pointer items-center gap-2 rounded-[12px] border bg-canvas px-3 py-2 text-xs text-ink shadow-2xs transition-all outline-none sm:px-3.5 sm:text-sm",
+            "flex min-h-11 min-w-0 cursor-pointer items-center gap-2 rounded-[12px] border bg-canvas px-3 py-2 text-base text-ink shadow-2xs transition-all outline-none sm:px-3.5",
             error
               ? "border-rose-400 bg-rose-50/40 text-rose-900"
               : activePanel === "date"
@@ -257,7 +257,7 @@ export function DateTimePicker({
           aria-expanded={activePanel === "time"}
           aria-invalid={Boolean(error)}
           className={cn(
-            "flex min-h-11 min-w-0 cursor-pointer items-center gap-2 rounded-[12px] border bg-canvas px-3 py-2 text-xs text-ink shadow-2xs transition-all outline-none sm:px-3.5 sm:text-sm",
+            "flex min-h-11 min-w-0 cursor-pointer items-center gap-2 rounded-[12px] border bg-canvas px-3 py-2 text-base text-ink shadow-2xs transition-all outline-none sm:px-3.5",
             error
               ? "border-rose-400 bg-rose-50/40 text-rose-900"
               : activePanel === "time"
@@ -316,7 +316,7 @@ export function DateTimePicker({
       {activePanel === "time" && (
         <div className="space-y-3 rounded-[16px] border border-hairline bg-canvas p-3 shadow-xs sm:p-4">
           <div className="space-y-1.5">
-            <span className="text-[11px] font-semibold text-text-muted">
+            <span className="text-xs font-semibold text-text-muted">
               {quickTimeMeta.isFromRecent ? "Recent times" : "Quick presets"}
             </span>
             <div className="flex flex-wrap gap-1.5">
@@ -336,8 +336,8 @@ export function DateTimePicker({
 
           <div className="space-y-2 border-t border-hairline pt-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-ink">Custom time</span>
-              <span className="text-[11px] font-medium text-text-muted">
+              <span className="text-sm font-bold text-ink">Custom time</span>
+              <span className="text-xs font-medium text-text-muted">
                 24-hour · WIB
               </span>
             </div>

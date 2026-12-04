@@ -216,10 +216,17 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-base leading-normal text-foreground;
   }
   html {
     @apply font-sans;
+  }
+
+  /* Default to 16px for editable fields. Larger utilities still apply. */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea,
+  select {
+    font-size: 1rem;
   }
 }
 
@@ -287,16 +294,16 @@
   }
 
   .text-button {
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 600;
-    line-height: 1;
+    line-height: 1.5;
     letter-spacing: 0;
   }
 
   .text-nav-link {
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 500;
-    line-height: 1.4;
+    line-height: 1.5;
     letter-spacing: 0;
   }
 
@@ -408,14 +415,14 @@
   }
 
   .text-button-md {
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 500;
-    line-height: 1.30;
+    line-height: 1.5;
     letter-spacing: 0;
   }
 
   .text-footer-link {
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 400;
     line-height: 1.50;
     letter-spacing: 0;

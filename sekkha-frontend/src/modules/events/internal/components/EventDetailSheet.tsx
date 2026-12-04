@@ -36,7 +36,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+} from "@/components/base/DropdownMenu"
 import { AttendanceListSheet } from "./AttendanceListSheet"
 import type { AttendanceListMeta } from "./AttendanceListSheet"
 import { ResponsiveFormModal } from "@/components/common/ResponsiveFormModal"
@@ -412,7 +412,7 @@ export function EventDetailSheet({
           <button
             type="button"
             onClick={openRescheduleModal}
-            className="flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-ink px-5 py-2.5 text-xs font-bold text-canvas shadow-xs transition-all hover:bg-ink/90 active:scale-[0.98] sm:text-sm"
+            className="flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-ink px-5 py-2.5 text-base font-bold text-canvas shadow-xs transition-all hover:bg-ink/90 active:scale-[0.98]"
             title="Reschedule this event to a future date"
           >
             <CalendarIcon className="size-4 text-canvas" />
@@ -422,7 +422,7 @@ export function EventDetailSheet({
           <button
             type="button"
             onClick={handleActivateClick}
-            className="flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-ink px-6 py-2.5 text-xs font-bold text-canvas shadow-xs transition-all hover:bg-ink/90 active:scale-[0.98] sm:text-sm"
+            className="flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-ink px-6 py-2.5 text-base font-bold text-canvas shadow-xs transition-all hover:bg-ink/90 active:scale-[0.98]"
             title="Start Event and open attendance check-in"
           >
             <PlayIcon className="size-4 fill-canvas text-canvas" />
@@ -441,7 +441,7 @@ export function EventDetailSheet({
                 search: { eventId: event.id },
               })
             }
-            className="flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-ink px-6 py-2.5 text-xs font-bold text-canvas shadow-xs transition-all hover:bg-ink/90 active:scale-[0.98] sm:text-sm"
+            className="flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-ink px-6 py-2.5 text-base font-bold text-canvas shadow-xs transition-all hover:bg-ink/90 active:scale-[0.98]"
             title="Open live QR scanner"
           >
             <CameraIcon className="size-4 text-canvas" />
@@ -455,7 +455,7 @@ export function EventDetailSheet({
           <button
             type="button"
             onClick={openRescheduleModal}
-            className="flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-ink px-6 py-2.5 text-xs font-bold text-canvas shadow-xs transition-all hover:bg-ink/90 active:scale-[0.98] sm:text-sm"
+            className="flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-ink px-6 py-2.5 text-base font-bold text-canvas shadow-xs transition-all hover:bg-ink/90 active:scale-[0.98]"
             title="Reschedule this event"
           >
             <CalendarIcon className="size-4 text-canvas" />
@@ -465,7 +465,7 @@ export function EventDetailSheet({
       }
 
       return (
-        <div className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-hairline bg-canvas px-4 py-2 text-xs font-semibold text-text-muted">
+        <div className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-hairline bg-canvas px-4 py-2 text-sm font-semibold text-text-muted">
           <CheckCircle2Icon className="size-4 text-ink" />
           <span>Event Concluded (Finalized)</span>
         </div>
@@ -484,7 +484,7 @@ export function EventDetailSheet({
               setActiveTab("attendance")
             }
           }}
-          className="flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-emerald-300/80 bg-emerald-50 px-5 py-2.5 text-xs font-bold text-emerald-800 shadow-2xs transition-all hover:bg-emerald-100/70 active:scale-[0.98] sm:text-sm"
+          className="flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-emerald-300/80 bg-emerald-50 px-5 py-2.5 text-base font-bold text-emerald-800 shadow-2xs transition-all hover:bg-emerald-100/70 active:scale-[0.98]"
         >
           <CheckCircle2Icon className="size-4 text-emerald-600" />
           <span>Checked In · +{myRecord.points_earned} Pts</span>
@@ -497,7 +497,7 @@ export function EventDetailSheet({
         <button
           type="button"
           onClick={handleOpenMemberQr}
-          className="flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-ink px-5 py-2.5 text-xs font-bold text-canvas shadow-xs transition-all hover:bg-ink/90 active:scale-[0.98] sm:text-sm"
+          className="flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-ink px-5 py-2.5 text-base font-bold text-canvas shadow-xs transition-all hover:bg-ink/90 active:scale-[0.98]"
         >
           <QrCodeIcon className="size-4 text-canvas" />
           <span>{compactMobile ? "Show My Member QR" : "Check-in QR Code"}</span>
@@ -506,7 +506,7 @@ export function EventDetailSheet({
     }
 
     return (
-      <div className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-hairline bg-surface-soft px-4 py-2 text-xs font-semibold text-text-muted">
+      <div className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-hairline bg-surface-soft px-4 py-2 text-sm font-semibold text-text-muted">
         <InfoIcon className="size-4 text-text-muted" />
         <span>
           {isCancelled ? "This event was cancelled" : "Event has concluded"}
@@ -518,16 +518,16 @@ export function EventDetailSheet({
   function renderAboutSection() {
     return (
       <div className="space-y-2.5 rounded-2xl border border-hairline bg-surface-soft p-4 shadow-xs sm:space-y-3 sm:p-6">
-        <h3 className="flex items-center gap-2 text-sm font-bold text-ink sm:text-base">
+        <h3 className="flex items-center gap-2 text-lg font-bold text-ink">
           <NotebookText className="size-4 text-ink" />
           <span>About this Event</span>
         </h3>
         {event.description ? (
-          <p className="text-xs leading-relaxed whitespace-pre-line text-body sm:text-sm">
+          <p className="text-base leading-relaxed whitespace-pre-line text-body">
             {event.description}
           </p>
         ) : (
-          <p className="text-xs leading-relaxed text-text-muted italic sm:text-sm">
+          <p className="text-base leading-relaxed text-text-muted italic">
             No description provided for this event. Please arrive on time at the
             scheduled venue.
           </p>
@@ -539,20 +539,20 @@ export function EventDetailSheet({
   function renderRulesSection() {
     return (
       <div className="space-y-3 rounded-2xl border border-hairline bg-surface-soft p-4 shadow-xs sm:p-6">
-        <h3 className="flex items-center gap-2 text-sm font-bold text-ink sm:text-base">
+        <h3 className="flex items-center gap-2 text-lg font-bold text-ink">
           <ShieldCheckIcon className="size-4 text-ink" />
           <span>Event Guidelines</span>
         </h3>
 
-        <div className="divide-y divide-hairline rounded-xl border border-hairline bg-canvas text-xs shadow-2xs">
+        <div className="divide-y divide-hairline rounded-xl border border-hairline bg-canvas shadow-2xs">
           <div className="flex items-center justify-between gap-3 p-3">
-            <span className="font-medium text-text-muted">Reward</span>
+            <span className="text-sm font-medium text-text-muted">Reward</span>
             <div className="flex items-center gap-1.5">
-              <span className="font-bold text-ink">
+              <span className="text-base font-bold text-ink">
                 +{pointsReward} Karma Points
               </span>
               <span
-                className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${event.counts_toward_streak === false
+                className={`rounded-full px-2 py-0.5 text-xs font-semibold ${event.counts_toward_streak === false
                   ? "bg-surface-soft text-text-muted"
                   : "bg-[#faf5e8] text-[#9a6e14]"
                   }`}
@@ -565,8 +565,8 @@ export function EventDetailSheet({
           </div>
 
           <div className="flex items-center justify-between gap-3 p-3">
-            <span className="font-medium text-text-muted">Late Policy</span>
-            <span className="text-right font-bold text-ink">
+            <span className="text-sm font-medium text-text-muted">Late Policy</span>
+            <span className="text-right text-base font-bold text-ink">
               {event.counts_toward_streak === false ? (
                 <span className="text-text-muted">No Penalty (Optional)</span>
               ) : latePenaltyPoints <= 0 ? (
@@ -583,8 +583,8 @@ export function EventDetailSheet({
           </div>
 
           <div className="flex items-center justify-between gap-3 p-3">
-            <span className="font-medium text-text-muted">Access Right</span>
-            <span className="text-right font-bold text-ink">
+            <span className="text-sm font-medium text-text-muted">Access Right</span>
+            <span className="text-right text-base font-bold text-ink">
               {formatAudienceRolesLabel(event.target_roles, event.visibility)}
             </span>
           </div>
@@ -598,7 +598,7 @@ export function EventDetailSheet({
     return (
       <div>
         {!isClosed && (
-          <div className="flex items-center gap-3 rounded-2xl border border-hairline bg-canvas p-3.5 text-xs text-text-muted shadow-2xs">
+          <div className="flex items-center gap-3 rounded-2xl border border-hairline bg-canvas p-3.5 text-sm text-text-muted shadow-2xs">
             <AlertTriangleIcon className="size-4 shrink-0 text-amber-600" />
             <span>
               Event check-in is currently idle. Click{" "}
@@ -611,7 +611,7 @@ export function EventDetailSheet({
         )}
 
         {isClosed && (
-          <div className="flex items-center gap-3 rounded-2xl border border-hairline bg-surface-soft p-3.5 text-xs text-text-muted shadow-2xs">
+          <div className="flex items-center gap-3 rounded-2xl border border-hairline bg-surface-soft p-3.5 text-sm text-text-muted shadow-2xs">
             <LockIcon className="size-4 shrink-0 text-text-muted" />
             <span>
               Event has concluded. Attendance list is locked for archiving.
@@ -632,10 +632,10 @@ export function EventDetailSheet({
                 <CheckCircle2Icon className="size-5" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-ink sm:text-base">
+                <h3 className="text-lg font-bold text-ink">
                   Attendance Recorded
                 </h3>
-                <p className="text-xs text-text-muted">
+                <p className="text-sm text-text-muted">
                   Logged at{" "}
                   {new Date(myRecord.scanned_at).toLocaleTimeString("en-US", {
                     hour: "2-digit",
@@ -652,10 +652,10 @@ export function EventDetailSheet({
 
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="rounded-xl border border-hairline bg-surface-soft p-3.5">
-              <span className="text-[11px] font-semibold tracking-wider text-text-muted uppercase">
+              <span className="text-xs font-semibold tracking-wider text-text-muted uppercase">
                 Check-In Method
               </span>
-              <p className="mt-1 flex items-center gap-1.5 text-xs font-bold text-ink sm:text-sm">
+              <p className="mt-1 flex items-center gap-1.5 text-base font-bold text-ink">
                 <QrCodeIcon className="size-4 text-text-muted" />
                 <span>
                   {myRecord.method === "manual"
@@ -666,14 +666,14 @@ export function EventDetailSheet({
             </div>
 
             <div className="rounded-xl border border-hairline bg-surface-soft p-3.5">
-              <span className="text-[11px] font-semibold tracking-wider text-text-muted uppercase">
+              <span className="text-xs font-semibold tracking-wider text-text-muted uppercase">
                 Karma Points Earned
               </span>
-              <p className="mt-1 flex items-center gap-1.5 text-xs font-bold text-emerald-700 sm:text-sm">
+              <p className="mt-1 flex items-center gap-1.5 text-base font-bold text-emerald-700">
                 <Bolt className="size-4 text-emerald-600" />
                 <span>+{myRecord.points_earned} Pts</span>
                 {myRecord.is_late && (
-                  <span className="rounded-md bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+                  <span className="rounded-md bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-800">
                     Late (-{myRecord.late_penalty_applied} Pts)
                   </span>
                 )}
@@ -682,7 +682,7 @@ export function EventDetailSheet({
           </div>
 
           {myRecord.badge_activity && (
-            <div className="mt-3 flex items-center gap-2.5 rounded-xl border border-indigo-200/80 bg-indigo-50/70 p-3 text-xs text-indigo-900">
+            <div className="mt-3 flex items-center gap-2.5 rounded-xl border border-indigo-200/80 bg-indigo-50/70 p-3 text-sm text-indigo-900">
               <AwardIcon className="size-4 shrink-0 text-indigo-600" />
               <span>
                 <strong>Service Duty:</strong> {myRecord.badge_activity} (+
@@ -691,7 +691,7 @@ export function EventDetailSheet({
             </div>
           )}
 
-          <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-hairline bg-canvas p-3.5 text-xs text-text-muted">
+          <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-hairline bg-canvas p-3.5 text-sm text-text-muted">
             <InfoIcon className="mt-0.5 size-4 shrink-0 text-text-muted" />
             <span>
               {myRecord.is_finalized || isClosed
@@ -708,10 +708,10 @@ export function EventDetailSheet({
         <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-surface-soft text-text-muted">
           <ClockIcon className="size-6 text-text-muted" />
         </div>
-        <h3 className="mt-3 text-base font-bold text-ink">
+        <h3 className="mt-3 text-lg font-bold text-ink">
           Not Checked In Yet
         </h3>
-        <p className="mx-auto mt-1.5 max-w-sm text-xs text-text-muted">
+        <p className="mx-auto mt-1.5 max-w-sm text-sm text-text-muted">
           {isActive
             ? "Check-in is currently open at the venue! Please show your personal Member QR code to an organizer at the registration desk."
             : isClosed
@@ -726,7 +726,7 @@ export function EventDetailSheet({
             <button
               type="button"
               onClick={handleOpenMemberQr}
-              className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-2 rounded-full bg-ink px-5 py-2 text-xs font-bold text-canvas shadow-xs transition-all hover:bg-ink/90 active:scale-95"
+              className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-ink px-5 py-2 text-base font-bold text-canvas shadow-xs transition-all hover:bg-ink/90 active:scale-95"
             >
               <QrCodeIcon className="size-4" />
               <span>Show My Member QR</span>
@@ -768,7 +768,7 @@ export function EventDetailSheet({
 
               <div className="scrollbar-none flex min-w-0 flex-wrap items-center gap-1.5">
                 <span
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-hairline px-2.5 py-0.5 text-[11px] font-semibold text-ink capitalize shadow-2xs backdrop-blur-md sm:text-xs"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-hairline px-2.5 py-0.5 text-xs font-semibold text-ink capitalize shadow-2xs backdrop-blur-md"
                   style={colorInfo.bgStyle}
                 >
                   <span
@@ -782,7 +782,7 @@ export function EventDetailSheet({
                   <Badge
                     variant="emerald"
                     glass
-                    className="shrink-0 gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 sm:text-xs"
+                    className="shrink-0 gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold text-emerald-700"
                   >
                     <span
                       className="relative flex size-2 shrink-0"
@@ -848,7 +848,7 @@ export function EventDetailSheet({
                 {copiedLink ? (
                   <>
                     <CheckIcon className="size-4 text-emerald-600" />
-                    <span className="text-[11px] font-bold text-emerald-700">
+                    <span className="text-xs font-bold text-emerald-700">
                       Copied
                     </span>
                   </>
@@ -871,13 +871,13 @@ export function EventDetailSheet({
                   </DropdownMenuTrigger>
                   <DropdownMenuContent
                     align="end"
-                    className="w-48 rounded-2xl border border-hairline bg-canvas p-1.5 shadow-lg"
+                    className="w-52 rounded-2xl border border-hairline bg-canvas p-1.5 shadow-lg"
                   >
                     {canEdit && (
                       <DropdownMenuItem
                         disabled={actionsDisabled}
                         onClick={() => onEdit?.(event)}
-                        className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-ink hover:bg-surface-soft"
+                        className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 font-semibold text-ink hover:bg-surface-soft"
                       >
                         <PencilIcon className="size-3.5" />
                         <span>Edit Event</span>
@@ -886,7 +886,7 @@ export function EventDetailSheet({
                     <DropdownMenuItem
                       disabled={actionsDisabled}
                       onClick={() => onDuplicate?.(event)}
-                      className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-ink hover:bg-surface-soft"
+                      className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 font-semibold text-ink hover:bg-surface-soft"
                     >
                       <CopyIcon className="size-3.5" />
                       <span>Duplicate Event</span>
@@ -897,7 +897,7 @@ export function EventDetailSheet({
                         {isActive && (
                           <DropdownMenuItem
                             onClick={() => setPendingAction("close")}
-                            className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-ink hover:bg-surface-soft"
+                            className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 font-semibold text-ink hover:bg-surface-soft"
                           >
                             <LockIcon className="size-3.5 text-ink" />
                             <span>Finalize Event</span>
@@ -905,7 +905,7 @@ export function EventDetailSheet({
                         )}
                         <DropdownMenuItem
                           onClick={() => setPendingAction("cancel")}
-                          className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50"
+                          className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 font-semibold text-rose-700 hover:bg-rose-50"
                         >
                           <AlertTriangleIcon className="size-3.5 text-rose-600" />
                           <span>Cancel Event</span>
@@ -917,7 +917,7 @@ export function EventDetailSheet({
                         <DropdownMenuSeparator className="my-1 border-t border-hairline" />
                         <DropdownMenuItem
                           onClick={() => setPendingAction("reset-draft")}
-                          className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-50"
+                          className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 font-semibold text-amber-800 hover:bg-amber-50"
                         >
                           <RotateCcwIcon className="size-3.5 text-amber-600" />
                           <span>Reset to Draft</span>
@@ -927,7 +927,7 @@ export function EventDetailSheet({
                     {onDelete && !isClosed && (
                       <DropdownMenuItem
                         onClick={() => onDelete?.(event)}
-                        className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50"
+                        className="flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 font-semibold text-rose-700 hover:bg-rose-50"
                       >
                         <Trash2Icon className="size-3.5 text-rose-600" />
                         <span>Delete Event</span>
@@ -945,13 +945,13 @@ export function EventDetailSheet({
               data-testid="event-calendar-squircle"
               className="flex size-16 shrink-0 flex-col items-center justify-between overflow-hidden rounded-xl border border-hairline bg-canvas shadow-xs sm:size-20 sm:rounded-2xl"
             >
-              <div className="w-full bg-ink py-0.5 text-center text-[9px] font-bold tracking-wider text-canvas uppercase sm:py-1 sm:text-[10px]">
+              <div className="w-full bg-ink py-0.5 text-center text-xs font-bold tracking-wider text-canvas uppercase sm:py-1">
                 {monthShort}
               </div>
               <div className="my-auto text-xl leading-none font-black tracking-tight text-ink sm:text-2xl">
                 {dayNumber}
               </div>
-              <div className="w-full pb-1 text-center text-[9px] font-semibold text-text-muted uppercase sm:pb-1 sm:text-[10px]">
+              <div className="w-full pb-1 text-center text-xs font-semibold text-text-muted uppercase">
                 {dayName.slice(0, 3)}
               </div>
             </div>
@@ -966,7 +966,7 @@ export function EventDetailSheet({
               </h1>
 
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e8b94a]/50 bg-[#fffaf0] px-2.5 py-0.5 text-[11px] font-bold text-ink shadow-2xs sm:text-xs">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e8b94a]/50 bg-[#fffaf0] px-2.5 py-0.5 text-xs font-bold text-ink shadow-2xs">
                   <AwardIcon className="size-3.5 text-[#c28e20]" />
                   <span>+{pointsReward} Karma Pts</span>
                 </span>
@@ -984,10 +984,10 @@ export function EventDetailSheet({
                 <CalendarIcon className="size-4" />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-[10px] font-bold tracking-wider text-text-muted uppercase">
+                <p className="text-xs font-bold tracking-wider text-text-muted uppercase">
                   Date
                 </p>
-                <p className="text-xs leading-snug font-bold text-ink sm:text-sm">
+                <p className="text-base leading-snug font-bold text-ink">
                   {dayName}, {dateStr}
                 </p>
               </div>
@@ -998,10 +998,10 @@ export function EventDetailSheet({
                 <ClockIcon className="size-4" />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-[10px] font-bold tracking-wider text-text-muted uppercase">
+                <p className="text-xs font-bold tracking-wider text-text-muted uppercase">
                   Time
                 </p>
-                <p className="font-mono text-xs leading-snug font-bold text-ink tabular-nums sm:text-sm">
+                <p className="font-mono text-base leading-snug font-bold text-ink tabular-nums">
                   {timeStr} WIB
                 </p>
               </div>
@@ -1013,14 +1013,14 @@ export function EventDetailSheet({
                   <MapPinIcon className="size-4" />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-bold tracking-wider text-text-muted uppercase">
+                  <p className="text-xs font-bold tracking-wider text-text-muted uppercase">
                     Location
                   </p>
-                  <p className="truncate text-xs leading-snug font-bold text-ink sm:text-sm">
+                  <p className="truncate text-base leading-snug font-bold text-ink">
                     {locationContext.displayLocation}
                   </p>
                   {locationContext.subtitle && (
-                    <p className="truncate text-[11px] font-medium text-text-muted">
+                    <p className="truncate text-sm font-medium text-text-muted">
                       {locationContext.subtitle}
                     </p>
                   )}
@@ -1032,7 +1032,7 @@ export function EventDetailSheet({
                   href={locationContext.joinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border border-hairline bg-surface-soft px-3.5 py-1.5 text-xs font-bold text-ink shadow-2xs transition-colors hover:bg-surface-card active:scale-95"
+                  className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border border-hairline bg-surface-soft px-3.5 py-1.5 text-sm font-bold text-ink shadow-2xs transition-colors hover:bg-surface-card active:scale-95"
                 >
                   <span>Join</span>
                 </a>
@@ -1048,7 +1048,7 @@ export function EventDetailSheet({
             isPastScheduledDate && (
               <div
                 role="alert"
-                className="flex items-start gap-2.5 rounded-xl border border-amber-300/80 bg-amber-50/90 px-4 py-3 text-xs text-amber-900 shadow-2xs"
+                className="flex items-start gap-2.5 rounded-xl border border-amber-300/80 bg-amber-50/90 px-4 py-3 text-sm text-amber-900 shadow-2xs"
               >
                 <AlertTriangleIcon className="mt-0.5 size-4 shrink-0 text-amber-600" />
                 <span>
@@ -1112,7 +1112,7 @@ export function EventDetailSheet({
                   className="flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-3 text-left"
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-[#e8b94a] bg-[#faf5e8] text-xs font-black text-ink tabular-nums">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-[#e8b94a] bg-[#faf5e8] text-sm font-black text-ink tabular-nums">
                       {totalAttendeeCount}
                     </span>
 
@@ -1122,28 +1122,28 @@ export function EventDetailSheet({
                           {previewAttendees.map((rec) => (
                             <span
                               key={rec.attendance_id || rec.user_id}
-                              className="flex size-7 items-center justify-center rounded-full border-2 border-[#fffaf0] bg-[#f5f0e0] text-[10px] font-bold text-ink"
+                              className="flex size-7 items-center justify-center rounded-full border-2 border-[#fffaf0] bg-[#f5f0e0] text-xs font-bold text-ink"
                             >
                               {getInitials(rec.name)}
                             </span>
                           ))}
                           {remainingAttendees > 0 && (
-                            <span className="flex size-7 items-center justify-center rounded-full border-2 border-[#fffaf0] bg-[#ff4d8b] text-[10px] font-bold text-white">
+                            <span className="flex size-7 items-center justify-center rounded-full border-2 border-[#fffaf0] bg-[#ff4d8b] text-xs font-bold text-white">
                               +{remainingAttendees}
                             </span>
                           )}
                         </div>
                       ) : (
-                        <span className="truncate text-xs font-bold text-ink">
+                        <span className="truncate text-base font-bold text-ink">
                           Attendees
                         </span>
                       )
                     ) : (
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-bold text-ink">
+                        <p className="truncate text-base font-bold text-ink">
                           {myRecord ? "Checked In" : "My Attendance"}
                         </p>
-                        <p className="truncate text-[11px] font-medium text-text-muted">
+                        <p className="truncate text-sm font-medium text-text-muted">
                           {myRecord
                             ? `Present · +${myRecord.points_earned} Pts`
                             : "Tap or swipe up for status"}
@@ -1152,7 +1152,7 @@ export function EventDetailSheet({
                     )}
                   </div>
 
-                  <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-text-muted">
+                  <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-text-muted">
                     <span>
                       {isPengurus
                         ? totalAttendeeCount === 1
@@ -1221,7 +1221,7 @@ export function EventDetailSheet({
                 aria-controls="event-overview-panel"
                 tabIndex={activeTab === "overview" ? 0 : -1}
                 onClick={() => setActiveTab("overview")}
-                className={`flex min-h-[44px] min-w-32 items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-bold transition-all focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:outline-none ${activeTab === "overview"
+                className={`flex min-h-[44px] min-w-32 items-center justify-center gap-2 rounded-full px-5 py-2 text-base font-bold transition-all focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:outline-none ${activeTab === "overview"
                   ? "bg-ink text-canvas shadow-xs"
                   : "text-text-muted hover:text-ink"
                   }`}
@@ -1238,7 +1238,7 @@ export function EventDetailSheet({
                 aria-controls="event-attendance-panel"
                 tabIndex={activeTab === "attendance" ? 0 : -1}
                 onClick={() => setActiveTab("attendance")}
-                className={`flex min-h-[44px] min-w-32 items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-bold transition-all focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:outline-none ${activeTab === "attendance"
+                className={`flex min-h-[44px] min-w-32 items-center justify-center gap-2 rounded-full px-5 py-2 text-base font-bold transition-all focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:outline-none ${activeTab === "attendance"
                   ? "bg-ink text-canvas shadow-xs"
                   : "text-text-muted hover:text-ink"
                   }`}
@@ -1247,7 +1247,7 @@ export function EventDetailSheet({
                 <span>{isPengurus ? "Attendance" : "My Attendance"}</span>
                 {isPengurus && (
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${activeTab === "attendance"
+                    className={`rounded-full px-2 py-0.5 text-xs font-bold ${activeTab === "attendance"
                       ? "bg-canvas/20 text-canvas"
                       : "bg-ink/[0.08] text-ink"
                       }`}
@@ -1274,7 +1274,7 @@ export function EventDetailSheet({
 
                 <div className="space-y-3 rounded-2xl border border-hairline bg-surface-soft p-6 shadow-xs">
                   <div className="flex items-center justify-between">
-                    <h3 className="flex items-center gap-2 text-base font-bold text-ink">
+                    <h3 className="flex items-center gap-2 text-lg font-bold text-ink">
                       <UsersIcon className="size-4 text-ink" />
                       <span>Attendance Snapshot</span>
                     </h3>
@@ -1284,7 +1284,7 @@ export function EventDetailSheet({
                       }
                       glass
                       size="sm"
-                      className="text-[11px] font-semibold"
+                      className="text-xs font-semibold"
                     >
                       {isActive
                         ? "Active Now"
@@ -1295,13 +1295,13 @@ export function EventDetailSheet({
                   </div>
 
                   <div className="rounded-xl border border-hairline bg-canvas p-4 text-center shadow-2xs">
-                    <p className="text-[11px] font-bold tracking-wider text-text-muted uppercase">
+                    <p className="text-xs font-bold tracking-wider text-text-muted uppercase">
                       Recorded Attendees
                     </p>
                     <p className="mt-1 text-3xl font-black text-ink">
                       {totalAttendeeCount}
                     </p>
-                    <p className="mt-1 text-xs text-text-muted">
+                    <p className="mt-1 text-sm text-text-muted">
                       {isActive
                         ? "Members actively checked in today"
                         : isClosed
@@ -1313,7 +1313,7 @@ export function EventDetailSheet({
                   <button
                     type="button"
                     onClick={() => setActiveTab("attendance")}
-                    className="flex min-h-[42px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-ink bg-surface-card px-4 py-2 text-xs font-bold text-ink shadow-xs transition-all hover:bg-surface-soft active:scale-95"
+                    className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-ink bg-surface-card px-4 py-2 text-base font-bold text-ink shadow-xs transition-all hover:bg-surface-soft active:scale-95"
                   >
                     <span>
                       {isPengurus
@@ -1342,7 +1342,7 @@ export function EventDetailSheet({
                   <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">
                     <div className="flex items-center gap-2">
                       <ClipboardListIcon className="size-4.5 text-ink" />
-                      <h3 className="text-base font-bold text-ink">
+                      <h3 className="text-lg font-bold text-ink">
                         Recorded Attendees ({totalAttendeeCount})
                       </h3>
                     </div>
@@ -1493,7 +1493,7 @@ export function EventDetailSheet({
           <div className="space-y-1.5">
             <label
               htmlFor="reschedule-event-datetime"
-              className="block text-xs font-bold text-ink"
+              className="block text-sm font-bold text-ink"
             >
               New Event Date &amp; Time (WIB)
             </label>
@@ -1510,7 +1510,7 @@ export function EventDetailSheet({
             {rescheduleError && (
               <p
                 id="reschedule-event-datetime-error"
-                className="text-[11px] font-medium text-rose-600"
+                className="text-xs font-medium text-rose-600"
               >
                 {rescheduleError}
               </p>

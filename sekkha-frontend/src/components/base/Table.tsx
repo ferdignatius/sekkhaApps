@@ -39,7 +39,7 @@ export function Table({
   return (
     <ShadcnTable
       className={cn(
-        "w-full min-w-[500px] text-left text-sm text-[#0a0a0a]",
+        "w-full min-w-[500px] text-left text-base text-[#0a0a0a]",
         className
       )}
       {...props}
@@ -96,7 +96,7 @@ export function TableCell({
   return (
     <ShadcnTableCell
       className={cn(
-        "px-4 py-3.5 align-middle text-sm text-[#0a0a0a]",
+        "px-4 py-3.5 align-middle text-base text-[#0a0a0a]",
         className
       )}
       {...props}

@@ -310,10 +310,10 @@ export function SchoolPage() {
               <GraduationCapIcon className="size-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <h1 className="truncate text-xl font-semibold tracking-tight text-[#0a0a0a]">
+              <h1 className="text-2xl truncate font-semibold tracking-tight text-[#0a0a0a] sm:text-3xl">
                 Schools & Universities
               </h1>
-              <p className="truncate text-xs text-[#6a6a6a]">
+              <p className="truncate text-sm text-[#6a6a6a]">
                 Verified educational institutions for congregation and youth
               </p>
             </div>
@@ -322,7 +322,7 @@ export function SchoolPage() {
           {isAdmin && (
             <Button
               asChild
-              className="h-10 shrink-0 gap-2 rounded-full bg-[#0a0a0a] px-4 text-xs font-semibold text-white shadow-2xs hover:bg-[#262626]"
+              className="h-10 shrink-0 gap-2 rounded-full bg-[#0a0a0a] px-4 text-base font-semibold text-white shadow-2xs hover:bg-[#262626]"
             >
               <Link to="/configure/master/school/new">
                 <PlusIcon className="size-4" aria-hidden="true" />
@@ -334,7 +334,7 @@ export function SchoolPage() {
 
         {/* Load Error Alert */}
         {loadError && (
-          <div className="flex items-center justify-between gap-3 rounded-[14px] border border-destructive/30 bg-destructive/10 p-3.5 text-xs font-medium text-destructive">
+          <div className="flex items-center justify-between gap-3 rounded-[14px] border border-destructive/30 bg-destructive/10 p-3.5 text-sm font-medium text-destructive">
             <div className="flex items-center gap-2">
               <AlertCircleIcon className="size-4 shrink-0" aria-hidden="true" />
               <span>{loadError}</span>
@@ -355,15 +355,15 @@ export function SchoolPage() {
             <button
               type="button"
               onClick={() => setActiveTab("directory")}
-              className={`flex min-h-9 cursor-pointer items-center justify-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+              className={`flex min-h-9 cursor-pointer items-center justify-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-semibold transition-all ${
                 activeTab === "directory"
                   ? "bg-[#fffaf0] text-[#0a0a0a] shadow-2xs"
                   : "text-[#6a6a6a] hover:text-[#0a0a0a]"
               }`}
             >
-              <Building2Icon className="size-3.5 shrink-0" aria-hidden="true" />
+              <Building2Icon className="size-4 shrink-0" aria-hidden="true" />
               <span className="truncate">Verified Directory</span>
-              <span className="rounded-full bg-[#e5dec9]/70 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-[#0a0a0a]">
+              <span className="rounded-full bg-[#e5dec9]/70 px-1.5 py-0.5 text-xs font-semibold tabular-nums text-[#0a0a0a]">
                 {totalStatCount}
               </span>
             </button>
@@ -371,16 +371,16 @@ export function SchoolPage() {
             <button
               type="button"
               onClick={() => setActiveTab("requests")}
-              className={`flex min-h-9 cursor-pointer items-center justify-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+              className={`flex min-h-9 cursor-pointer items-center justify-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-semibold transition-all ${
                 activeTab === "requests"
                   ? "bg-[#fffaf0] text-[#0a0a0a] shadow-2xs"
                   : "text-[#6a6a6a] hover:text-[#0a0a0a]"
               }`}
             >
-              <ClockIcon className="size-3.5 shrink-0" aria-hidden="true" />
+              <ClockIcon className="size-4 shrink-0" aria-hidden="true" />
               <span className="truncate">Pending Requests</span>
               {pendingRequests.length > 0 && (
-                <span className="rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-white">
+                <span className="rounded-full bg-rose-600 px-1.5 py-0.5 text-xs font-semibold tabular-nums text-white">
                   {pendingRequests.length}
                 </span>
               )}
@@ -393,7 +393,7 @@ export function SchoolPage() {
           <div className="space-y-3.5 sm:space-y-5">
             {!isDesktop ? (
               /* Mobile Compact Summary Strip */
-              <div className="flex items-center justify-between rounded-[14px] border border-[#e5dec9] bg-[#faf5e8] px-3.5 py-2.5 text-xs text-[#6a6a6a]">
+              <div className="flex items-center justify-between rounded-[14px] border border-[#e5dec9] bg-[#faf5e8] px-3.5 py-2.5 text-sm text-[#6a6a6a]">
                 <span>
                   <strong className="font-semibold tabular-nums text-[#0a0a0a]">
                     {totalStatCount}
@@ -488,7 +488,7 @@ export function SchoolPage() {
                       type="button"
                       aria-pressed={selected}
                       onClick={() => setTypeFilter(t)}
-                      className={`inline-flex min-h-9 shrink-0 cursor-pointer items-center rounded-full border px-3 py-1.5 text-xs font-semibold tabular-nums transition-colors active:scale-95 ${
+                      className={`inline-flex min-h-9 shrink-0 cursor-pointer items-center rounded-full border px-3.5 py-1.5 text-sm font-semibold tabular-nums transition-colors active:scale-95 ${
                         selected
                           ? "border-[#0a0a0a] bg-[#0a0a0a] text-white shadow-2xs"
                           : "border-[#e5dec9] bg-[#fffaf0] text-[#0a0a0a] hover:bg-[#faf5e8]"
@@ -517,10 +517,10 @@ export function SchoolPage() {
                   className="mx-auto size-9 text-[#6a6a6a]/45"
                   aria-hidden="true"
                 />
-                <p className="mt-3 text-sm font-semibold text-[#0a0a0a]">
+                <p className="mt-3 text-lg font-semibold text-[#0a0a0a]">
                   No institutions found
                 </p>
-                <p className="mt-1 text-xs text-[#6a6a6a]">
+                <p className="mt-1 text-sm text-[#6a6a6a]">
                   Try adjusting your search query or level filter
                 </p>
               </div>
@@ -539,11 +539,11 @@ export function SchoolPage() {
                     >
                       <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex items-center gap-2">
-                          <p className="truncate text-sm font-semibold text-[#0a0a0a]">
+                          <p className="truncate text-base font-semibold text-[#0a0a0a]">
                             {s.name}
                           </p>
                         </div>
-                        <div className="flex items-center gap-2 text-xs text-[#6a6a6a]">
+                        <div className="flex items-center gap-2 text-sm text-[#6a6a6a]">
                           <span className="tabular-nums">
                             {count} {count === 1 ? "Member" : "Members"}
                           </span>
@@ -604,7 +604,7 @@ export function SchoolPage() {
                           </Badge>
                         </div>
 
-                        <div className="flex items-center justify-between gap-2 text-xs text-[#6a6a6a]">
+                        <div className="flex items-center justify-between gap-2 text-sm text-[#6a6a6a]">
                           <div className="flex items-center gap-3">
                             <span className="inline-flex items-center gap-1.5 font-medium tabular-nums text-[#0a0a0a]">
                               <UsersIcon
@@ -657,7 +657,7 @@ export function SchoolPage() {
         {activeTab === "requests" && canReview && (
           <div className="space-y-4">
             <div className="rounded-[14px] border border-[#e5dec9] bg-[#faf5e8] px-4 py-3">
-              <p className="text-xs text-[#6a6a6a]">
+              <p className="text-sm text-[#6a6a6a]">
                 New institution requests submitted by youth during onboarding.
                 Approving adds them to the verified directory.
               </p>
@@ -678,10 +678,10 @@ export function SchoolPage() {
                   className="mx-auto size-9 text-emerald-600/60"
                   aria-hidden="true"
                 />
-                <p className="mt-3 text-sm font-semibold text-[#0a0a0a]">
+                <p className="mt-3 text-lg font-semibold text-[#0a0a0a]">
                   No pending requests
                 </p>
-                <p className="mt-1 text-xs text-[#6a6a6a]">
+                <p className="mt-1 text-sm text-[#6a6a6a]">
                   All institution requests have been reviewed
                 </p>
               </div>
@@ -699,7 +699,7 @@ export function SchoolPage() {
                     >
                       <div className="space-y-2.5">
                         <div className="flex items-start justify-between gap-2">
-                          <h3 className="line-clamp-1 text-sm font-semibold text-[#0a0a0a] sm:text-base">
+                          <h3 className="line-clamp-1 text-base font-semibold text-[#0a0a0a]">
                             {reqName}
                           </h3>
                           <Badge
@@ -711,7 +711,7 @@ export function SchoolPage() {
                           </Badge>
                         </div>
 
-                        <div className="space-y-1 text-xs text-[#6a6a6a]">
+                        <div className="space-y-1 text-sm text-[#6a6a6a]">
                           <p className="flex items-center gap-1.5">
                             <UsersIcon
                               className="size-3.5 shrink-0 text-[#6a6a6a]"
@@ -723,13 +723,13 @@ export function SchoolPage() {
                                 {r.requester_name || "Community Member"}
                               </strong>
                               {r.userCount !== undefined && r.userCount > 0 && (
-                                <span className="ml-1 text-[11px] tabular-nums text-[#8a8a8a]">
+                                <span className="ml-1 text-xs tabular-nums text-[#8a8a8a]">
                                   ({r.userCount} waiting)
                                 </span>
                               )}
                             </span>
                           </p>
-                          <p className="text-[11px] text-[#8a8a8a]">
+                          <p className="text-xs text-[#8a8a8a]">
                             Submitted{" "}
                             {r.created_at
                               ? new Date(r.created_at).toLocaleDateString(
@@ -750,9 +750,9 @@ export function SchoolPage() {
                           size="sm"
                           disabled={isBusy}
                           onClick={() => void handleApprove(r.id, reqName)}
-                          className="min-h-10 flex-1 gap-1.5 rounded-[10px] bg-emerald-700 text-xs font-semibold text-white hover:bg-emerald-800"
+                          className="min-h-10 flex-1 gap-1.5 rounded-[10px] bg-emerald-700 text-base font-semibold text-white hover:bg-emerald-800"
                         >
-                          <CheckIcon className="size-3.5" aria-hidden="true" />
+                          <CheckIcon className="size-4" aria-hidden="true" />
                           {isBusy ? "Processing..." : "Approve"}
                         </Button>
                         <Button
@@ -760,9 +760,9 @@ export function SchoolPage() {
                           variant="outline"
                           disabled={isBusy}
                           onClick={() => openRejectDialog(r)}
-                          className="min-h-10 gap-1.5 rounded-[10px] border border-destructive/30 text-xs font-semibold text-destructive hover:bg-destructive/10"
+                          className="min-h-10 gap-1.5 rounded-[10px] border border-destructive/30 text-base font-semibold text-destructive hover:bg-destructive/10"
                         >
-                          <XIcon className="size-3.5" aria-hidden="true" />
+                          <XIcon className="size-4" aria-hidden="true" />
                           Reject
                         </Button>
                       </div>
@@ -798,10 +798,10 @@ export function SchoolPage() {
       >
         <DialogContent className="rounded-[24px] border border-[#e5dec9] bg-[#fffaf0] p-5 text-left font-sans text-[#0a0a0a] shadow-lg sm:max-w-md sm:p-6">
           <DialogHeader className="text-left">
-            <DialogTitle className="text-base font-semibold text-[#0a0a0a]">
+            <DialogTitle className="text-lg font-semibold text-[#0a0a0a]">
               Reject School Request
             </DialogTitle>
-            <DialogDescription className="text-xs text-[#6a6a6a]">
+            <DialogDescription className="text-sm text-[#6a6a6a]">
               Rejecting{" "}
               <strong className="font-semibold text-[#0a0a0a]">
                 {rejectTarget?.name}
@@ -822,7 +822,7 @@ export function SchoolPage() {
               }`}
             >
               <span
-                className={`mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border ${
+                className={`mt-1 flex size-4 shrink-0 items-center justify-center rounded-full border ${
                   rejectMode === "clear"
                     ? "border-[#0a0a0a] bg-[#0a0a0a]"
                     : "border-[#c7bfa8]"
@@ -833,10 +833,10 @@ export function SchoolPage() {
                 )}
               </span>
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-[#0a0a0a]">
+                <p className="text-base font-semibold text-[#0a0a0a]">
                   Reject & Leave Unassigned
                 </p>
-                <p className="mt-0.5 text-[11px] text-[#6a6a6a]">
+                <p className="mt-0.5 text-sm text-[#6a6a6a]">
                   Clear this pending institution from waiting user profiles.
                 </p>
               </div>
@@ -852,7 +852,7 @@ export function SchoolPage() {
               }`}
             >
               <span
-                className={`mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border ${
+                className={`mt-1 flex size-4 shrink-0 items-center justify-center rounded-full border ${
                   rejectMode === "assign"
                     ? "border-[#0a0a0a] bg-[#0a0a0a]"
                     : "border-[#c7bfa8]"
@@ -863,10 +863,10 @@ export function SchoolPage() {
                 )}
               </span>
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-[#0a0a0a]">
+                <p className="text-base font-semibold text-[#0a0a0a]">
                   Reject & Assign to Active School
                 </p>
-                <p className="mt-0.5 text-[11px] text-[#6a6a6a]">
+                <p className="mt-0.5 text-sm text-[#6a6a6a]">
                   Move waiting users into an existing verified school.
                 </p>
               </div>
@@ -878,10 +878,10 @@ export function SchoolPage() {
                   value={assignSchoolSearch}
                   onChange={(e) => setAssignSchoolSearch(e.target.value)}
                   placeholder="Search active school..."
-                  className="h-9 border border-[#e5dec9] bg-[#fffaf0] text-xs"
+                  className="h-10 border border-[#e5dec9] bg-[#fffaf0] text-base"
                   startIcon={
                     <SearchIcon
-                      className="size-3.5 text-[#6a6a6a]"
+                      className="size-4 text-[#6a6a6a]"
                       aria-hidden="true"
                     />
                   }
@@ -889,11 +889,11 @@ export function SchoolPage() {
 
                 <div className="max-h-44 space-y-1 overflow-y-auto pr-0.5">
                   {loadingAssignSchools ? (
-                    <p className="py-3 text-center text-xs text-[#6a6a6a]">
+                    <p className="py-3 text-center text-sm text-[#6a6a6a]">
                       Loading active schools...
                     </p>
                   ) : assignSchoolOptions.length === 0 ? (
-                    <p className="py-3 text-center text-xs text-[#6a6a6a]">
+                    <p className="py-3 text-center text-sm text-[#6a6a6a]">
                       No matching active schools found
                     </p>
                   ) : (
@@ -904,7 +904,7 @@ export function SchoolPage() {
                           key={opt.id}
                           type="button"
                           onClick={() => setSelectedAssignSchool(opt)}
-                          className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-[10px] px-2.5 py-2 text-left text-xs transition-colors ${
+                          className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-[10px] px-2.5 py-2 text-left text-base transition-colors ${
                             isPicked
                               ? "bg-[#0a0a0a] font-semibold text-white"
                               : "bg-[#fffaf0] text-[#0a0a0a] hover:bg-[#efe8d6]"
@@ -912,7 +912,7 @@ export function SchoolPage() {
                         >
                           <span className="truncate">{opt.name}</span>
                           <span
-                            className={`shrink-0 text-[10px] ${
+                            className={`shrink-0 text-xs ${
                               isPicked ? "text-white/80" : "text-[#6a6a6a]"
                             }`}
                           >
@@ -933,7 +933,7 @@ export function SchoolPage() {
               variant="outline"
               disabled={Boolean(processingId)}
               onClick={() => setRejectTarget(null)}
-              className="min-h-10 rounded-[10px] border-[#e5dec9] text-xs font-semibold"
+              className="min-h-10 rounded-[10px] border-[#e5dec9] text-base font-semibold"
             >
               Cancel
             </Button>
@@ -944,7 +944,7 @@ export function SchoolPage() {
                 (rejectMode === "assign" && !selectedAssignSchool)
               }
               onClick={() => void handleConfirmReject()}
-              className="min-h-10 rounded-[10px] bg-destructive text-xs font-semibold text-white hover:bg-destructive/90"
+              className="min-h-10 rounded-[10px] bg-destructive text-base font-semibold text-white hover:bg-destructive/90"
             >
               {processingId
                 ? "Processing..."

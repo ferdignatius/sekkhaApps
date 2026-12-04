@@ -43,7 +43,7 @@ export function LandingFooter({ navColumns }: LandingFooterProps) {
               />
               <span>Sekkha</span>
             </span>
-            <p className="text-body-sm leading-relaxed text-sekkha-slate">
+            <p className="text-body-md leading-relaxed text-sekkha-slate">
               Digital community &amp; fellowship platform for Buddhist youth of
               Vihara Tri Maha Dharma.
             </p>
@@ -85,11 +85,11 @@ export function LandingFooter({ navColumns }: LandingFooterProps) {
 
         {/* Divider + copyright */}
         <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-sekkha-hairline pt-8 md:flex-row md:items-center">
-          <p className="text-micro text-sekkha-slate">
+          <p className="text-caption text-sekkha-slate">
             © {new Date().getFullYear()} Vihara Tri Maha Dharma — Sekkha. All
             rights reserved.
           </p>
-          <p className="text-micro text-sekkha-slate">
+          <p className="text-caption text-sekkha-slate">
             May all beings be peaceful and happy 🙏
           </p>
         </div>

@@ -70,7 +70,7 @@ export function CTABanner({ heading, onSignUpNavigate }: CTABannerProps) {
             <Button
               variant="primary"
               onClick={onSignUpNavigate}
-              className="h-[44px] rounded-[12px] bg-sekkha-primary px-8 font-semibold text-white shadow-xs transition-colors hover:bg-clay-primary-active"
+              className="h-[44px] rounded-[12px] bg-sekkha-primary px-8 text-base font-semibold text-white shadow-xs transition-colors hover:bg-clay-primary-active"
             >
               Sign In
             </Button>

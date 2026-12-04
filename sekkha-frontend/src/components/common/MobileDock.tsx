@@ -125,7 +125,7 @@ export function MobileDock() {
                 strokeWidth={item.isActive ? 2.25 : 1.75}
               />
               <span
-                className={`text-[10px] tracking-tight transition-colors duration-200 ${item.isActive
+                className={`text-[11px] tracking-tight transition-colors duration-200 ${item.isActive
                   ? "font-bold text-[#0a0a0a]"
                   : "font-medium text-sekkha-slate"
                   }`}

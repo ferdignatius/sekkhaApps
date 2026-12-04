@@ -34,10 +34,10 @@ export function InstallAppGuideDialog({
           <div className="mb-2 flex size-10 items-center justify-center rounded-[12px] bg-ink text-white">
             <SmartphoneIcon className="size-5 text-clay-ochre" />
           </div>
-          <DialogTitle className="text-base font-bold text-ink">
+          <DialogTitle className="text-lg font-bold text-ink">
             Install Sekkha on Your Home Screen
           </DialogTitle>
-          <DialogDescription className="text-xs leading-relaxed text-text-muted">
+          <DialogDescription className="text-sm leading-relaxed text-text-muted">
             Add Sekkha to your device home screen for quick 1-tap access and a
             full-screen app experience.
           </DialogDescription>
@@ -45,11 +45,11 @@ export function InstallAppGuideDialog({
 
         <div className="space-y-3 pt-1">
           {isIos ? (
-            <div className="space-y-2.5 rounded-[14px] border border-hairline bg-surface-soft p-3.5 text-xs text-ink">
+            <div className="space-y-2.5 rounded-[14px] border border-hairline bg-surface-soft p-3.5 text-sm text-ink">
               <p className="font-bold">Steps for iPhone / iPad (Safari):</p>
-              <ol className="space-y-2 text-xs leading-relaxed text-text-muted">
+              <ol className="space-y-2 text-sm leading-relaxed text-text-muted">
                 <li className="flex items-start gap-2">
-                  <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-ink text-[10px] font-bold text-white">
+                  <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-bold text-white">
                     1
                   </span>
                   <span>
@@ -61,7 +61,7 @@ export function InstallAppGuideDialog({
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-ink text-[10px] font-bold text-white">
+                  <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-bold text-white">
                     2
                   </span>
                   <span>
@@ -73,7 +73,7 @@ export function InstallAppGuideDialog({
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-ink text-[10px] font-bold text-white">
+                  <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-bold text-white">
                     3
                   </span>
                   <span>
@@ -85,13 +85,13 @@ export function InstallAppGuideDialog({
               </ol>
             </div>
           ) : (
-            <div className="space-y-2.5 rounded-[14px] border border-hairline bg-surface-soft p-3.5 text-xs text-ink">
+            <div className="space-y-2.5 rounded-[14px] border border-hairline bg-surface-soft p-3.5 text-sm text-ink">
               <p className="font-bold">
                 Steps for Android &amp; Desktop Browsers:
               </p>
-              <ol className="space-y-2 text-xs leading-relaxed text-text-muted">
+              <ol className="space-y-2 text-sm leading-relaxed text-text-muted">
                 <li className="flex items-start gap-2">
-                  <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-ink text-[10px] font-bold text-white">
+                  <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-bold text-white">
                     1
                   </span>
                   <span>
@@ -103,7 +103,7 @@ export function InstallAppGuideDialog({
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-ink text-[10px] font-bold text-white">
+                  <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-bold text-white">
                     2
                   </span>
                   <span>
@@ -112,7 +112,7 @@ export function InstallAppGuideDialog({
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-ink text-[10px] font-bold text-white">
+                  <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-bold text-white">
                     3
                   </span>
                   <span>
@@ -130,7 +130,7 @@ export function InstallAppGuideDialog({
             type="button"
             variant="primary"
             onClick={() => onOpenChange(false)}
-            className="w-full rounded-[12px] text-xs font-bold sm:w-auto"
+            className="w-full rounded-[12px] text-base font-bold sm:w-auto"
           >
             Got it
           </Button>
@@ -163,7 +163,7 @@ export function InstallAppCard() {
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center lg:flex-col lg:items-stretch">
           <div className="space-y-1">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="flex items-center gap-2 text-sm font-bold text-ink">
+              <h2 className="flex items-center gap-2 text-lg font-bold text-ink sm:text-xl">
                 <SmartphoneIcon className="size-4 text-clay-teal" />
                 <span>Install This App</span>
               </h2>
@@ -177,7 +177,7 @@ export function InstallAppCard() {
                 </Badge>
               )}
             </div>
-            <p className="text-xs leading-relaxed text-text-muted">
+            <p className="text-sm leading-relaxed text-text-muted">
               {isInstalled
                 ? "Sekkha is installed on this device for fast 1-tap launch."
                 : "Add Sekkha to your home screen for quick access and an app-like experience."}
@@ -189,7 +189,7 @@ export function InstallAppCard() {
             variant={isInstalled ? "outlined" : "primary"}
             disabled={isInstalled}
             onClick={() => void handleClick()}
-            className="h-11 shrink-0 gap-2 rounded-[12px] px-5 text-xs font-bold lg:w-full lg:justify-center"
+            className="h-11 shrink-0 gap-2 rounded-[12px] px-5 text-base font-bold lg:w-full lg:justify-center"
           >
             {isInstalled ? (
               <>
@@ -254,7 +254,7 @@ export function InstallAppMenuItem({
         type="button"
         onClick={() => void handleClick()}
         disabled={isInstalled}
-        className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-[10px] px-3 py-2 text-xs font-semibold text-[#0a0a0a] transition-colors hover:bg-[#f5f0e0] disabled:cursor-default disabled:opacity-60"
+        className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-[10px] px-3 py-2 text-sm font-semibold text-[#0a0a0a] transition-colors hover:bg-[#f5f0e0] disabled:cursor-default disabled:opacity-60"
       >
         <span className="flex items-center gap-2.5">
           <DownloadIcon className="size-4 text-[#0a0a0a]" />

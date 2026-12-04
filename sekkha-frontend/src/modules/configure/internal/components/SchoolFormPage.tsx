@@ -74,7 +74,7 @@ export function SchoolFormPage() {
 
         {/* Error Banner */}
         {errorMsg && (
-          <div className="flex items-center justify-between gap-3 rounded-[14px] border border-destructive/30 bg-destructive/10 p-4 text-xs font-medium text-destructive shadow-2xs">
+          <div className="flex items-center justify-between gap-3 rounded-[14px] border border-destructive/30 bg-destructive/10 p-4 text-sm font-medium text-destructive shadow-2xs">
             <div className="flex items-center gap-2">
               <AlertCircleIcon className="size-4 shrink-0 text-destructive" />
               <span>{errorMsg}</span>
@@ -96,10 +96,10 @@ export function SchoolFormPage() {
               <GraduationCapIcon className="size-6 text-clay-ochre" />
             </div>
             <div>
-              <h1 className="text-xl font-bold tracking-tight text-[#0a0a0a]">
+              <h1 className="text-2xl font-bold tracking-tight text-[#0a0a0a] sm:text-3xl">
                 Add Educational Institution
               </h1>
-              <p className="text-xs text-[#6a6a6a]">
+              <p className="text-sm text-[#6a6a6a]">
                 Register a new school, college, or university into the master
                 directory.
               </p>
@@ -130,14 +130,14 @@ export function SchoolFormPage() {
                 onClick={() =>
                   void navigate({ to: "/configure/master/school" })
                 }
-                className="rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] text-xs font-semibold text-[#0a0a0a] hover:bg-[#ebe6d6]"
+                className="rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] text-base font-semibold text-[#0a0a0a] hover:bg-[#ebe6d6]"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={saving}
-                className="rounded-[12px] bg-[#0a0a0a] px-6 text-xs font-bold text-white shadow-xs hover:bg-[#262626]"
+                className="rounded-[12px] bg-[#0a0a0a] px-6 text-base font-bold text-white shadow-xs hover:bg-[#262626]"
               >
                 {saving ? "Creating Institution..." : "Create Institution"}
               </Button>

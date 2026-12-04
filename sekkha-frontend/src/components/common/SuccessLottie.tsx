@@ -190,7 +190,7 @@ export function SuccessCelebrationModal({
             {title}
           </DialogTitle>
           {description && (
-            <DialogDescription className="mt-1 text-xs leading-relaxed text-text-muted">
+            <DialogDescription className="mt-1 text-sm leading-relaxed text-text-muted">
               {description}
             </DialogDescription>
           )}
@@ -200,7 +200,7 @@ export function SuccessCelebrationModal({
             type="button"
             variant="filled"
             onClick={handleContinue}
-            className="h-11 w-full rounded-full bg-[#0a0a0a] px-6 text-xs font-semibold text-white hover:bg-[#1f1f1f]"
+            className="h-11 w-full rounded-full bg-[#0a0a0a] px-6 text-base font-semibold text-white hover:bg-[#1f1f1f]"
           >
             {actionLabel}
           </Button>

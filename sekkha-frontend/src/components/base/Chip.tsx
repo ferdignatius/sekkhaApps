@@ -36,7 +36,7 @@ export function Chip({
     <button
       type="button"
       className={cn(
-        "inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[8px] border px-3 text-xs font-semibold transition-all select-none focus-visible:ring-2 focus-visible:ring-[#0a0a0a] focus-visible:ring-offset-1 focus-visible:outline-none active:scale-[0.97]",
+        "inline-flex h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[8px] border px-3 text-sm font-semibold transition-all select-none focus-visible:ring-2 focus-visible:ring-[#0a0a0a] focus-visible:ring-offset-1 focus-visible:outline-none active:scale-[0.97]",
         // State styling
         selected
           ? "border-[#0a0a0a] bg-[#0a0a0a] text-white shadow-2xs"

@@ -70,8 +70,8 @@ export function PasskeyManagementDialog({ open, onOpenChange, onToast }: Props) 
     }}>
       <DialogContent className="rounded-[24px] border border-hairline bg-canvas p-5 sm:max-w-md sm:p-6">
         <DialogHeader>
-          <DialogTitle>Biometric Sign-In</DialogTitle>
-          <DialogDescription>Use your device's passkey to sign in. Your device may ask for Face ID, fingerprint, PIN, or another screen-lock method.</DialogDescription>
+          <DialogTitle className="text-lg font-bold text-ink">Biometric Sign-In</DialogTitle>
+          <DialogDescription className="text-sm text-text-muted">Use your device's passkey to sign in. Your device may ask for Face ID, fingerprint, PIN, or another screen-lock method.</DialogDescription>
         </DialogHeader>
         {error && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
         <div className="max-h-56 space-y-2 overflow-y-auto">
@@ -81,7 +81,7 @@ export function PasskeyManagementDialog({ open, onOpenChange, onToast }: Props) 
               <div className="flex min-w-0 items-center gap-3">
                 <FingerprintIcon className="size-5 shrink-0 text-ink" aria-hidden="true" />
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-ink">{passkey.label || "Passkey"}</p>
+                  <p className="truncate text-base font-semibold text-ink">{passkey.label || "Passkey"}</p>
                   <p className="text-xs text-text-muted">
                     Added {new Date(passkey.createdAt).toLocaleDateString()}
                     {passkey.lastUsedAt ? ` · Last used ${new Date(passkey.lastUsedAt).toLocaleDateString()}` : " · Never used"}

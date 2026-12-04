@@ -51,7 +51,7 @@ const sekkhaBadgeVariants = cva(
         lg: "px-4 py-1.5 text-sm font-semibold",
         // M3 Notification Badge Sizes
         counter:
-          "h-[18px] min-w-[18px] rounded-full px-1 text-[10px] leading-none font-bold",
+          "h-[18px] min-w-[18px] rounded-full px-1 text-xs leading-none font-bold",
         dot: "size-2.5 rounded-full p-0",
       },
     },

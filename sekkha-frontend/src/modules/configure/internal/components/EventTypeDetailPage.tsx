@@ -35,7 +35,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+} from "@/components/base/DropdownMenu"
 import {
   parseBoundedInteger,
   sanitizeIntegerInput,
@@ -277,10 +277,10 @@ export function EventTypeDetailPage() {
       <main className="min-h-screen bg-[#fffaf0] p-6 text-center font-sans">
         <Card className="mx-auto max-w-md rounded-[20px] border border-[#e5e5e5] bg-[#faf5e8] p-8 shadow-2xs">
           <AlertTriangleIcon className="mx-auto size-12 text-destructive" />
-          <h2 className="mt-4 text-base font-bold text-[#0a0a0a]">
+          <h2 className="mt-4 text-lg font-bold text-[#0a0a0a]">
             Data Not Found
           </h2>
-          <p className="mt-1 text-xs text-[#6a6a6a]">
+          <p className="mt-1 text-sm text-[#6a6a6a]">
             Event type with this ID is not available in the system.
           </p>
           <Button
@@ -288,7 +288,7 @@ export function EventTypeDetailPage() {
             onClick={() =>
               void navigate({ to: "/configure/master/event-type" })
             }
-            className="mt-6 rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] text-xs font-bold text-[#0a0a0a] hover:bg-[#ebe6d6]"
+            className="mt-6 rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] text-base font-bold text-[#0a0a0a] hover:bg-[#ebe6d6]"
           >
             Back to List
           </Button>
@@ -324,10 +324,10 @@ export function EventTypeDetailPage() {
               <TagIcon className="size-5 text-white" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <h1 className="truncate text-xl font-semibold tracking-tight text-[#0a0a0a]">
+              <h1 className="text-2xl truncate font-semibold tracking-tight text-[#0a0a0a] sm:text-3xl">
                 {item.label}
               </h1>
-              <p className="truncate text-xs text-[#6a6a6a]">
+              <p className="truncate text-sm text-[#6a6a6a]">
                 Configure visual identity, attendance point rewards, and active
                 status
               </p>
@@ -336,14 +336,14 @@ export function EventTypeDetailPage() {
         </div>
 
         {successNotice && (
-          <div className="flex items-center gap-2 rounded-[14px] border border-emerald-600/30 bg-emerald-50 p-3.5 text-xs font-semibold text-emerald-800">
+          <div className="flex items-center gap-2 rounded-[14px] border border-emerald-600/30 bg-emerald-50 p-3.5 text-sm font-semibold text-emerald-800">
             <CheckCircle2Icon className="size-4 shrink-0" />
             <span>Event type changes saved successfully.</span>
           </div>
         )}
 
         {errorMessage && (
-          <div className="flex items-center gap-2 rounded-[14px] border border-destructive/30 bg-destructive/10 p-3.5 text-xs font-medium text-destructive">
+          <div className="flex items-center gap-2 rounded-[14px] border border-destructive/30 bg-destructive/10 p-3.5 text-sm font-medium text-destructive">
             <AlertTriangleIcon className="size-4 shrink-0 text-destructive" />
             <span>{errorMessage}</span>
           </div>
@@ -357,7 +357,7 @@ export function EventTypeDetailPage() {
               style={{ backgroundColor: item.color }}
               aria-hidden="true"
             />
-            <span className="text-xs font-medium text-[#6a6a6a]">
+            <span className="text-sm font-medium text-[#6a6a6a]">
               <strong className="font-semibold tabular-nums text-[#0a0a0a]">
                 {item.default_point_reward}
               </strong>{" "}
@@ -399,17 +399,17 @@ export function EventTypeDetailPage() {
                       syncFormFromItem(item)
                       setIsEditing(true)
                     }}
-                    className="cursor-pointer gap-2 rounded-[10px] text-xs font-semibold text-[#0a0a0a]"
+                    className="cursor-pointer gap-2 rounded-[10px] font-semibold text-[#0a0a0a]"
                   >
-                    <PencilIcon className="size-3.5" aria-hidden="true" />
+                    <PencilIcon className="size-4" aria-hidden="true" />
                     <span>Edit Event Type</span>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator className="my-1 bg-[#e5dec9]" />
                   <DropdownMenuItem
                     onClick={() => setShowDeleteModal(true)}
-                    className="cursor-pointer gap-2 rounded-[10px] text-xs font-semibold text-destructive focus:bg-destructive/10 focus:text-destructive"
+                    className="cursor-pointer gap-2 rounded-[10px] font-semibold text-destructive focus:bg-destructive/10 focus:text-destructive"
                   >
-                    <Trash2Icon className="size-3.5" aria-hidden="true" />
+                    <Trash2Icon className="size-4" aria-hidden="true" />
                     <span>Delete Event Type</span>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -422,14 +422,14 @@ export function EventTypeDetailPage() {
         {!isEditing ? (
           <div className="divide-y divide-[#e5dec9] overflow-hidden rounded-[20px] border border-[#e5dec9] bg-[#faf5e8]">
             <div className="px-4 py-3.5 sm:px-6 sm:py-4">
-              <p className="text-[11px] font-medium text-[#6a6a6a]">
+              <p className="text-sm font-medium text-[#6a6a6a]">
                 Event Type Name & Code
               </p>
               <div className="mt-1 flex flex-wrap items-center gap-2">
-                <p className="text-sm font-semibold text-[#0a0a0a] sm:text-base">
+                <p className="text-base font-semibold text-[#0a0a0a]">
                   {item.label}
                 </p>
-                <span className="rounded-md border border-[#e5dec9] bg-[#fffaf0] px-2 py-0.5 font-mono text-[11px] text-[#6a6a6a]">
+                <span className="rounded-md border border-[#e5dec9] bg-[#fffaf0] px-2 py-0.5 font-mono text-xs text-[#6a6a6a]">
                   {item.code}
                 </span>
               </div>
@@ -437,7 +437,7 @@ export function EventTypeDetailPage() {
 
             <div className="grid grid-cols-2 divide-x divide-[#e5dec9]">
               <div className="px-4 py-3.5 sm:px-6 sm:py-4">
-                <p className="text-[11px] font-medium text-[#6a6a6a]">
+                <p className="text-sm font-medium text-[#6a6a6a]">
                   Theme Color
                 </p>
                 <div className="mt-1 flex items-center gap-2">
@@ -446,41 +446,41 @@ export function EventTypeDetailPage() {
                     style={{ backgroundColor: item.color }}
                     aria-hidden="true"
                   />
-                  <span className="font-mono text-xs font-semibold text-[#0a0a0a] uppercase">
+                  <span className="font-mono text-base font-semibold text-[#0a0a0a] uppercase">
                     {item.color}
                   </span>
                 </div>
               </div>
               <div className="px-4 py-3.5 sm:px-6 sm:py-4">
-                <p className="text-[11px] font-medium text-[#6a6a6a]">
+                <p className="text-sm font-medium text-[#6a6a6a]">
                   Default Karma Reward
                 </p>
-                <p className="mt-1 text-sm font-semibold tabular-nums text-[#0a0a0a]">
+                <p className="mt-1 text-base font-semibold tabular-nums text-[#0a0a0a]">
                   {item.default_point_reward} Points
                 </p>
               </div>
             </div>
 
             <div className="px-4 py-3.5 sm:px-6 sm:py-4">
-              <p className="text-[11px] font-medium text-[#6a6a6a]">
+              <p className="text-sm font-medium text-[#6a6a6a]">
                 Default Access Right (Target Roles)
               </p>
-              <p className="mt-1 text-sm font-semibold text-[#0a0a0a]">
+              <p className="mt-1 text-base font-semibold text-[#0a0a0a]">
                 {roleLabels || "All Members"}
               </p>
             </div>
 
             <div className="px-4 py-3.5 sm:px-6 sm:py-4">
-              <p className="text-[11px] font-medium text-[#6a6a6a]">
+              <p className="text-sm font-medium text-[#6a6a6a]">
                 Attendance & Streak Policy
               </p>
-              <p className="mt-1 text-sm font-semibold text-[#0a0a0a]">
+              <p className="mt-1 text-base font-semibold text-[#0a0a0a]">
                 {item.counts_toward_streak !== false
                   ? "Mandatory Event (Affects Weekly Streak)"
                   : "Optional Event (Does Not Affect Streak)"}
               </p>
               {item.counts_toward_streak !== false && (
-                <p className="mt-0.5 text-xs text-[#6a6a6a] tabular-nums">
+                <p className="mt-0.5 text-sm text-[#6a6a6a] tabular-nums">
                   Grace period: {item.default_max_late_minutes ?? 0} mins · Late
                   penalty:{" "}
                   {(item.default_late_penalty_points ?? 0) > 0
@@ -491,19 +491,19 @@ export function EventTypeDetailPage() {
             </div>
 
             <div className="px-4 py-3.5 sm:px-6 sm:py-4">
-              <p className="text-[11px] font-medium text-[#6a6a6a]">
+              <p className="text-sm font-medium text-[#6a6a6a]">
                 Description
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-[#0a0a0a]">
+              <p className="mt-1 text-base leading-relaxed text-[#0a0a0a]">
                 {item.description?.trim() || "—"}
               </p>
             </div>
 
             <div className="px-4 py-3.5 sm:px-6 sm:py-4">
-              <p className="text-[11px] font-medium text-[#6a6a6a]">
+              <p className="text-sm font-medium text-[#6a6a6a]">
                 Active Status
               </p>
-              <p className="mt-1 text-sm font-semibold text-[#0a0a0a]">
+              <p className="mt-1 text-base font-semibold text-[#0a0a0a]">
                 {item.is_active
                   ? "Visible in new event creation forms"
                   : "Hidden from new event creation forms"}
@@ -516,10 +516,10 @@ export function EventTypeDetailPage() {
               {/* Semantic Code (Auto-synced Read-Only) */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold text-[#0a0a0a]">
+                  <label className="text-sm font-semibold text-[#0a0a0a]">
                     System Code
                   </label>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#8a7a5a]">
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[#8a7a5a]">
                     <LockIcon className="size-3" /> Read-Only (Auto-synced)
                   </span>
                 </div>
@@ -527,7 +527,7 @@ export function EventTypeDetailPage() {
                   disabled
                   readOnly
                   value={autoGeneratedCode}
-                  className="cursor-not-allowed bg-[#ebe6d6] font-mono text-xs font-bold text-[#6a6a6a] opacity-90"
+                  className="cursor-not-allowed bg-[#ebe6d6] font-mono text-base font-bold text-[#6a6a6a] opacity-90"
                   helperText="System code automatically synchronizes with the event type name in kebab-case format."
                   startIcon={<LockIcon className="size-4 text-[#8a7a5a]" />}
                 />
@@ -547,7 +547,7 @@ export function EventTypeDetailPage() {
 
               {/* Color Swatch & Preset */}
               <div className="space-y-2">
-                <label className="text-xs font-semibold text-[#0a0a0a]">
+                <label className="text-sm font-semibold text-[#0a0a0a]">
                   Theme Color
                 </label>
                 <div className="flex items-center gap-3">
@@ -591,11 +591,11 @@ export function EventTypeDetailPage() {
                 <div className="space-y-2">
                   <div className="flex items-center gap-1.5">
                     <ShieldCheckIcon className="size-4 text-[#0a0a0a]" />
-                    <span className="text-xs font-bold text-[#0a0a0a]">
+                    <span className="text-sm font-bold text-[#0a0a0a]">
                       Default Access Right (Target Roles)
                     </span>
                   </div>
-                  <p className="text-[11px] text-[#6a6a6a]">
+                  <p className="text-sm text-[#6a6a6a]">
                     Select one or more roles that can view events in this
                     category. Organizers and admins can always manage all
                     events.
@@ -619,7 +619,7 @@ export function EventTypeDetailPage() {
                               toggleTargetRoleSelection(prev, opt.value)
                             )
                           }
-                          className={`flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-all disabled:cursor-not-allowed disabled:opacity-60 ${
+                          className={`flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 py-1.5 text-sm font-bold transition-all disabled:cursor-not-allowed disabled:opacity-60 ${
                             selected
                               ? "border-[#0a0a0a] bg-[#0a0a0a] text-white shadow-2xs"
                               : "border-[#e5e5e5] bg-[#faf5e8] text-[#6a6a6a] hover:bg-[#ebe6d6] hover:text-[#0a0a0a]"
@@ -640,16 +640,16 @@ export function EventTypeDetailPage() {
                     <div className="space-y-0.5">
                       <label
                         htmlFor="et-detail-counts-streak"
-                        className="flex cursor-pointer items-center gap-1.5 text-xs font-bold text-[#0a0a0a]"
+                        className="flex cursor-pointer items-center gap-1.5 text-sm font-bold text-[#0a0a0a]"
                       >
-                        <FlameIcon className="size-3.5 text-[#c28e20]" />
+                        <FlameIcon className="size-4 text-[#c28e20]" />
                         <span>
                           {countsTowardStreak
                             ? "Mandatory Event (Affects Weekly Streak)"
                             : "Optional Event (Does Not Affect Streak)"}
                         </span>
                       </label>
-                      <p className="text-[11px] text-[#6a6a6a]">
+                      <p className="text-sm text-[#6a6a6a]">
                         {countsTowardStreak
                           ? "Tracks weekly attendance streaks and applies the late arrival policy below (set Penalty Deduction to 0 for no deduction)."
                           : "Optional events do not affect weekly streaks and never apply late penalties."}
@@ -717,7 +717,7 @@ export function EventTypeDetailPage() {
 
               {/* Description Field */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[#0a0a0a]">
+                <label className="text-sm font-semibold text-[#0a0a0a]">
                   Description (Optional)
                 </label>
                 <textarea
@@ -727,9 +727,9 @@ export function EventTypeDetailPage() {
                   placeholder="Brief description about this event type..."
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] p-3 text-xs text-[#0a0a0a] shadow-2xs transition-colors outline-none placeholder:text-[#8a8a8a] hover:border-[#bfbfbf] focus:border-[#0a0a0a] focus:ring-2 focus:ring-[#0a0a0a]/15 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] p-3 text-base text-[#0a0a0a] shadow-2xs transition-colors outline-none placeholder:text-[#8a8a8a] hover:border-[#bfbfbf] focus:border-[#0a0a0a] focus:ring-2 focus:ring-[#0a0a0a]/15 disabled:cursor-not-allowed disabled:opacity-60"
                 />
-                <p className="text-right text-[11px] text-[#8a8a8a]">
+                <p className="text-right text-xs text-[#8a8a8a]">
                   {description.length}/500 characters
                 </p>
               </div>
@@ -737,10 +737,10 @@ export function EventTypeDetailPage() {
               {/* Status Active Toggle */}
               <div className="flex items-center justify-between rounded-[14px] border border-[#e5e5e5] bg-[#faf5e8] p-4">
                 <div>
-                  <p className="text-xs font-bold text-[#0a0a0a]">
+                  <p className="text-base font-bold text-[#0a0a0a]">
                     Active Status
                   </p>
-                  <p className="text-[11px] text-[#6a6a6a]">
+                  <p className="text-sm text-[#6a6a6a]">
                     Inactive event types are hidden from new event creation
                     forms.
                   </p>
@@ -765,14 +765,14 @@ export function EventTypeDetailPage() {
                       syncFormFromItem(item)
                       setIsEditing(false)
                     }}
-                    className="rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] text-xs font-bold text-[#0a0a0a] hover:bg-[#ebe6d6]"
+                    className="rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] text-base font-bold text-[#0a0a0a] hover:bg-[#ebe6d6]"
                   >
                     Cancel
                   </Button>
                   <Button
                     type="submit"
                     disabled={saving}
-                    className="gap-2 rounded-[12px] bg-[#0a0a0a] px-6 text-xs font-bold text-white shadow-xs hover:bg-[#262626]"
+                    className="gap-2 rounded-[12px] bg-[#0a0a0a] px-6 text-base font-bold text-white shadow-xs hover:bg-[#262626]"
                   >
                     {saving ? "Saving..." : "Save Changes"}
                   </Button>
@@ -790,10 +790,10 @@ export function EventTypeDetailPage() {
             <div className="mb-2 flex size-10 items-center justify-center rounded-full bg-destructive/10 text-destructive">
               <AlertTriangleIcon className="size-5" />
             </div>
-            <DialogTitle className="text-base font-bold text-[#0a0a0a]">
+            <DialogTitle className="text-lg font-bold text-[#0a0a0a]">
               Delete Event Type "{item.label}"?
             </DialogTitle>
-            <DialogDescription className="text-xs text-[#6a6a6a]">
+            <DialogDescription className="text-sm text-[#6a6a6a]">
               This action is permanent. If this event type is already used by at
               least one event, the database will reject deletion.
             </DialogDescription>
@@ -803,7 +803,7 @@ export function EventTypeDetailPage() {
               type="button"
               variant="outline"
               onClick={() => setShowDeleteModal(false)}
-              className="rounded-[12px] border border-[#e5e5e5] bg-[#faf5e8] text-xs font-bold text-[#0a0a0a] hover:bg-[#ebe6d6]"
+              className="rounded-[12px] border border-[#e5e5e5] bg-[#faf5e8] text-base font-bold text-[#0a0a0a] hover:bg-[#ebe6d6]"
             >
               Cancel
             </Button>
@@ -811,7 +811,7 @@ export function EventTypeDetailPage() {
               type="button"
               disabled={deleting}
               onClick={() => void handleDelete()}
-              className="rounded-[12px] bg-destructive text-xs font-bold text-white hover:bg-destructive/90"
+              className="rounded-[12px] bg-destructive text-base font-bold text-white hover:bg-destructive/90"
             >
               {deleting ? "Deleting..." : "Yes, Delete"}
             </Button>
@@ -829,14 +829,14 @@ export function EventTypeDetailPage() {
             <div className="mb-2 flex size-10 items-center justify-center rounded-full bg-clay-warning/10 text-clay-warning">
               <AlertTriangleIcon className="size-5" />
             </div>
-            <DialogTitle className="text-base font-bold text-[#0a0a0a]">
+            <DialogTitle className="text-lg font-bold text-[#0a0a0a]">
               Event Type Currently in Use
             </DialogTitle>
-            <DialogDescription className="text-xs text-[#3a3a3a]">
+            <DialogDescription className="text-sm text-[#3a3a3a]">
               {conflictMessage}
             </DialogDescription>
           </DialogHeader>
-          <div className="mt-2 rounded-[12px] border border-clay-warning/30 bg-clay-warning/10 p-3 text-xs text-[#0a0a0a]">
+          <div className="mt-2 rounded-[12px] border border-clay-warning/30 bg-clay-warning/10 p-3 text-sm text-[#0a0a0a]">
             💡 <strong className="text-clay-warning">Recommendation:</strong>{" "}
             Deactivate this event type instead. Past events will remain intact
             and this type will no longer appear on new event forms.
@@ -846,14 +846,14 @@ export function EventTypeDetailPage() {
               type="button"
               variant="outline"
               onClick={() => setConflictMessage(null)}
-              className="rounded-[12px] border border-[#e5e5e5] bg-[#faf5e8] text-xs font-bold text-[#0a0a0a] hover:bg-[#ebe6d6]"
+              className="rounded-[12px] border border-[#e5e5e5] bg-[#faf5e8] text-base font-bold text-[#0a0a0a] hover:bg-[#ebe6d6]"
             >
               Close
             </Button>
             <Button
               type="button"
               onClick={() => void handleDeactivateInstead()}
-              className="rounded-[12px] bg-[#0a0a0a] text-xs font-bold text-white hover:bg-[#262626]"
+              className="rounded-[12px] bg-[#0a0a0a] text-base font-bold text-white hover:bg-[#262626]"
             >
               Deactivate Instead
             </Button>

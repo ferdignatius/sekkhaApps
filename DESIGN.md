@@ -31,7 +31,7 @@ HIG mendefinisikan kualitas interaksi, konsistensi, dan ergonomi pengguna:
 
 ### 2. Key Interaction Patterns
 - **Navigation**: Struktur navigasi hirarkis atau flat yang konsisten. Desktop via sidebar terstruktur; mobile via bottom dock dengan primary destinations dan grouped overflow.
-- **Touch Targets & User Interaction**: Target sentuh interaktif minimum 44×44pt (44px) untuk semua kontrol mobile/tablet. Feedback visual seketika saat di-tap/klik.
+- **Touch Targets & User Interaction**: Target sentuh interaktif 44×44pt (44px) untuk kontrol mobile/tablet, dengan pengecualian di bagian Component standard. Feedback visual seketika saat di-tap/klik.
 - **Modality**: Gunakan modal view/sheet hanya saat butuh fokus pengguna menyelesaikan satu sub-task spesifik tanpa mengacaukan konteks kerja utama. Sediakan dismiss yang jelas (keyboard escape, backdrop, tombol cancel).
 - **Loading & State Feedback**: Hindari layar kosong tanpa konteks. Selalu sediakan skeleton placeholder saat fetching, serta empty state dengan next action terarah.
 - **Feedback & Motion**: Gerakan antarmuka harus bermakna dan mendukung pemahaman (respect `prefers-reduced-motion`). Feedback animasi memperkuat konfirmasi aksi.
@@ -61,10 +61,11 @@ Inter is current production font for display, body, navigation, and controls. If
 
 - Display: 32-72px, weight 500
 - Page title: 24-32px
-- Section title: 18-24px, weight 600
-- Body: 14-16px, line-height 1.5+
-- Caption: 12-13px
-- Button/navigation: 14px, weight 500-600
+- Section / modal / drawer title: 18-20px, weight 600
+- Body, inputs, triggers, dropdown options, table cells, primary buttons, and desktop main nav: 16px, line-height 1.5+
+- Form labels, secondary descriptions/subtext, compact buttons (`sm`), and sidebar submenus: 14px, weight 500-600
+- Captions, field helper/error messages, badges, and uppercase table/section headers: 12-13px
+- Mobile bottom dock labels: 11px
 
 Use existing typography utilities. Do not create page-specific type scales.
 
@@ -100,7 +101,7 @@ Preferred variants:
 
 Preferred sizes: `default`, `sm`, `lg`, `icon`. Icon-only buttons require an accessible `aria-label`.
 
-All controls need visible focus, disabled state, and a minimum 44px touch target unless dense desktop-only context is explicit.
+Controls need visible focus, a disabled state where applicable, and a 44px touch target. Popover search fields can be 40px high. Calendar day cells can use the available column width in a seven-column grid. Dense desktop-only variants may use smaller targets.
 
 ### Common patterns
 

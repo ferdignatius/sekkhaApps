@@ -33,7 +33,7 @@ function DesktopCTA({ authState }: { authState: AuthState }) {
       <div className="hidden items-center md:flex">
         <div
           className="animate-pulse rounded-full bg-sekkha-hairline"
-          style={{ width: 96, height: 38 }}
+          style={{ width: 96, height: 40 }}
           aria-hidden="true"
         />
       </div>
@@ -46,7 +46,7 @@ function DesktopCTA({ authState }: { authState: AuthState }) {
         <Button
           variant="primary"
           asChild
-          className="h-[38px] rounded-full bg-[#0a0a0a] px-5 text-xs font-semibold !text-white shadow-xs transition-colors hover:bg-[#1f1f1f] sm:text-sm"
+          className="h-10 rounded-full bg-[#0a0a0a] px-5 text-base font-semibold !text-white shadow-xs transition-colors hover:bg-[#1f1f1f]"
         >
           <a href="/home">Dashboard</a>
         </Button>
@@ -54,7 +54,7 @@ function DesktopCTA({ authState }: { authState: AuthState }) {
         <Button
           variant="primary"
           asChild
-          className="h-[38px] rounded-full bg-[#0a0a0a] px-5 text-xs font-semibold !text-white shadow-xs transition-colors hover:bg-[#1f1f1f] sm:text-sm"
+          className="h-10 rounded-full bg-[#0a0a0a] px-5 text-base font-semibold !text-white shadow-xs transition-colors hover:bg-[#1f1f1f]"
         >
           <a href="/login">Sign In</a>
         </Button>
@@ -81,7 +81,7 @@ function MobileInlineCTA({ authState }: { authState: AuthState }) {
       <Button
         variant="primary"
         asChild
-        className="h-[36px] rounded-full bg-[#0a0a0a] px-4 text-xs font-semibold !text-white md:hidden"
+        className="h-9 rounded-full bg-[#0a0a0a] px-4 text-sm font-semibold !text-white md:hidden"
       >
         <a href="/home">Dashboard</a>
       </Button>
@@ -92,7 +92,7 @@ function MobileInlineCTA({ authState }: { authState: AuthState }) {
     <Button
       variant="primary"
       asChild
-      className="h-[36px] rounded-full bg-[#0a0a0a] px-4 text-xs font-semibold !text-white md:hidden"
+      className="h-9 rounded-full bg-[#0a0a0a] px-4 text-sm font-semibold !text-white md:hidden"
     >
       <a href="/login">Sign In</a>
     </Button>
@@ -281,7 +281,7 @@ function MobileDrawer({
                   <Button
                     variant="primary"
                     asChild
-                    className="h-11 rounded-full bg-[#0a0a0a] font-semibold !text-white"
+                    className="h-11 rounded-full bg-[#0a0a0a] text-base font-semibold !text-white"
                   >
                     <a href="/login" onClick={onClose}>
                       Sign In
@@ -292,7 +292,7 @@ function MobileDrawer({
                   <Button
                     variant="primary"
                     asChild
-                    className="h-11 rounded-full bg-[#0a0a0a] font-semibold !text-white"
+                    className="h-11 rounded-full bg-[#0a0a0a] text-base font-semibold !text-white"
                   >
                     <a href="/home" onClick={onClose}>
                       Dashboard
@@ -385,7 +385,7 @@ export function LandingNavbar({ authState, scrollY }: LandingNavbarProps) {
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  "text-body-sm font-medium text-sekkha-ink/85 transition-colors hover:text-sekkha-ink",
+                  "text-body-md font-medium text-sekkha-ink/85 transition-colors hover:text-sekkha-ink",
                   "rounded-full px-1 py-2 focus-visible:ring-2 focus-visible:ring-sekkha-primary focus-visible:ring-offset-2 focus-visible:outline-none"
                 )}
               >

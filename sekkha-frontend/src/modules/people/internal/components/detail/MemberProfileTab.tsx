@@ -43,7 +43,7 @@ export function MemberProfileTab({
         className="overflow-hidden rounded-xl border-hairline bg-canvas shadow-xs"
       >
         <div className="border-b border-hairline bg-surface-soft px-4 py-3 sm:px-5">
-          <h3 className="text-title-sm flex items-center gap-2 text-sm font-bold text-ink">
+          <h3 className="flex items-center gap-2 text-lg font-bold text-ink">
             <MessageCircleIcon
               className="size-4 text-clay-teal"
               aria-hidden="true"
@@ -55,7 +55,7 @@ export function MemberProfileTab({
         <div className="divide-y divide-hairline-soft">
           {/* Email Row */}
           <div className="flex flex-col justify-between gap-3 p-4 sm:flex-row sm:items-center sm:px-5">
-            <div className="flex items-center gap-2.5 text-xs text-text-muted">
+            <div className="flex items-center gap-2.5 text-sm text-text-muted">
               <MailIcon className="size-4 shrink-0 text-ink" aria-hidden="true" />
               <span className="font-semibold">Email Address</span>
             </div>
@@ -65,7 +65,7 @@ export function MemberProfileTab({
                 <>
                   <a
                     href={`mailto:${member.email}`}
-                    className="text-sm font-semibold text-ink underline decoration-hairline underline-offset-4 hover:decoration-ink"
+                    className="text-base font-semibold text-ink underline decoration-hairline underline-offset-4 hover:decoration-ink"
                   >
                     {member.email}
                   </a>
@@ -73,14 +73,14 @@ export function MemberProfileTab({
                     type="button"
                     onClick={() => onCopyValue(member.email!, "Email address")}
                     aria-label="Copy email address"
-                    className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-sm border border-hairline bg-surface-soft px-2.5 py-1 text-xs font-semibold text-ink transition-colors hover:bg-surface-card focus-visible:ring-2 focus-visible:ring-ink focus-visible:outline-none"
+                    className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-sm border border-hairline bg-surface-soft px-2.5 py-1 text-sm font-semibold text-ink transition-colors hover:bg-surface-card focus-visible:ring-2 focus-visible:ring-ink focus-visible:outline-none"
                   >
                     <CopyIcon className="size-3.5" aria-hidden="true" />
                     <span>Copy</span>
                   </button>
                 </>
               ) : (
-                <span className="text-xs font-medium text-text-muted">
+                <span className="text-base font-medium text-text-muted">
                   Not provided
                 </span>
               )}
@@ -95,7 +95,7 @@ export function MemberProfileTab({
         className="overflow-hidden rounded-xl border-hairline bg-canvas shadow-xs"
       >
         <div className="border-b border-hairline bg-surface-soft px-4 py-3 sm:px-5">
-          <h3 className="text-title-sm flex items-center gap-2 text-sm font-bold text-ink">
+          <h3 className="flex items-center gap-2 text-lg font-bold text-ink">
             <GraduationCapIcon
               className="size-4 text-clay-teal"
               aria-hidden="true"
@@ -107,7 +107,7 @@ export function MemberProfileTab({
         <div className="divide-y divide-hairline-soft">
           {/* School / Institution */}
           <div className="flex flex-col justify-between gap-2 p-4 sm:flex-row sm:items-center sm:px-5">
-            <div className="flex items-center gap-2.5 text-xs text-text-muted">
+            <div className="flex items-center gap-2.5 text-sm text-text-muted">
               <GraduationCapIcon
                 className="size-4 shrink-0 text-ink"
                 aria-hidden="true"
@@ -116,7 +116,7 @@ export function MemberProfileTab({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm font-semibold text-ink">
+              <span className="text-base font-semibold text-ink">
                 {member.school || "Not assigned"}
               </span>
               {member.school && member.school_status === "verified" && (
@@ -133,7 +133,7 @@ export function MemberProfileTab({
 
           {/* Assigned Role & Scope */}
           <div className="flex flex-col justify-between gap-2 p-4 sm:flex-row sm:items-start sm:px-5">
-            <div className="flex items-center gap-2.5 text-xs text-text-muted">
+            <div className="flex items-center gap-2.5 text-sm text-text-muted">
               <ShieldCheckIcon
                 className="size-4 shrink-0 text-ink"
                 aria-hidden="true"
@@ -142,10 +142,10 @@ export function MemberProfileTab({
             </div>
 
             <div className="space-y-1 sm:max-w-sm sm:text-right">
-              <p className="text-sm font-bold text-ink">
+              <p className="text-base font-bold text-ink">
                 {formatRoleLabel(member.role)}
               </p>
-              <p className="text-xs leading-relaxed text-text-muted">
+              <p className="text-sm leading-relaxed text-text-muted">
                 {getRoleDescription(member.role)}
               </p>
             </div>
@@ -159,7 +159,7 @@ export function MemberProfileTab({
         className="overflow-hidden rounded-xl border-hairline bg-canvas shadow-xs"
       >
         <div className="border-b border-hairline bg-surface-soft px-4 py-3 sm:px-5">
-          <h3 className="text-title-sm flex items-center gap-2 text-sm font-bold text-ink">
+          <h3 className="flex items-center gap-2 text-lg font-bold text-ink">
             <SparklesIcon
               className="size-4 text-clay-ochre"
               aria-hidden="true"
@@ -170,14 +170,14 @@ export function MemberProfileTab({
 
         <div className="divide-y divide-hairline-soft">
           <div className="flex items-center justify-between gap-3 p-4 sm:px-5">
-            <div className="flex items-center gap-2.5 text-xs text-text-muted">
+            <div className="flex items-center gap-2.5 text-sm text-text-muted">
               <SparklesIcon
                 className="size-4 shrink-0 text-ink"
                 aria-hidden="true"
               />
               <span className="font-semibold">Member Since</span>
             </div>
-            <span className="text-sm font-semibold text-ink">
+            <span className="text-base font-semibold text-ink">
               {memberSinceFormatted || "—"}
             </span>
           </div>

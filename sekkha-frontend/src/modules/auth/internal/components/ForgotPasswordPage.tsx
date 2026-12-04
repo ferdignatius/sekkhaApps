@@ -251,13 +251,13 @@ export function ForgotPasswordPage() {
               )}
             </div>
           )}
-          <h1 className="text-2xl font-bold tracking-tight text-[#0a0a0a]">
+          <h1 className="text-2xl font-bold tracking-tight text-[#0a0a0a] sm:text-3xl">
             {step === "email" && "Forgot Password?"}
             {step === "otp" && "Verify Code"}
             {step === "new-password" && "Create New Password"}
             {step === "success" && "Password Updated!"}
           </h1>
-          <p className="mx-auto max-w-xs text-xs leading-relaxed text-[#6a6a6a]">
+          <p className="mx-auto max-w-sm text-sm leading-relaxed text-[#6a6a6a]">
             {step === "email" &&
               "Enter your registered email address to receive a recovery code."}
             {step === "otp" && (
@@ -277,7 +277,7 @@ export function ForgotPasswordPage() {
         <div className="space-y-5 rounded-[24px] border border-[#e5e5e5] bg-white p-6 shadow-xl shadow-[#0a0a0a]/5 sm:p-8">
           {/* Error Banner */}
           {error && (
-            <div role="alert" className="flex animate-in items-center gap-2 rounded-[12px] border border-[#ef4444]/20 bg-[#ef4444]/10 p-3.5 text-xs font-medium text-[#ef4444] fade-in">
+            <div role="alert" className="flex animate-in items-center gap-2 rounded-[12px] border border-[#ef4444]/20 bg-[#ef4444]/10 p-3.5 text-sm font-medium text-[#ef4444] fade-in">
               <AlertCircleIcon className="size-4 shrink-0 text-[#ef4444]" />
               <span>{error}</span>
             </div>
@@ -295,7 +295,7 @@ export function ForgotPasswordPage() {
 
           {/* Resend Notice */}
           {resendSuccess && (
-            <div className="flex animate-in items-center gap-2 rounded-[12px] border border-[#22c55e]/20 bg-[#22c55e]/10 p-3 text-xs font-semibold text-[#22c55e] fade-in">
+            <div className="flex animate-in items-center gap-2 rounded-[12px] border border-[#22c55e]/20 bg-[#22c55e]/10 p-3 text-sm font-semibold text-[#22c55e] fade-in">
               <SparklesIcon className="size-4 shrink-0" />
               <span>If this email is registered, a new code will be sent.</span>
             </div>
@@ -311,7 +311,7 @@ export function ForgotPasswordPage() {
               <div className="space-y-1.5">
                 <label
                   htmlFor="email"
-                  className="text-xs font-semibold text-[#0a0a0a]"
+                  className="text-sm font-semibold text-[#0a0a0a]"
                 >
                   Your Account Email
                 </label>
@@ -330,11 +330,11 @@ export function ForgotPasswordPage() {
                       setFieldErrors({})
                     }}
                     required
-                    className="h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] pr-3.5 pl-10 text-xs font-medium text-[#0a0a0a] transition-all outline-none placeholder:text-[#767676] focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a]"
+                    className="h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] pr-3.5 pl-10 text-base font-medium text-[#0a0a0a] transition-all outline-none placeholder:text-[#767676] focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a]"
                   />
                 </div>
-                {fieldErrors.email && <p id="recovery-email-error" className="text-xs text-red-700">{fieldErrors.email}</p>}
-                <p className="text-[11px] text-[#6a6a6a]">
+                {fieldErrors.email && <p id="recovery-email-error" className="text-sm text-red-700">{fieldErrors.email}</p>}
+                <p className="text-xs text-[#6a6a6a]">
                   Only registered @gmail.com accounts are supported.
                 </p>
               </div>
@@ -384,10 +384,10 @@ export function ForgotPasswordPage() {
               </div>
 
               {/* Resend & Back Helper */}
-              {!recoveryRequired && <div className="flex flex-col items-center justify-between gap-2 pt-1 text-xs text-[#6a6a6a] sm:flex-row">
+              {!recoveryRequired && <div className="flex flex-col items-center justify-between gap-2 pt-1 text-sm text-[#6a6a6a] sm:flex-row">
                 <span>Didn't receive the email?</span>
                 {resendCountdown > 0 ? (
-                  <span className="rounded-full border border-[#e5e5e5] bg-[#faf5e8] px-2.5 py-0.5 font-semibold text-[#0a0a0a]">
+                  <span className="rounded-full border border-[#e5e5e5] bg-[#faf5e8] px-2.5 py-0.5 text-xs font-semibold text-[#0a0a0a]">
                     Resend in {resendCountdown}s
                   </span>
                 ) : (
@@ -398,7 +398,7 @@ export function ForgotPasswordPage() {
                     className="inline-flex cursor-pointer items-center gap-1 font-bold text-[#0a0a0a] hover:underline disabled:opacity-50"
                   >
                     <RefreshCwIcon
-                      className={`size-3 ${isResending ? "animate-spin" : ""}`}
+                      className={`size-3.5 ${isResending ? "animate-spin" : ""}`}
                     />
                     <span>
                       {isResending ? "Sending..." : "Resend Verification Code"}
@@ -432,7 +432,7 @@ export function ForgotPasswordPage() {
                     setResetToken(null)
                     setError(null)
                   }}
-                  className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-[#6a6a6a] transition-colors hover:text-[#0a0a0a]"
+                  className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-[#6a6a6a] transition-colors hover:text-[#0a0a0a]"
                 >
                   <ArrowLeftIcon className="size-3.5" />
                   <span>Change Email Address</span>
@@ -452,7 +452,7 @@ export function ForgotPasswordPage() {
               <div className="space-y-1.5">
                 <label
                   htmlFor="newPassword"
-                  className="text-xs font-semibold text-[#0a0a0a]"
+                  className="text-sm font-semibold text-[#0a0a0a]"
                 >
                   New Password
                 </label>
@@ -470,7 +470,7 @@ export function ForgotPasswordPage() {
                       setFieldErrors((previous) => ({ ...previous, newPassword: undefined }))
                     }}
                     required
-                    className="h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] pr-10 pl-10 text-xs font-medium text-[#0a0a0a] transition-all outline-none placeholder:text-[#767676] focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a]"
+                    className="h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] pr-10 pl-10 text-base font-medium text-[#0a0a0a] transition-all outline-none placeholder:text-[#767676] focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a]"
                   />
                   <button
                     type="button"
@@ -484,14 +484,14 @@ export function ForgotPasswordPage() {
                     )}
                   </button>
                 </div>
-                {fieldErrors.newPassword && <p id="newPassword-error" className="text-xs text-red-700">{fieldErrors.newPassword}</p>}
+                {fieldErrors.newPassword && <p id="newPassword-error" className="text-sm text-red-700">{fieldErrors.newPassword}</p>}
               </div>
 
               {/* Confirm Password */}
               <div className="space-y-1.5">
                 <label
                   htmlFor="confirmPassword"
-                  className="text-xs font-semibold text-[#0a0a0a]"
+                  className="text-sm font-semibold text-[#0a0a0a]"
                 >
                   Confirm New Password
                 </label>
@@ -509,7 +509,7 @@ export function ForgotPasswordPage() {
                       setFieldErrors((previous) => ({ ...previous, confirmPassword: undefined }))
                     }}
                     required
-                    className="h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] pr-10 pl-10 text-xs font-medium text-[#0a0a0a] transition-all outline-none placeholder:text-[#767676] focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a]"
+                    className="h-11 w-full rounded-[12px] border border-[#e5e5e5] bg-[#fffaf0] pr-10 pl-10 text-base font-medium text-[#0a0a0a] transition-all outline-none placeholder:text-[#767676] focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a]"
                   />
                   <button
                     type="button"
@@ -523,7 +523,7 @@ export function ForgotPasswordPage() {
                     )}
                   </button>
                 </div>
-                {fieldErrors.confirmPassword && <p id="confirmPassword-error" className="text-xs text-red-700">{fieldErrors.confirmPassword}</p>}
+                {fieldErrors.confirmPassword && <p id="confirmPassword-error" className="text-sm text-red-700">{fieldErrors.confirmPassword}</p>}
               </div>
 
               <Button
@@ -547,7 +547,7 @@ export function ForgotPasswordPage() {
           {/* STEP 4: Success State */}
           {step === "success" && (
             <div className="space-y-5 text-center">
-              <div className="rounded-[16px] border border-[#22c55e]/20 bg-[#22c55e]/10 p-4 text-xs leading-relaxed font-medium text-[#15803d]">
+              <div className="rounded-[16px] border border-[#22c55e]/20 bg-[#22c55e]/10 p-4 text-base leading-relaxed font-medium text-[#15803d]">
                 Your account password has been successfully updated! Please use
                 your new password to sign in to Sekkha.
               </div>
@@ -566,7 +566,7 @@ export function ForgotPasswordPage() {
             <div className="border-t border-[#e5e5e5] pt-2 text-center">
               <Link
                 to="/login"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6a6a6a] transition-colors hover:text-[#0a0a0a]"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#6a6a6a] transition-colors hover:text-[#0a0a0a]"
               >
                 <ArrowLeftIcon className="size-3.5" />
                 <span>Back to Sign In</span>
@@ -576,7 +576,7 @@ export function ForgotPasswordPage() {
         </div>
 
         {/* Sekkha Footer Brand */}
-        <p className="text-center text-[11px] text-[#6a6a6a]">
+        <p className="text-center text-xs text-[#6a6a6a]">
           © 2026 Sekkha Youth Community.
         </p>
       </div>

@@ -81,7 +81,7 @@ export function EventCard({ event, onClick }: EventCardProps) {
             <div className="flex min-w-0 items-center gap-2">
               <h3
                 title={event.title}
-                className="min-w-0 truncate text-sm font-bold text-[#0a0a0a] transition-colors group-hover:text-[#1a3a3a] sm:text-base"
+                className="min-w-0 truncate text-base font-bold text-[#0a0a0a] transition-colors group-hover:text-[#1a3a3a]"
               >
                 {event.title}
               </h3>
@@ -133,7 +133,7 @@ export function EventCard({ event, onClick }: EventCardProps) {
             </div>
 
             {/* Row 2: Time & Location */}
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-[#6a6a6a]">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-[#6a6a6a]">
               <div className="flex items-center gap-1 font-medium">
                 <CalendarIcon
                   className="size-3.5 shrink-0 text-[#1a3a3a]"
@@ -173,7 +173,7 @@ export function EventCard({ event, onClick }: EventCardProps) {
                 variant="outline"
                 glass
                 size="sm"
-                className="border-black/[0.08] text-[10px] font-bold text-[#0a0a0a] sm:text-[11px]"
+                className="border-black/[0.08] text-xs font-bold text-[#0a0a0a]"
                 title="Karma points rewarded for attendance"
               >
                 +{pointsReward} Pts
@@ -182,7 +182,7 @@ export function EventCard({ event, onClick }: EventCardProps) {
           </div>
 
           {/* Action — right (Slim on mobile, full pill on desktop) */}
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#ded6c2] bg-[#faf5e8] text-xs font-semibold text-[#1a3a3a] shadow-2xs transition-all group-hover:border-[#0a0a0a] group-hover:bg-[#0a0a0a] group-hover:text-white sm:h-9 sm:w-auto sm:px-3">
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#ded6c2] bg-[#faf5e8] text-sm font-semibold text-[#1a3a3a] shadow-2xs transition-all group-hover:border-[#0a0a0a] group-hover:bg-[#0a0a0a] group-hover:text-white sm:h-9 sm:w-auto sm:px-3">
             <span className="hidden font-bold group-hover:text-white sm:inline sm:mr-1">
               Details
             </span>

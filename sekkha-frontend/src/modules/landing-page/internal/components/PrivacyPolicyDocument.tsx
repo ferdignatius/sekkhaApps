@@ -59,11 +59,11 @@ export function PrivacyPolicyDocument({
 
         {showLanguageToggle && (
           <div className="flex items-center gap-1 rounded-lg border border-sekkha-hairline bg-sekkha-canvas p-1">
-            <LanguagesIcon className="ml-1.5 size-3.5 text-sekkha-slate" />
+            <LanguagesIcon className="ml-1.5 size-4 text-sekkha-slate" />
             <button
               type="button"
               onClick={() => handleLangToggle("id")}
-              className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
+              className={`cursor-pointer rounded-md px-2.5 py-1.5 text-sm font-semibold transition-colors ${
                 isId
                   ? "bg-sekkha-ink text-sekkha-canvas shadow-xs"
                   : "text-sekkha-slate hover:text-sekkha-ink"
@@ -74,7 +74,7 @@ export function PrivacyPolicyDocument({
             <button
               type="button"
               onClick={() => handleLangToggle("en")}
-              className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
+              className={`cursor-pointer rounded-md px-2.5 py-1.5 text-sm font-semibold transition-colors ${
                 !isId
                   ? "bg-sekkha-ink text-sekkha-canvas shadow-xs"
                   : "text-sekkha-slate hover:text-sekkha-ink"
@@ -88,10 +88,10 @@ export function PrivacyPolicyDocument({
 
       {/* Compliance Notice Card */}
       {showSummaryCard && (
-        <div className="flex items-start gap-3 rounded-xl border border-sekkha-hairline bg-surface-soft p-3.5 text-xs text-sekkha-ink">
+        <div className="flex items-start gap-3 rounded-xl border border-sekkha-hairline bg-surface-soft p-4 text-sm text-sekkha-ink">
           <InfoIcon className="mt-0.5 size-4.5 shrink-0 text-[#1a3a3a]" />
           <div className="flex flex-col gap-1 leading-relaxed">
-            <p className="font-semibold text-sekkha-ink">
+            <p className="text-base font-semibold text-sekkha-ink">
               {isId
                 ? "Kepatuhan Regulasi Perlindungan Data Pribadi (UU PDP No. 27/2022)"
                 : "Regulatory Compliance (Indonesian PDP Law No. 27/2022)"}
@@ -130,7 +130,7 @@ export function PrivacyPolicyDocument({
               <div className="flex items-center justify-between gap-2 border-b border-sekkha-hairline/60 pb-2">
                 <h3
                   className={`font-bold tracking-tight text-sekkha-ink ${
-                    compact ? "text-xs sm:text-sm" : "text-sm sm:text-base"
+                    compact ? "text-base" : "text-base sm:text-lg"
                   }`}
                 >
                   {title}
@@ -138,7 +138,7 @@ export function PrivacyPolicyDocument({
               </div>
 
               {/* Quick Summary Pill / Callout */}
-              <div className="rounded-lg bg-sekkha-surface/60 px-3 py-1.5 text-xs font-medium text-sekkha-slate">
+              <div className="rounded-lg bg-sekkha-surface/60 px-3 py-2 text-sm font-medium text-sekkha-slate">
                 <span className="font-semibold text-sekkha-ink">
                   {isId ? "Ringkasan: " : "Summary: "}
                 </span>
@@ -148,7 +148,7 @@ export function PrivacyPolicyDocument({
               {/* Paragraphs */}
               <div
                 className={`text-sekkha-body space-y-2 leading-relaxed ${
-                  compact ? "text-xs" : "text-xs sm:text-sm"
+                  compact ? "text-sm" : "text-base"
                 }`}
               >
                 {paragraphs.map((p, idx) => (
@@ -160,7 +160,7 @@ export function PrivacyPolicyDocument({
               {bulletPoints.length > 0 && (
                 <ul
                   className={`text-sekkha-body list-disc space-y-1.5 pl-5 ${
-                    compact ? "text-xs" : "text-xs sm:text-sm"
+                    compact ? "text-sm" : "text-base"
                   }`}
                 >
                   {bulletPoints.map((bp, bIdx) => {
@@ -191,10 +191,10 @@ export function PrivacyPolicyDocument({
       {/* Controller & Contact Card */}
       <div
         className={`flex flex-col gap-2 rounded-xl border border-sekkha-hairline bg-sekkha-surface ${
-          compact ? "p-3 text-xs" : "p-5 text-sm"
+          compact ? "p-3.5 text-sm" : "p-5 text-base"
         }`}
       >
-        <div className="flex items-center gap-2 font-semibold text-sekkha-ink">
+        <div className="flex items-center gap-2 text-base font-semibold text-sekkha-ink">
           <MailIcon className="size-4 text-sekkha-ink" />
           <span>
             {isId
@@ -217,7 +217,7 @@ export function PrivacyPolicyDocument({
       </div>
 
       {/* End of Policy Banner */}
-      <div className="rounded-xl border border-sekkha-hairline bg-surface-card p-3 text-center text-xs font-medium text-sekkha-ink">
+      <div className="rounded-xl border border-sekkha-hairline bg-surface-card p-3 text-center text-sm font-medium text-sekkha-ink">
         {isId
           ? "— Akhir Dokumen Kebijakan Privasi Sekkha Apps —"
           : "— End of Sekkha Apps Privacy Policy —"}
